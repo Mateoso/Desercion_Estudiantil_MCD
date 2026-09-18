@@ -9,7 +9,10 @@ requires-python = ">=3.12"
 readme = "README.md"
 
 dependencies = [
-
+    "numpy>=2.5.3",
+    "pandas[parquet]>=3.0.6",
+    "scikit-learn>=1.9.1",
+    "scipy>=1.18.1",
 ]
 
 [project.urls]
@@ -24,6 +27,10 @@ dev = [
     "pytest-cookies>=0.7.0",
     "pytest-cov>=7.1.0",
     "cruft[pyproject]>=2.16.0",# Automated Cookiecutter template synchronization
+    "jupyter>=1.1.1",
+    "matplotlib>=3.11.2",
+    "seaborn>=0.13.2",
+    "detect-secrets>=1.5.0",
 ]
 
 #
