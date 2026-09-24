@@ -1,0 +1,76 @@
+# Diccionario de variables — UCI Predict Students' Dropout and Academic Success
+
+Fuente: [UCI ML Repository, DOI 10.24432/C5MC89](https://doi.org/10.24432/C5MC89) — Realinho et al. (2021)
+Confianza de la fuente: **Alta** en todas las variables. `Gender` verificado adicionalmente con fuente primaria vía `ucimlrepo` (paquete oficial de UCI).
+
+## Variables demográficas
+
+| Variable | Tipo | Categorías / rango |
+| --- | --- | --- |
+| Marital status | Categórica nominal | 1=Soltero/a, 2=Casado/a, 3=Viudo/a, 4=Divorciado/a, 5=Unión de hecho, 6=Separado/a legalmente |
+| Nacionality | Categórica nominal | 21 categorías: 1=Portuguesa, 2=Alemana, 6=Española, 11=Italiana, 13=Holandesa, 14=Inglesa, 17=Lituana, 21=Angoleña, 22=Caboverdiana, 24=Guineana, 25=Mozambiqueña, 26=Santotomense, 32=Turca, 41=Brasileña, 62=Rumana, 100=Moldava, 101=Mexicana, 103=Ucraniana, 105=Rusa, 108=Cubana, 109=Colombiana |
+| Gender | Categórica nominal | 1=Masculino, 0=Femenino (confirmado con fuente primaria vía `ucimlrepo`: `fetch_ucirepo(id=697).variables`) |
+| Age at enrollment | Numérica discreta | 17 a 70 años |
+| International | Booleana | 1=Sí, 0=No |
+| Displaced | Booleana | 1=Sí (estudiante desplazado de su lugar de residencia), 0=No |
+
+## Variables académicas (previas a la matrícula)
+
+| Variable | Tipo | Categorías / rango |
+| --- | --- | --- |
+| Application mode | Categórica nominal | 18 categorías (vías de admisión): 1=1ª fase contingente general, 2=Decreto 612/93, 5=1ª fase contingente especial (Azores), 7=Titulares de otros cursos superiores, 10=Decreto 854-B/99, 15=Estudiante internacional (grado), 16=1ª fase contingente especial (Madeira), 17=2ª fase contingente general, 18=3ª fase contingente general, 26=Decreto 533-A/99 b2, 27=Decreto 533-A/99 b3, 39=Mayor de 23 años, 42=Transferencia, 43=Cambio de curso, 44=Titulados en especialización tecnológica, 51=Cambio de institución/curso, 53=Titulados en ciclo corto, 57=Cambio institución/curso (internacional) |
+| Application order | Numérica discreta | 0 (primera opción) a 9 (última opción) |
+| Course | Categórica nominal | 17 programas: 33=Tecnologías de Producción de Biocombustibles, 171=Animación y Diseño Multimedia, 8014=Servicio Social (nocturno), 9003=Agronomía, 9070=Diseño de Comunicación, 9085=Enfermería Veterinaria, 9119=Ingeniería Informática, 9130=Equinicultura, 9147=Gestión, 9238=Servicio Social, 9254=Turismo, 9500=Enfermería, 9556=Higiene Oral, 9670=Publicidad y Marketing, 9773=Periodismo y Comunicación, 9853=Educación Básica, 9991=Gestión (nocturno) |
+| Daytime/evening attendance | Booleana | 1=Diurno, 0=Nocturno |
+| Previous qualification | Categórica nominal | 17 categorías de educación previa (bachillerato, técnico, superior incompleto, etc.) |
+| Previous qualification (grade) | Numérica continua | Escala 0-200 |
+| Admission grade | Numérica continua | Escala 0-200 |
+
+## Variables familiares / socioeconómicas
+
+| Variable | Tipo | Categorías / rango |
+| --- | --- | --- |
+| Mother's/Father's qualification | Categórica nominal | 29 / 34 categorías. NO ordenable linealmente (ver hallazgo de investigación). Incluye código **34 = "Unknown"** (2.9% madre / 2.5% padre) — ver sección de tratamiento propuesto abajo |
+| Mother's/Father's occupation | Categórica nominal | 32 / 46 categorías, incluyendo: 0=Estudiante, 1=Directivos/legisladores, 2=Especialistas científicos/intelectuales, 3=Técnicos nivel intermedio, 4=Personal administrativo, 5=Servicios personales/seguridad/ventas, 6=Agricultores/trabajadores cualificados agrícolas, 7=Trabajadores cualificados industria/construcción, 8=Operadores de instalaciones/máquinas, 9=Trabajadores no cualificados, 10=Fuerzas Armadas, 90=Otra situación, 99=(en blanco), 122-194=subcategorías detalladas (salud, docencia, TIC, administrativo, etc.) |
+| Debtor | Booleana | 1=Sí, 0=No |
+| Tuition fees up to date | Booleana | 1=Sí, 0=No |
+| Scholarship holder | Booleana | 1=Sí, 0=No |
+| Educational special needs | Booleana | 1=Sí, 0=No |
+
+## Variables de desempeño académico (por semestre)
+
+| Variable | Tipo | Rango |
+| --- | --- | --- |
+| Curricular units [1st/2nd] sem (credited) | Numérica discreta | 0-21 |
+| Curricular units [1st/2nd] sem (enrolled) | Numérica discreta | 0-26 |
+| Curricular units [1st/2nd] sem (evaluations) | Numérica discreta | 0-45 |
+| Curricular units [1st/2nd] sem (approved) | Numérica discreta | 0-26 |
+| Curricular units [1st/2nd] sem (grade) | Numérica continua | 0-18.9 (escala 0-20) |
+| Curricular units [1st/2nd] sem (without evaluations) | Numérica discreta | 0-12 |
+
+## Variables macroeconómicas (contextuales, por cohorte/año)
+
+| Variable | Tipo | Rango |
+| --- | --- | --- |
+| Unemployment rate | Numérica continua | 7.6% - 16.2% |
+| Inflation rate | Numérica continua | -0.8% - 3.7% |
+| GDP | Numérica continua | -4.06 - 3.51 |
+
+## Variable objetivo
+
+| Variable | Tipo | Categorías |
+| --- | --- | --- |
+| Target | Categórica nominal (3 niveles) | Dropout, Enrolled, Graduate — la binarización (Dropout vs. resto) se realiza en el Paso 4, no aquí |
+
+## Tratamiento propuesto para código "Unknown" (34) en Mother's/Father's qualification
+
+**No se recodifica como NaN directamente.** Se crea una variable indicadora booleana adicional
+(`mother_qualification_unknown`, `father_qualification_unknown`) que preserva la señal de
+"no se registró este dato", separada de la variable categórica original. Ver justificación
+completa y precedente en la literatura en el notebook del Paso 2.
+
+## Fuentes consultadas
+
+- UCI ML Repository — Predict Students' Dropout and Academic Success: <https://archive.ics.uci.edu/dataset/697>
+- Realinho, V. et al. (2022). *A comprehensive dataset...* MDPI Data 7(11):146. <https://doi.org/10.3390/data7110146>
+- USCLAP (2023). *Risk factors for college dropout* — precedente de categoría ambigua (código 6) tratada como excluible por los propios investigadores tras no lograr aclararla: <https://causeweb.org/usproc/sites/default/files/usclap/2023-2/usclap%203180%20-%20risk%20factors%20for%20college%20dropout.pdf>
