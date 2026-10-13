@@ -3,6 +3,12 @@
 Fuente: [UCI ML Repository, DOI 10.24432/C5MC89](https://doi.org/10.24432/C5MC89) — Realinho et al. (2021)
 Confianza de la fuente: **Alta** en todas las variables. `Gender` verificado adicionalmente con fuente primaria vía `ucimlrepo` (paquete oficial de UCI).
 
+## Codificación
+
+Este diccionario usa los códigos oficiales portugueses de la tabla de variables de UCI. El anexo
+de Realinho et al. (2022) numera las mismas categorías de 1 a n, así que **no aplica a este archivo**
+(verificado en el Paso 2, sección «Reproducibilidad frente al artículo original»).
+
 ## Variables demográficas
 
 | Variable | Tipo | Categorías / rango |
@@ -20,20 +26,20 @@ Confianza de la fuente: **Alta** en todas las variables. `Gender` verificado adi
 | --- | --- | --- |
 | Application mode | Categórica nominal | 18 categorías (vías de admisión): 1=1ª fase contingente general, 2=Decreto 612/93, 5=1ª fase contingente especial (Azores), 7=Titulares de otros cursos superiores, 10=Decreto 854-B/99, 15=Estudiante internacional (grado), 16=1ª fase contingente especial (Madeira), 17=2ª fase contingente general, 18=3ª fase contingente general, 26=Decreto 533-A/99 b2, 27=Decreto 533-A/99 b3, 39=Mayor de 23 años, 42=Transferencia, 43=Cambio de curso, 44=Titulados en especialización tecnológica, 51=Cambio de institución/curso, 53=Titulados en ciclo corto, 57=Cambio institución/curso (internacional) |
 | Application order | Numérica discreta | 0 (primera opción) a 9 (última opción) |
-| Course | Categórica nominal | 17 programas: 33=Tecnologías de Producción de Biocombustibles, 171=Animación y Diseño Multimedia, 8014=Servicio Social (nocturno), 9003=Agronomía, 9070=Diseño de Comunicación, 9085=Enfermería Veterinaria, 9119=Ingeniería Informática, 9130=Equinicultura, 9147=Gestión, 9238=Servicio Social, 9254=Turismo, 9500=Enfermería, 9556=Higiene Oral, 9670=Publicidad y Marketing, 9773=Periodismo y Comunicación, 9853=Educación Básica, 9991=Gestión (nocturno) |
-| Daytime/evening attendance | Booleana | 1=Diurno, 0=Nocturno |
+| Course | Categórica nominal | 17 programas: 33=Tecnologías de Producción de Biocombustibles, 171=Animación y Diseño Multimedia, 8014=Servicio Social (nocturno), 9003=Agronomía, 9070=Diseño de Comunicación, 9085=Enfermería Veterinaria, 9119=Ingeniería Informática, 9130=Equinicultura, 9147=Gestión, 9238=Servicio Social, 9254=Turismo, 9500=Enfermería, 9556=Higiene Oral, 9670=Publicidad y Marketing, 9773=Periodismo y Comunicación, 9853=Educación Básica, 9991=Gestión (nocturno). **El curso 171 tiene 180 de sus 215 estudiantes sin materias inscritas** (probable error de registro; ver Paso 2) |
+| Daytime/evening attendance | Booleana | 1=Diurno, 0=Nocturno. **Se deduce del curso:** solo 8014 y 9991 son nocturnos |
 | Previous qualification | Categórica nominal | 17 categorías de educación previa (bachillerato, técnico, superior incompleto, etc.) |
-| Previous qualification (grade) | Numérica continua | Escala 0-200 |
+| Previous qualification (grade) | Numérica continua | Escala 0-200. **El valor 133,1 aparece 491 veces** (es la mediana): probablemente un relleno de los autores, concentrado en la vía "mayores de 23 años". Ver Paso 2 |
 | Admission grade | Numérica continua | Escala 0-200 |
 
 ## Variables familiares / socioeconómicas
 
 | Variable | Tipo | Categorías / rango |
 | --- | --- | --- |
-| Mother's/Father's qualification | Categórica nominal | 29 / 34 categorías. NO ordenable linealmente (ver hallazgo de investigación). Incluye código **34 = "Unknown"** (2.9% madre / 2.5% padre) — ver sección de tratamiento propuesto abajo |
-| Mother's/Father's occupation | Categórica nominal | 32 / 46 categorías, incluyendo: 0=Estudiante, 1=Directivos/legisladores, 2=Especialistas científicos/intelectuales, 3=Técnicos nivel intermedio, 4=Personal administrativo, 5=Servicios personales/seguridad/ventas, 6=Agricultores/trabajadores cualificados agrícolas, 7=Trabajadores cualificados industria/construcción, 8=Operadores de instalaciones/máquinas, 9=Trabajadores no cualificados, 10=Fuerzas Armadas, 90=Otra situación, 99=(en blanco), 122-194=subcategorías detalladas (salud, docencia, TIC, administrativo, etc.) |
-| Debtor | Booleana | 1=Sí, 0=No |
-| Tuition fees up to date | Booleana | 1=Sí, 0=No |
+| Mother's/Father's qualification | Categórica nominal | 29 / 34 categorías. NO ordenable linealmente (ver hallazgo de investigación). Incluye código **34 = "Unknown"** (2.9% madre / 2.5% padre) — ver sección "Valores que significan sin dato" |
+| Mother's/Father's occupation | Categórica nominal | 32 / 46 categorías, incluyendo: 0=Estudiante, 1=Directivos/legisladores, 2=Especialistas científicos/intelectuales, 3=Técnicos nivel intermedio, 4=Personal administrativo, 5=Servicios personales/seguridad/ventas, 6=Agricultores/trabajadores cualificados agrícolas, 7=Trabajadores cualificados industria/construcción, 8=Operadores de instalaciones/máquinas, 9=Trabajadores no cualificados, 10=Fuerzas Armadas, 90=Otra situación, 99=(en blanco), 122-194=subcategorías detalladas (salud, docencia, TIC, administrativo, etc.). **0, 90 y 99 son categorías de alto riesgo** (Paso 3 multivariable); el 99 significa "sin dato" |
+| Debtor | Booleana | 1=Sí, 0=No. **Momento de registro sin confirmar** (la documentación lo ubica al ingreso; ver entendimiento del negocio) |
+| Tuition fees up to date | Booleana | 1=Sí, 0=No. **Momento de registro sin confirmar** (ídem) |
 | Scholarship holder | Booleana | 1=Sí, 0=No |
 | Educational special needs | Booleana | 1=Sí, 0=No |
 
@@ -45,7 +51,7 @@ Confianza de la fuente: **Alta** en todas las variables. `Gender` verificado adi
 | Curricular units [1st/2nd] sem (enrolled) | Numérica discreta | 0-26 |
 | Curricular units [1st/2nd] sem (evaluations) | Numérica discreta | 0-45 |
 | Curricular units [1st/2nd] sem (approved) | Numérica discreta | 0-26 |
-| Curricular units [1st/2nd] sem (grade) | Numérica continua | 0-18.9 (escala 0-20) |
+| Curricular units [1st/2nd] sem (grade) | Numérica continua | Escala 0-20 (máx. observado 18,9). **El 0 no es una calificación**: coincide exactamente con `approved = 0` ("no aprobó ninguna materia"). Ver Paso 2 |
 | Curricular units [1st/2nd] sem (without evaluations) | Numérica discreta | 0-12 |
 
 ## Variables macroeconómicas (contextuales, por cohorte/año)
@@ -56,21 +62,26 @@ Confianza de la fuente: **Alta** en todas las variables. `Gender` verificado adi
 | Inflation rate | Numérica continua | -0.8% - 3.7% |
 | GDP | Numérica continua | -4.06 - 3.51 |
 
+Las tres juntas forman solo **10 combinaciones**: se asignan por año, no por estudiante. El año al que corresponde cada combinación no está documentado.
+
 ## Variable objetivo
 
 | Variable | Tipo | Categorías |
 | --- | --- | --- |
-| Target | Categórica nominal (3 niveles) | Dropout, Enrolled, Graduate — la binarización (Dropout vs. resto) se realiza en el Paso 4, no aquí |
+| Target | Categórica nominal (3 niveles) | Dropout, Enrolled, Graduate, según la situación al final de la duración normal de la carrera (3 años; Enfermería 4). Enrolled = matriculado sin graduarse a tiempo. La binarización (Dropout vs. resto) se realiza en el Paso 4, no aquí |
 
-## Tratamiento propuesto para código "Unknown" (34) en Mother's/Father's qualification
+## Valores que significan "sin dato"
 
-**No se recodifica como NaN directamente.** Se crea una variable indicadora booleana adicional
-(`mother_qualification_unknown`, `father_qualification_unknown`) que preserva la señal de
-"no se registró este dato", separada de la variable categórica original. Ver justificación
-completa y precedente en la literatura en el notebook del Paso 2.
+| Variable | Valor | Significado | Tratamiento actual |
+| --- | --- | --- | --- |
+| Mother's/Father's qualification | 34 | Unknown | Paso 2: se crea la indicadora (`mothers_qualification_unknown`, `fathers_qualification_unknown`) y el 34 se convierte en vacío en la columna original |
+| Mother's/Father's occupation | 99 | (en blanco) | Sin transformar. Se decide en el Paso 4 |
+| Curricular units [1st/2nd] sem (grade) | 0 | Sin materias aprobadas | Sin transformar. Se decide en el Paso 4 |
+| Previous qualification (grade) | 133,1 | Probable relleno por mediana | Sin transformar. Se decide en el Paso 4; pendiente de confirmar con los autores |
 
 ## Fuentes consultadas
 
 - UCI ML Repository — Predict Students' Dropout and Academic Success: <https://archive.ics.uci.edu/dataset/697>
-- Realinho, V. et al. (2022). *A comprehensive dataset...* MDPI Data 7(11):146. <https://doi.org/10.3390/data7110146>
+- Realinho, V., Machado, J., Baptista, L., & Martins, M. V. (2022). Predicting student dropout and academic success. *Data, 7*(11), 146. <https://doi.org/10.3390/data7110146>
+- Martins, M. V., Tolledo, D., Machado, J., Baptista, L. M. T., & Realinho, V. (2021). Early prediction of student's performance in higher education: A case study. AISC 1365, pp. 166–175. Springer. <https://doi.org/10.1007/978-3-030-72657-7_16>
 - USCLAP (2023). *Risk factors for college dropout* — precedente de categoría ambigua (código 6) tratada como excluible por los propios investigadores tras no lograr aclararla: <https://causeweb.org/usproc/sites/default/files/usclap/2023-2/usclap%203180%20-%20risk%20factors%20for%20college%20dropout.pdf>
