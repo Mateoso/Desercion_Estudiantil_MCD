@@ -34,7 +34,7 @@
 | Entrenamiento | 3.367 | 6.304 | 430 | 155 |
 | Prueba | 842 | 1.576 | 108 | 39 |
 
-*Cifras calculadas en el chat con semilla 42; deben reproducirse como celda de evidencia en el notebook 4.1.*
+*Cifras verificadas en el notebook 4.1 (semilla 42).*
 
 ## 3. ¿Qué sirve de la rama de ingeniería de variables (Paso 4) actual?
 
