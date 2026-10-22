@@ -34,10 +34,10 @@ Registros de 4.424 estudiantes de 17 programas de pregrado del Instituto Polité
 | 1 | El modelo predice el riesgo de deserción en el semestre siguiente, no la deserción en algún momento de la carrera | Verificada |
 | 2 | Deserción = nota promedio igual a cero por primera vez | Verificada |
 | 3 | Se excluye el programa 171 por error de registro | Verificada |
-| 4 | Un registro por estudiante y semestre, con un solo modelo | Pendiente (notebook 4.1) |
+| 4 | Un registro por estudiante y semestre, con un solo modelo | Verificada (notebook 4.1) |
 | 5 | La predicción se hace al cierre de cada semestre para el semestre siguiente | Regla de diseño |
-| 6 | Las variables financieras se excluyen del modelo principal | Verificada en parte; tabla completa pendiente (notebook 4.1) |
-| 7 | Partición por estudiante y evaluación con validación cruzada | Pendiente (notebooks 4.1 y 5.1) |
+| 6 | Las variables financieras se excluyen del modelo principal | Verificada (notebooks 2 y 4.1) |
+| 7 | Partición por estudiante y evaluación con validación cruzada | Partición verificada (notebook 4.1); evaluación pendiente (notebook 5.1) |
 | 8 | Experimento secundario con la variable objetivo original, si hay tiempo | Pendiente (notebook 5.3) |
 
 ---
@@ -124,7 +124,7 @@ Un estudiante que deserta en el primer semestre aporta un registro y sale de la 
 | Dos modelos, uno por periodo | El modelo del periodo 2 volvería a tener solo 194 casos |
 | Variable objetivo original | Ver decisión 1 |
 
-**Evidencia.** Pendiente: se reproduce en el notebook 4.1 con aserciones que verifiquen 4.209 estudiantes, 7.880 registros, 538 casos del periodo 1 y 194 del periodo 2.
+**Evidencia.** Verificada. Notebook 4.1, sección "Paso 3 · Base de un registro por estudiante y semestre": las aserciones confirman 4.209 estudiantes, 7.880 registros, 538 casos del periodo 1 y 194 del periodo 2.
 
 **Consecuencias.**
 - Los resultados se reportan en total y **por periodo**. El periodo 2 es la cifra más cercana a una alerta temprana real.
@@ -166,9 +166,9 @@ Un estudiante que deserta en el primer semestre aporta un registro y sale de la 
 - *Incluirlas en el modelo principal:* descartada por la duda razonable de fuga de información.
 - *Esperar la respuesta de los autores:* descartada como condición para avanzar. Si confirman que se registraron al ingreso, el modelo de sensibilidad pasa a ser el principal.
 
-**Evidencia.** Verificada en parte; tabla completa pendiente.
+**Evidencia.** Verificada.
 - Notebook 2, sección "Variables financieras según la permanencia de los desertores": entre los desertores, la proporción de deudores es mayor en quienes siguieron activos hasta el segundo semestre (aproximadamente 24 %) que en quienes abandonaron en el primero (aproximadamente 9 %).
-- Pendiente (notebook 4.1), tabla por momento de la deserción, sin el programa 171:
+- Notebook 4.1, sección "Paso 4 · Evidencia de las variables financieras": tabla por momento de la deserción, sin el programa 171:
 
 | Grupo | Estudiantes | Deudor | Matrícula no al día | Becado |
 |---|---|---|---|---|
@@ -204,7 +204,7 @@ Cómo se lee: si la matrícula no al día se hubiera registrado al ingreso, el p
 - *Partición en tres conjuntos (entrenamiento, validación y prueba):* descartada; con pocos casos del periodo 2, validación y prueba quedarían con unos 28 casos cada uno y resultados muy inestables.
 - *Reservar un conjunto adicional para la demostración:* descartada; la demostración usa casos del conjunto de prueba.
 
-**Evidencia.** Pendiente: la partición se reproduce en el notebook 4.1 (semilla fija). Una simulación exploratoria con modelos básicos, sin ajuste, mostró señal suficiente (área bajo la curva ROC entre 0,88 y 0,91 en el paso del primer al segundo semestre); se reproducirá como curva de aprendizaje en el notebook 5.1.
+**Evidencia.** Partición verificada en el notebook 4.1, sección "Paso 5 · Partición 80/20 por estudiante" (semilla 42), con aserciones que confirman que ningún estudiante queda en ambos conjuntos. Pendiente: una simulación exploratoria con modelos básicos, sin ajuste, mostró señal suficiente (área bajo la curva ROC entre 0,88 y 0,91 en el paso del primer al segundo semestre); se reproducirá como curva de aprendizaje en el notebook 5.1.
 
 **Consecuencias.**
 - El resultado del periodo 2 en prueba tiene solo 39 casos: se reporta con su intervalo de confianza y no como cifra única.
