@@ -1,0 +1,442 @@
+{
+  "descripcion": "Variables del Experimento A (diseño de un registro por estudiante y semestre). Cada columna de la base del notebook 4.1 aparece exactamente una vez, con su motivo. 'descartadas': su información sale del modelo. 'reemplazadas_por_derivadas': su información se conserva en otra variable (campo 'fuente' de la variable derivada).",
+  "fuente_decisiones": "docs/decisiones_diseno_experimento_a.md",
+  "version": 1,
+  "identificadores": [
+    {
+      "nombre": "student_id",
+      "motivo": "Identificador del estudiante; se usa para agrupar en la validación cruzada, nunca como predictora"
+    },
+    {
+      "nombre": "periodo",
+      "motivo": "Periodo del registro (1 o 2); entra al modelo como la variable derivada es_periodo_2"
+    }
+  ],
+  "objetivo": [
+    {
+      "nombre": "desercion",
+      "motivo": "Nota promedio igual a cero por primera vez en el semestre (decisión 2)"
+    }
+  ],
+  "auditoria": [
+    {
+      "nombre": "target_original",
+      "motivo": "Variable objetivo original del conjunto de datos; solo para auditoría y para el experimento secundario (decisión 8), nunca como predictora"
+    }
+  ],
+  "numericas_ingreso": [
+    {
+      "nombre": "Age at enrollment",
+      "motivo": "Señal principal del perfil no tradicional (notebook 3.3, sección 2)"
+    },
+    {
+      "nombre": "Admission grade",
+      "motivo": "Desempeño previo al ingreso"
+    },
+    {
+      "nombre": "Previous qualification (grade)",
+      "motivo": "Desempeño previo al ingreso; el valor 133,1 se marca aparte como posible relleno"
+    },
+    {
+      "nombre": "Application order",
+      "motivo": "Orden de preferencia del programa al postular; se mantiene (notebook 3.3)"
+    },
+    {
+      "nombre": "Unemployment rate",
+      "motivo": "Indicador macroeconómico de la cohorte; su aporte se valida con ablación en el Paso 5"
+    },
+    {
+      "nombre": "Inflation rate",
+      "motivo": "Indicador macroeconómico de la cohorte; su aporte se valida con ablación en el Paso 5"
+    },
+    {
+      "nombre": "GDP",
+      "motivo": "Indicador macroeconómico de la cohorte; su aporte se valida con ablación en el Paso 5"
+    }
+  ],
+  "numericas_primer_semestre": [
+    {
+      "nombre": "Curricular units 1st sem (enrolled)",
+      "motivo": "Carga académica del primer semestre; solo existe en el periodo 2 (decisión 5)"
+    },
+    {
+      "nombre": "Curricular units 1st sem (evaluations)",
+      "motivo": "Evaluaciones presentadas en el primer semestre; solo existe en el periodo 2 (decisión 5)"
+    },
+    {
+      "nombre": "Curricular units 1st sem (grade)",
+      "motivo": "Nota promedio del primer semestre; solo existe en el periodo 2 (decisión 5)"
+    },
+    {
+      "nombre": "tasa_aprobacion_1er_sem",
+      "motivo": "Materias aprobadas sobre inscritas; reemplaza al conteo de aprobadas (notebook 3.3, sección 6); solo existe en el periodo 2",
+      "fuente": [
+        "Curricular units 1st sem (approved)",
+        "Curricular units 1st sem (enrolled)"
+      ]
+    }
+  ],
+  "booleanas": [
+    {
+      "nombre": "Displaced",
+      "motivo": "Estudiante desplazado de su lugar de residencia; se mantiene (notebook 3.3)"
+    },
+    {
+      "nombre": "es_hombre",
+      "motivo": "Representa Gender; el efecto se mantiene al controlar por programa (notebook 3.3, sección 1); se revalida con la nueva variable objetivo",
+      "fuente": [
+        "Gender"
+      ]
+    },
+    {
+      "nombre": "nota_previa_posible_relleno",
+      "motivo": "Marca el valor 133,1 en la nota de formación previa: aparece en 491 estudiantes (11,1 %), coincide con la mediana y es probable relleno de los autores (notebook 2). Sin la marca, el modelo trataría ese valor como una nota real; con ella distingue 'nota promedio real' de 'sin nota comparable'. Su aporte frente a via_ingreso se valida con ablación en el Paso 5",
+      "fuente": [
+        "Previous qualification (grade)"
+      ]
+    },
+    {
+      "nombre": "es_periodo_2",
+      "motivo": "Distingue los registros del periodo 2; permite al modelo tratar las variables del primer semestre como inexistentes en el periodo 1",
+      "fuente": [
+        "periodo"
+      ]
+    },
+    {
+      "nombre": "sin_evaluaciones_1er_sem",
+      "motivo": "Tiene al menos una materia sin evaluación en el primer semestre; binarizada por su alta proporción de ceros; solo existe en el periodo 2",
+      "fuente": [
+        "Curricular units 1st sem (without evaluations)"
+      ]
+    },
+    {
+      "nombre": "tiene_materias_homologadas_1er_sem",
+      "motivo": "Tiene al menos una materia homologada en el primer semestre; se incluye para revalidar su exclusión anterior con la nueva variable objetivo; solo existe en el periodo 2",
+      "fuente": [
+        "Curricular units 1st sem (credited)"
+      ]
+    }
+  ],
+  "categoricas": [
+    {
+      "nombre": "Course",
+      "motivo": "Programa académico; variable central, se mantiene sin agrupar"
+    },
+    {
+      "nombre": "via_ingreso",
+      "motivo": "Vía de ingreso agrupada por significado (notebook 3.3)",
+      "fuente": [
+        "Application mode"
+      ],
+      "agrupacion": "via_ingreso"
+    },
+    {
+      "nombre": "estado_civil",
+      "motivo": "Estado civil agrupado por significado",
+      "fuente": [
+        "Marital status"
+      ],
+      "agrupacion": "estado_civil"
+    },
+    {
+      "nombre": "formacion_previa_nivel",
+      "motivo": "Nivel de la formación previa del estudiante, agrupado por significado",
+      "fuente": [
+        "Previous qualification"
+      ],
+      "agrupacion": "nivel_educativo"
+    },
+    {
+      "nombre": "nivel_educativo_madre",
+      "motivo": "Nivel educativo agrupado por significado; incluye la categoría no_registrado, que reemplaza a la bandera de dato desconocido",
+      "fuente": [
+        "Mother's qualification"
+      ],
+      "agrupacion": "nivel_educativo"
+    },
+    {
+      "nombre": "nivel_educativo_padre",
+      "motivo": "Nivel educativo agrupado por significado; incluye la categoría no_registrado, que reemplaza a la bandera de dato desconocido",
+      "fuente": [
+        "Father's qualification"
+      ],
+      "agrupacion": "nivel_educativo"
+    },
+    {
+      "nombre": "ocupacion_madre",
+      "motivo": "Ocupación agrupada por nivel de calificación del gran grupo ocupacional",
+      "fuente": [
+        "Mother's occupation"
+      ],
+      "agrupacion": "ocupacion"
+    },
+    {
+      "nombre": "ocupacion_padre",
+      "motivo": "Ocupación agrupada por nivel de calificación del gran grupo ocupacional",
+      "fuente": [
+        "Father's occupation"
+      ],
+      "agrupacion": "ocupacion"
+    }
+  ],
+  "financieras_solo_sensibilidad": [
+    {
+      "nombre": "Debtor",
+      "motivo": "Decisión 6: posible fuga de información (sigue al resultado final); solo en el modelo de sensibilidad"
+    },
+    {
+      "nombre": "Tuition fees up to date",
+      "motivo": "Decisión 6: posible fuga de información (sigue al resultado final); solo en el modelo de sensibilidad"
+    },
+    {
+      "nombre": "Scholarship holder",
+      "motivo": "Decisión 6: posible fuga de información (sigue al resultado final); solo en el modelo de sensibilidad"
+    }
+  ],
+  "descartadas": [
+    {
+      "nombre": "Nacionality",
+      "motivo": "Redundante con International (V de Cramér = 0,998; notebook 3.3)"
+    },
+    {
+      "nombre": "International",
+      "motivo": "Sin diferencia clara en la deserción con la nueva variable objetivo (revalidado en el notebook 4.2: 11 y 5 casos de deserción en entrenamiento por periodo) y redundante con Nacionality (V de Cramér = 0,998; notebook 3.3)"
+    },
+    {
+      "nombre": "Educational special needs",
+      "motivo": "Grupo demasiado pequeño para estimar su efecto: 37 y 33 registros en entrenamiento por periodo, con 4 y 3 casos de deserción (revalidado en el notebook 4.2). Tampoco se relaciona con otras categóricas (notebook 3.3)"
+    },
+    {
+      "nombre": "Daytime/evening attendance",
+      "motivo": "Función exacta del programa académico (V de Cramér = 0,998; notebook 3.3)"
+    }
+  ],
+  "reemplazadas_por_derivadas": [
+    {
+      "nombre": "Gender",
+      "motivo": "Representada por es_hombre"
+    },
+    {
+      "nombre": "Marital status",
+      "motivo": "Representada por estado_civil"
+    },
+    {
+      "nombre": "Application mode",
+      "motivo": "Representada por via_ingreso"
+    },
+    {
+      "nombre": "Previous qualification",
+      "motivo": "Representada por formacion_previa_nivel"
+    },
+    {
+      "nombre": "Mother's qualification",
+      "motivo": "Representada por nivel_educativo_madre"
+    },
+    {
+      "nombre": "Father's qualification",
+      "motivo": "Representada por nivel_educativo_padre"
+    },
+    {
+      "nombre": "Mother's occupation",
+      "motivo": "Representada por ocupacion_madre"
+    },
+    {
+      "nombre": "Father's occupation",
+      "motivo": "Representada por ocupacion_padre"
+    },
+    {
+      "nombre": "mothers_qualification_unknown",
+      "motivo": "Representada por la categoría no_registrado de nivel_educativo_madre"
+    },
+    {
+      "nombre": "fathers_qualification_unknown",
+      "motivo": "Representada por la categoría no_registrado de nivel_educativo_padre"
+    },
+    {
+      "nombre": "Curricular units 1st sem (approved)",
+      "motivo": "Representada por tasa_aprobacion_1er_sem"
+    },
+    {
+      "nombre": "Curricular units 1st sem (credited)",
+      "motivo": "Representada por tiene_materias_homologadas_1er_sem"
+    },
+    {
+      "nombre": "Curricular units 1st sem (without evaluations)",
+      "motivo": "Representada por sin_evaluaciones_1er_sem"
+    }
+  ],
+  "agrupaciones": {
+    "via_ingreso": {
+      "motivo": "Grupos definidos por significado en el notebook 3.3; los códigos no listados van a 'otras'",
+      "grupos": {
+        "general": [
+          "1",
+          "17",
+          "18"
+        ],
+        "mayor_23": [
+          "39"
+        ],
+        "titulado_o_transferencia": [
+          "7",
+          "42",
+          "43",
+          "44",
+          "51",
+          "53",
+          "57"
+        ]
+      },
+      "por_defecto": "otras"
+    },
+    "estado_civil": {
+      "motivo": "Soltero frente a convivencia en pareja frente a otras situaciones",
+      "grupos": {
+        "soltero": [
+          "1"
+        ],
+        "casado_o_union": [
+          "2",
+          "5"
+        ],
+        "otro": [
+          "3",
+          "4",
+          "6"
+        ]
+      }
+    },
+    "nivel_educativo": {
+      "motivo": "Nivel más alto completado. El código 6 (frecuencia de educación superior, sin completarla) se asigna a secundaria completa. El código 34 (desconocido) se guardó como valor faltante en el notebook 2 y se asigna a no_registrado",
+      "grupos": {
+        "primaria_o_menos": [
+          "35",
+          "36",
+          "37"
+        ],
+        "secundaria_incompleta": [
+          "9",
+          "10",
+          "11",
+          "12",
+          "13",
+          "14",
+          "15",
+          "19",
+          "25",
+          "26",
+          "29",
+          "30",
+          "38"
+        ],
+        "secundaria_completa": [
+          "1",
+          "6",
+          "18",
+          "20",
+          "22",
+          "27",
+          "31",
+          "33"
+        ],
+        "tecnica_postsecundaria": [
+          "39",
+          "42"
+        ],
+        "superior": [
+          "2",
+          "3",
+          "4",
+          "5",
+          "40",
+          "41",
+          "43",
+          "44"
+        ],
+        "no_registrado": [
+          "34"
+        ]
+      }
+    },
+    "ocupacion": {
+      "motivo": "Nivel de calificación del gran grupo ocupacional. Los códigos de tres cifras pertenecen al gran grupo indicado por su segunda cifra (por ejemplo, 122 al grupo 2); 101 a 103 son fuerzas armadas",
+      "grupos": {
+        "estudiante": [
+          "0"
+        ],
+        "alta": [
+          "1",
+          "2",
+          "3",
+          "112",
+          "114",
+          "121",
+          "122",
+          "123",
+          "124",
+          "125",
+          "131",
+          "132",
+          "134",
+          "135"
+        ],
+        "media_no_manual": [
+          "4",
+          "5",
+          "141",
+          "143",
+          "144",
+          "151",
+          "152",
+          "153",
+          "154"
+        ],
+        "media_manual": [
+          "6",
+          "7",
+          "8",
+          "161",
+          "163",
+          "171",
+          "172",
+          "173",
+          "174",
+          "175",
+          "181",
+          "182",
+          "183"
+        ],
+        "baja": [
+          "9",
+          "191",
+          "192",
+          "193",
+          "194",
+          "195"
+        ],
+        "fuerzas_armadas": [
+          "10",
+          "101",
+          "102",
+          "103"
+        ],
+        "otra_situacion_o_sin_dato": [
+          "90",
+          "99"
+        ]
+      }
+    }
+  },
+  "fusiones_por_tamano": {
+    "motivo": "Categorías con menos de 30 casos en el conjunto de entrenamiento (mismo umbral del notebook 3.3) se unen a la categoría más cercana en significado",
+    "nivel_educativo_madre": {
+      "tecnica_postsecundaria": "secundaria_completa"
+    },
+    "nivel_educativo_padre": {
+      "tecnica_postsecundaria": "secundaria_completa"
+    },
+    "ocupacion_madre": {
+      "fuerzas_armadas": "otra_situacion_o_sin_dato"
+    }
+  }
+}
