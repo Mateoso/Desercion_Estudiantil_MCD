@@ -8,7 +8,7 @@
 ## 1. Decisiones de diseño ya tomadas
 
 | Decisión | Detalle | Evidencia |
-|---|---|---|
+| --- | --- | --- |
 | Excluir el programa 171 (Animación y Diseño Multimedia) | 180 de sus 215 estudiantes tienen cero materias inscritas en ambos semestres y 75 de ellos figuran como graduados: es un error de registro, no deserción | Notebook 2, celda "Registros sin unidades curriculares inscritas" |
 | Definir deserción como "nota promedio igual a cero" | La nota promedio solo considera materias aprobadas: incluye a quien no se presentó y a quien reprobó todo | Notebook 2, celda "Ceros en las variables del 2do semestre" (nota = 0 equivale a aprobadas = 0 en los 4.424 registros) |
 | No usar la variable objetivo original del conjunto de datos en el experimento principal | No registra cuándo ocurrió la deserción | Realinho y colaboradores (2022) |
@@ -22,7 +22,7 @@
 ## 2. La base de datos del experimento principal
 
 | Periodo | Quiénes están en riesgo | Registros | Casos de deserción |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Periodo 1: del ingreso al primer semestre | Todos los estudiantes (sin el programa 171) | 4.209 | 538 (12,8 %) |
 | Periodo 2: del primer al segundo semestre | Quienes aprobaron algo en el primer semestre | 3.671 | 194 (5,3 %) |
 | **Total** | 4.209 estudiantes | **7.880** | **732 (9,3 %)** |
@@ -30,49 +30,26 @@
 **Partición:** 80/20 por estudiante (los registros de una persona nunca se separan), estratificada en tres grupos: deserta en el periodo 1, deserta en el periodo 2, no deserta.
 
 | | Estudiantes | Registros | Deserción periodo 1 | Deserción periodo 2 |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | Entrenamiento | 3.367 | 6.304 | 430 | 155 |
 | Prueba | 842 | 1.576 | 108 | 39 |
 
 *Cifras verificadas en el notebook 4.1 (semilla 42).*
 
-## 3. ¿Qué sirve de la rama de ingeniería de variables (Paso 4) actual?
+## 3. Rama de ingeniería de variables anterior (Paso 4, versión 1)
 
-**Recomendación:** no hacer merge de esa rama. Archivarla como etiqueta de git (igual que se hizo con la rama de desarrollo guiado por especificaciones) y abrir una rama nueva desde `main`, **trasladando** las piezas que no dependen de la variable objetivo.
+**Decisión (22 de octubre de 2026): el notebook 4.2 se construye desde cero.** La rama anterior quedó archivada en la etiqueta `archivo/14-paso4-feature-engineering` y no se traslada código de ella.
 
-El criterio para decidir qué sirve es simple: **una transformación que no usa la variable objetivo sigue siendo válida; una conclusión basada en la tasa de deserción original debe revalidarse** con la nueva variable objetivo.
+**Por qué.** Al revisarla celda por celda, la mayor parte deja de ser válida con el nuevo diseño:
 
-### Se trasladan tal cual (no dependen de la variable objetivo)
+- Dos variables derivadas ya no existen o serían fuga de información: `nunca_se_matriculo_1er_sem` (eran los estudiantes del programa 171) y `matriculado_reprobo_todo_1er_sem` (es exactamente el evento del periodo 1).
+- `applied_as_mature_student` duplica el grupo "mayor de 23" de la vía de ingreso.
+- La partición, la imputación por mediana y el preprocesador ajustado sobre todo el conjunto de entrenamiento no son compatibles con el diseño por semestre ni con la validación cruzada agrupada.
+- La exclusión de `Curricular units 1st sem (credited)` se decidió contra la variable objetivo anterior.
 
-| Decisión del notebook 3.3 | Por qué sigue siendo válida |
-|---|---|
-| Excluir `Daytime/evening attendance` si entra `Course` (decisión 4, parte de horario) | La jornada es una función exacta del programa (V de Cramér = 0,998) |
-| Excluir `Nacionality`, `International` y `Educational special needs` (decisión 9) | Redundancia entre variables, no relación con la deserción |
-| Agrupar categorías de alta cardinalidad por frecuencia y significado, conservando los códigos de ocupación 0, 90 y 99 (decisión 10) | Agrupación definida a priori por el diccionario de variables |
-| Un único indicador de "nivel educativo de los padres desconocido" (decisión 13) | Solapamiento entre banderas (V = 0,82) |
-| Marcar el valor 133,1 en `Previous qualification (grade)` como posible relleno | Hecho del dato, no del modelo |
-| Tratar desempleo, inflación y producto interno bruto como identificador de cohorte | Solo forman 10 combinaciones |
-| Conservar las seis variables numéricas de ingreso y primer semestre (decisión 8) | Ninguna correlación ≥ 0,8 |
-| Funciones reutilizables (agrupación, tablas de tasas, V de Cramér corregido) | Código genérico |
+Lo poco que sigue siendo válido (agrupación de la vía de ingreso por significado, conservación de los códigos de ocupación 0, 90 y 99, categoría "No_registrado" para nivel educativo desconocido) ya está documentado en el notebook 3.3, que está en la rama principal. Se reutiliza como **conocimiento**, no como código copiado.
 
-### Se revalidan con la nueva variable objetivo (solo en el conjunto de entrenamiento)
-
-| Decisión del notebook 3.3 | Por qué hay que revisarla |
-|---|---|
-| Mantener `Gender` (decisión 3) | La evidencia se calculó contra la deserción original |
-| Mantener `Debtor` y `Tuition fees up to date`; no crear interacción beca × mora (decisiones 5 y 6) | Ya no aplican al modelo principal (ver sección 4, punto 1); se revalidan solo para el modelo de sensibilidad |
-| Edad como señal principal del perfil no tradicional (decisión 4) | Misma razón |
-| Reglas heurísticas de línea base (decisión 7) | La regla refinada usa "cero aprobadas en el 1er semestre", que **es** la variable objetivo del periodo 1: hay que redefinirla |
-
-### Se descartan
-
-| Decisión del notebook 3.3 | Por qué |
-|---|---|
-| Binarizar la variable objetivo original como deserción vs. resto (decisión 1) | Se reemplaza por la nueva definición |
-| Recodificar la nota cero del primer semestre como valor faltante | En los registros del periodo 2 la nota del primer semestre siempre es mayor que cero: quienes tienen cero ya tuvieron su evento en el periodo 1 |
-| Manejo de los 180 faltantes en la tasa de aprobación | Desaparecen al excluir el programa 171 |
-
-**Hecho pendiente de confirmar:** este análisis se basa en las decisiones documentadas en el notebook 3.3, no en el código de la rama. Al trasladar, revisar celda por celda que no haya otra transformación que use la variable objetivo original.
+**Revalidación con la nueva variable objetivo (solo en el conjunto de entrenamiento):** toda conclusión del notebook 3.3 basada en la tasa de deserción original (género, edad, materias homologadas, estado civil) se vuelve a revisar antes de decidir si una variable entra.
 
 ## 4. Decisiones abiertas que se resuelven en el Paso 4
 
@@ -86,17 +63,31 @@ El criterio para decidir qué sirve es simple: **una transformación que no usa 
 Cada paso sigue el flujo de trabajo acordado: Issue → rama → notebook → Pull Request revisado por Ana.
 
 | Orden | Paso | Notebook / documento | Entregable | Depende de |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | 0 | Cerrar pendientes | — | Pull Request #18 (evidencia del Paso 2) cerrado o fusionado; rama del Paso 4 actual archivada como etiqueta | — |
 | 1 | Documentar las decisiones de diseño | `docs/decisiones_diseno_experimento_a.md` (+ versión Word para Ana) | Las decisiones de la sección 1, con su evidencia | 0 |
 | 2 | Construir la base de un registro por estudiante y semestre | `4-feat_eng/experimento_a_uci/4_1_base_persona_periodo.ipynb` | Base de 7.880 registros con identificador de estudiante, periodo y variable objetivo; aserciones que verifiquen 4.209 / 7.880 / 538 / 194; partición 80/20 por estudiante guardada en archivos separados | 1 |
-| 3 | Ingeniería de variables | `4-feat_eng/experimento_a_uci/4_2_ingenieria_variables.ipynb` | Traslado de las piezas de la sección 3; revalidación en entrenamiento; resolución de la sección 4; transformaciones ajustadas solo con entrenamiento | 2 |
-| 4 | Líneas base y modelos | `5-models/experimento_a_uci/5_1_seleccion_modelos.ipynb` | Línea base trivial y regla heurística redefinida; regresión logística regularizada y potenciación de gradiente; validación cruzada repetida agrupada por estudiante; curva de aprendizaje | 3 |
-| 5 | Evaluación final | `5-models/experimento_a_uci/5_2_evaluacion_final.ipynb` | Una sola evaluación en el conjunto de prueba; métricas totales y por periodo con intervalos de confianza; calibración | 4 |
-| 6 | Interpretación | `6-interpretation/experimento_a_uci/6_1_interpretacion.ipynb` | Importancia de variables por periodo (SHAP); discusión de equidad por género; 5 a 10 casos de prueba explicados | 5 |
-| 7 | Demostración | `7-deploy/` | Aplicación de Streamlit con casos del conjunto de prueba | 6 |
-| 8 | Informe | `8-reports/` y PLANTILLA_INFORME_FINAL | Sección del Experimento A en el informe final | 5–6 |
-| 9 | Experimento secundario (si hay tiempo) | `5-models/experimento_a_uci/5_3_objetivo_original.ipynb` | Ver sección 6 | 4 |
+| 3 | Ingeniería de variables | `4-feat_eng/experimento_a_uci/4_2_ingenieria_variables.ipynb` | Construcción desde cero (sección 3); revalidación en entrenamiento; resolución de la sección 4; preprocesador definido aquí y ajustado dentro de cada pliegue en el Paso 5 | 2 |
+| 4 | Alinear la exploración con el diseño actual | `2-exploration/` y `3-analysis/experimento_a_uci/` (notebooks 2, 3.1, 3.2 y 3.3) | Etiqueta de archivo de la versión actual antes de modificar; relaciones con la deserción recalculadas con la nueva variable objetivo, sobre la base por semestre y **solo con el conjunto de entrenamiento**; decisiones pendientes del notebook 2 actualizadas (programa 171, nota cero); reglas heurísticas redefinidas. Ver sección 5.1 | 3 |
+| 5 | Líneas base y modelos | `5-models/experimento_a_uci/5_1_seleccion_modelos.ipynb` | Línea base trivial y regla heurística redefinida; regresión logística regularizada y potenciación de gradiente; validación cruzada repetida agrupada por estudiante; curva de aprendizaje; pendiente de calibración como verificación de sobreajuste (objetivo ≥ 0,9, ver notebook 4.2) | 4 |
+| 6 | Evaluación final | `5-models/experimento_a_uci/5_2_evaluacion_final.ipynb` | Una sola evaluación en el conjunto de prueba; métricas totales y por periodo con intervalos de confianza; calibración | 5 |
+| 7 | Interpretación | `6-interpretation/experimento_a_uci/6_1_interpretacion.ipynb` | Importancia de variables por periodo (SHAP); desempeño del modelo por separado para hombres y mujeres y discusión de equidad; 5 a 10 casos de prueba explicados | 6 |
+| 8 | Demostración | `7-deploy/` | Aplicación de Streamlit con casos del conjunto de prueba | 7 |
+| 9 | Informe | `8-reports/` y PLANTILLA_INFORME_FINAL | Sección del Experimento A en el informe final | 6–7 |
+| 10 | Experimento secundario (si hay tiempo) | `5-models/experimento_a_uci/5_3_objetivo_original.ipynb` | Ver sección 6 | 5 |
+
+### 5.1 Por qué se alinea la exploración (paso 4)
+
+**Contexto.** Los notebooks 2, 3.1, 3.2 y 3.3 se construyeron con la variable objetivo original (deserción en algún momento de la carrera). Al cambiar a la deserción en el semestre siguiente, varias conclusiones quedaron superadas: por ejemplo, las materias homologadas se excluyeron por "no tener relación" con la deserción original, y con la nueva variable objetivo resultan protectoras (notebook 4.2).
+
+**Decisión (22 de octubre de 2026).** Antes de modelar, la exploración se alinea con el diseño actual, para que toda la tesis responda a **un solo objetivo**. No basta con una nota de vigencia.
+
+**Cómo se hace.**
+
+- Antes de modificar, la versión actual se preserva en una etiqueta de git (convención `archivo/<Issue>-<descripción>`), para poder citar el análisis original si hace falta.
+- Lo que no depende de la variable objetivo se conserva: distribuciones, ceros, cardinalidad, redundancias entre variables y la evidencia de calidad del notebook 2.
+- Lo que depende de ella se recalcula con la nueva variable objetivo, sobre la base por semestre del notebook 4.1, **solo con el conjunto de entrenamiento**, porque ahora existe un conjunto de prueba que no debe consultarse antes de la evaluación final.
+- Si la nueva exploración cambia alguna decisión del archivo `conf/data_preparation/experimento_a_features.json`, se actualiza el archivo y su motivo antes del Paso 5.
 
 ### Métricas acordadas
 

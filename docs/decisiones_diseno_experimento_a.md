@@ -30,7 +30,7 @@ Registros de 4.424 estudiantes de 17 programas de pregrado del Instituto Polité
 ## Resumen de decisiones
 
 | Número | Decisión | Estado de la evidencia |
-|---|---|---|
+| --- | --- | --- |
 | 1 | El modelo predice el riesgo de deserción en el semestre siguiente, no la deserción en algún momento de la carrera | Verificada |
 | 2 | Deserción = nota promedio igual a cero por primera vez | Verificada |
 | 3 | Se excluye el programa 171 por error de registro | Verificada |
@@ -49,6 +49,7 @@ Registros de 4.424 estudiantes de 17 programas de pregrado del Instituto Polité
 **Decisión.** El modelo predice **el riesgo de que un estudiante deje de aprobar en el semestre siguiente**, usando solo la información disponible hasta ese momento. No se usa la variable objetivo original en el experimento principal.
 
 **Alternativas consideradas.**
+
 - *Usar la variable objetivo original:* descartada para el experimento principal, porque sin fecha de salida no permite responder la pregunta semestral. Se conserva como experimento secundario (decisión 8).
 
 **Evidencia.** Verificada. Notebook 2, descripción del conjunto de datos: "El dataset no registra cuándo ocurrió la deserción" (Realinho y colaboradores, 2022).
@@ -66,17 +67,19 @@ Registros de 4.424 estudiantes de 17 programas de pregrado del Instituto Polité
 **Alternativas consideradas.**
 
 | Alternativa | Por qué se descartó |
-|---|---|
+| --- | --- |
 | Sin materias inscritas | Fuera del programa 171, todos los estudiantes activos en el primer semestre aparecen inscritos en el segundo: el criterio no identifica a nadie |
 | Sin ninguna evaluación presentada (abandono puro) | Solo deja 16 casos nuevos en el segundo semestre: insuficiente para entrenar un modelo |
 | Nota cero en cualquier semestre, sin exigir que sea la primera vez | 496 de los 690 estudiantes con nota cero en el segundo semestre ya la tenían en el primero; el modelo los "predeciría" trivialmente con la nota anterior e inflaría sus métricas |
 
 **Evidencia.** Verificada.
+
 - Notebook 2, sección "Ceros en las variables del 2do semestre": la nota cero coincide exactamente con cero materias aprobadas en los 4.424 registros, porque la nota promedio solo considera materias aprobadas.
 - Notebook 2, sección "Nota 0: comparación entre el 1er y el 2do semestre": 194 estudiantes aprobaron algo en el primer semestre y nada en el segundo; 181 terminan como desertores, 13 siguen matriculados y ninguno se gradúa.
 - Notebook 3.3, sección "El cero del 2do semestre": entre quienes aprobaron algo en el primer semestre, la nota cero en el segundo eleva la deserción oficial de 19,1 % a 93,3 %.
 
 **Consecuencias.**
+
 - La definición **mezcla dos comportamientos**: quien no se presentó a ninguna evaluación (abandono) y quien se presentó y reprobó todo (fracaso académico). Se declara como limitación.
 - Hay algo de ruido en la etiqueta: de los 732 casos, 56 figuran como matriculados y 2 como graduados en la variable original (43 y 2 en el periodo 1; 13 y 0 en el periodo 2).
 - Es coherente con la etiqueta original: entre el 92 % y el 93 % de los casos con nota cero son desertores oficiales, y ningún graduado pasa a nota cero en el segundo semestre.
@@ -90,12 +93,14 @@ Registros de 4.424 estudiantes de 17 programas de pregrado del Instituto Polité
 **Decisión.** Se excluye el programa 171 completo. El universo queda en **4.209 estudiantes**.
 
 **Alternativas consideradas.**
+
 - *Conservar los registros con una bandera:* descartada, porque esos 180 estudiantes entrarían como desertores falsos en el primer semestre, y su variable objetivo no es confiable.
 - *Excluir solo los 180 registros sin materias:* descartada, porque los 35 restantes del programa quedarían como un grupo pequeño y atípico, sin información curricular comparable.
 
 **Evidencia.** Verificada. Notebook 2, sección "Registros sin unidades curriculares inscritas": los 180 registros sin materias inscritas pertenecen todos al programa 171, y 75 de ellos son graduados.
 
 **Consecuencias.**
+
 - Los casos con nota cero en el primer semestre bajan de 718 a 538, y los graduados mal clasificados como "sin notas" pasan de 77 a 2.
 - **El evento del segundo semestre no cambia:** siguen siendo 194 casos. La exclusión elimina ruido sin reducir la población que más interesa predecir.
 - Se pierde el 4,9 % del universo.
@@ -109,7 +114,7 @@ Registros de 4.424 estudiantes de 17 programas de pregrado del Instituto Polité
 **Decisión.** Se construye una base con **un registro por estudiante y por cada semestre en que está en riesgo de desertar** (en la literatura, diseño "persona-periodo" de análisis de supervivencia en tiempo discreto; Singer y Willett, 1993). Se entrena **un solo modelo** que incluye la variable "periodo".
 
 | Periodo | Quiénes están en riesgo | Registros | Casos de deserción |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | Periodo 1: del ingreso al primer semestre | Todos los estudiantes | 4.209 | 538 (12,8 %) |
 | Periodo 2: del primer al segundo semestre | Quienes aprobaron algo en el primer semestre | 3.671 | 194 (5,3 %) |
 | **Total** | 4.209 estudiantes | **7.880** | **732 (9,3 %)** |
@@ -119,7 +124,7 @@ Un estudiante que deserta en el primer semestre aporta un registro y sale de la 
 **Alternativas consideradas.**
 
 | Alternativa | Por qué se descartó |
-|---|---|
+| --- | --- |
 | Solo el paso del primer al segundo semestre (3.671 estudiantes, 194 casos) | Pocos casos para entrenar y evaluar con precisión; se conserva como resultado reportado por separado dentro del diseño elegido |
 | Dos modelos, uno por periodo | El modelo del periodo 2 volvería a tener solo 194 casos |
 | Variable objetivo original | Ver decisión 1 |
@@ -127,6 +132,7 @@ Un estudiante que deserta en el primer semestre aporta un registro y sale de la 
 **Evidencia.** Verificada. Notebook 4.1, sección "Paso 3 · Base de un registro por estudiante y semestre": las aserciones confirman 4.209 estudiantes, 7.880 registros, 538 casos del periodo 1 y 194 del periodo 2.
 
 **Consecuencias.**
+
 - Los resultados se reportan en total y **por periodo**. El periodo 2 es la cifra más cercana a una alerta temprana real.
 - Los 42 estudiantes con nota cero en el primer semestre que se recuperan en el segundo cuentan como evento del periodo 1 y salen de la base.
 - Con 732 casos, el tamaño de muestra deja de ser la principal limitación del experimento (ver decisión 7).
@@ -140,16 +146,18 @@ Un estudiante que deserta en el primer semestre aporta un registro y sale de la 
 **Decisión.** **La predicción se hace al cierre de cada semestre para el semestre siguiente, y una variable de un semestre solo se usa cuando ese semestre terminó.**
 
 | Periodo | Cuándo se predice | Información disponible |
-|---|---|---|
+| --- | --- | --- |
 | Periodo 1 | Al ingreso | Variables de ingreso, sociodemográficas y de cohorte |
 | Periodo 2 | Al cierre del primer semestre | Lo anterior + todo el desempeño del primer semestre |
 
 **Alternativas consideradas.**
+
 - *Predecir después de la inscripción del semestre en curso* (usando materias inscritas y homologadas del semestre que empieza): descartada. Rompe la simetría con la regla de no usar variables del segundo semestre y reduce el tiempo disponible para intervenir.
 
 **Evidencia.** Regla de diseño, no requiere evidencia empírica. Se apoya en el criterio de disponibilidad temporal ya aplicado en el notebook 3.3 al excluir el bloque del segundo semestre.
 
 **Consecuencias.**
+
 - Ninguna variable del segundo semestre se usa como predictora: el segundo semestre solo aporta la etiqueta del periodo 2.
 - En los registros del periodo 1, las variables del primer semestre todavía no existen: quedan como faltantes por diseño.
 - Es esperable que el modelo prediga peor en el periodo 1 que en el periodo 2. Esa diferencia es en sí misma un hallazgo: cuantifica cuánto vale un semestre de información académica para anticipar la deserción.
@@ -163,15 +171,17 @@ Un estudiante que deserta en el primer semestre aporta un registro y sale de la 
 **Decisión.** El **modelo principal excluye las tres variables financieras**. Un **modelo de sensibilidad** las incluye, y la diferencia entre ambos se reporta como el valor máximo que aportaría la información financiera si se registrara en el momento correcto.
 
 **Alternativas consideradas.**
+
 - *Incluirlas en el modelo principal:* descartada por la duda razonable de fuga de información.
 - *Esperar la respuesta de los autores:* descartada como condición para avanzar. Si confirman que se registraron al ingreso, el modelo de sensibilidad pasa a ser el principal.
 
 **Evidencia.** Verificada.
+
 - Notebook 2, sección "Variables financieras según la permanencia de los desertores": entre los desertores, la proporción de deudores es mayor en quienes siguieron activos hasta el segundo semestre (aproximadamente 24 %) que en quienes abandonaron en el primero (aproximadamente 9 %).
 - Notebook 4.1, sección "Paso 4 · Evidencia de las variables financieras": tabla por momento de la deserción, sin el programa 171:
 
 | Grupo | Estudiantes | Deudor | Matrícula no al día | Becado |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | Deserta en el periodo 1 | 538 | 19,5 % | 34,6 % | 5,6 % |
 | Deserta en el periodo 2 | 194 | 22,2 % | 29,9 % | 11,3 % |
 | Sigue activo el primer año, deserta después | 665 | 24,1 % | 29,3 % | 11,4 % |
@@ -181,6 +191,7 @@ Un estudiante que deserta en el primer semestre aporta un registro y sale de la 
 Cómo se lee: si la matrícula no al día se hubiera registrado al ingreso, el problema financiero debería concentrarse en quienes desertan primero. En cambio, es casi igual sin importar cuándo desertaron (35 %, 30 % y 29 %). La variable sigue al resultado final, no al momento de la salida. Además, solo el 1,1 % de los graduados tiene la matrícula pendiente, coherente con un registro al cierre (graduarse suele exigir estar a paz y salvo).
 
 **Consecuencias.**
+
 - El modelo principal pierde información socioeconómica directa; conserva la indirecta (nivel educativo y ocupación de los padres, desplazamiento, edad).
 - **Recomendación para la UPB:** registrar la situación financiera con fecha en cada matrícula, para poder usarla sin riesgo de fuga de información.
 
@@ -191,22 +202,25 @@ Cómo se lee: si la matrícula no al día se hubiera registrado al ingreso, el p
 **Contexto.** En el diseño de la decisión 4, un mismo estudiante puede tener dos registros. Si uno queda en entrenamiento y el otro en prueba, el modelo "conoce" a la persona cuando la evalúa y sus métricas se inflan.
 
 **Decisión.**
+
 - **Partición 80/20 por estudiante**, nunca por registro, estratificada en tres grupos: deserta en el periodo 1, deserta en el periodo 2, no deserta.
 - **Validación cruzada repetida y agrupada por estudiante** como evaluación principal; el conjunto de prueba se usa una sola vez, al final.
 - **Métricas:** área bajo la curva de precisión y exhaustividad (principal, por el desbalance), área bajo la curva ROC, exhaustividad y precisión en el umbral elegido. Todas con intervalos de confianza, en total y por periodo.
 
 | | Estudiantes | Registros | Casos periodo 1 | Casos periodo 2 |
-|---|---|---|---|---|
+| --- | --- | --- | --- | --- |
 | Entrenamiento | 3.367 | 6.304 | 430 | 155 |
 | Prueba | 842 | 1.576 | 108 | 39 |
 
 **Alternativas consideradas.**
+
 - *Partición en tres conjuntos (entrenamiento, validación y prueba):* descartada; con pocos casos del periodo 2, validación y prueba quedarían con unos 28 casos cada uno y resultados muy inestables.
 - *Reservar un conjunto adicional para la demostración:* descartada; la demostración usa casos del conjunto de prueba.
 
 **Evidencia.** Partición verificada en el notebook 4.1, sección "Paso 5 · Partición 80/20 por estudiante" (semilla 42), con aserciones que confirman que ningún estudiante queda en ambos conjuntos. Pendiente: una simulación exploratoria con modelos básicos, sin ajuste, mostró señal suficiente (área bajo la curva ROC entre 0,88 y 0,91 en el paso del primer al segundo semestre); se reproducirá como curva de aprendizaje en el notebook 5.1.
 
 **Consecuencias.**
+
 - El resultado del periodo 2 en prueba tiene solo 39 casos: se reporta con su intervalo de confianza y no como cifra única.
 - Todas las transformaciones (escalado, agrupación de categorías) se ajustan solo con el conjunto de entrenamiento.
 - El número máximo de variables se calcula con el criterio de Riley y colaboradores (2020) en el notebook 4.2.
@@ -218,11 +232,13 @@ Cómo se lee: si la matrícula no al día se hubiera registrado al ingreso, el p
 **Contexto.** La variable objetivo original tiene más casos y permite compararse con la literatura, aunque no responde la pregunta semestral.
 
 **Decisión.** Si el tiempo lo permite, se entrena un modelo secundario que predice **si el estudiante desertará en algún momento de la carrera**, usando información de ingreso y del primer semestre.
+
 - **Datos:** 3.671 estudiantes. Se excluye a **todos** los que tienen nota cero en el primer semestre, sin mirar su resultado final.
 - **Variable objetivo:** la original. Quienes siguen matriculados cuentan como "no desertó"; se hace un análisis de sensibilidad excluyéndolos.
 - **Casos de deserción:** 846 (23 %).
 
 **Alternativas consideradas.**
+
 - *Excluir solo a quienes tienen nota cero en el primer semestre y además desertaron:* descartada, porque crea fuga de información. Los 45 estudiantes restantes con nota cero nunca desertan, y el modelo aprendería que la nota cero "protege".
 
 **Evidencia.** Pendiente (notebook 5.3).
@@ -234,15 +250,18 @@ Cómo se lee: si la matrícula no al día se hubiera registrado al ingreso, el p
 ## Hechos, supuestos y dudas abiertas
 
 **Hechos (verificados en el repositorio).**
+
 - La nota cero equivale exactamente a cero materias aprobadas.
 - Los 180 registros sin materias inscritas pertenecen al programa 171, y 75 de ellos son graduados.
 - 194 estudiantes pasan a nota cero por primera vez en el segundo semestre.
 
 **Supuestos.**
+
 - La nota cero es una aproximación razonable a la deserción semestral, aunque incluye la reprobación total.
 - Las variables financieras probablemente se registraron al cierre del historial (inferido del patrón de los datos, no confirmado por los autores).
 
 **Dudas abiertas.**
+
 - Momento real de registro de las variables financieras (consulta enviada a Realinho y Martins).
 - A qué año corresponde cada combinación de variables macroeconómicas (identificador de cohorte).
 
