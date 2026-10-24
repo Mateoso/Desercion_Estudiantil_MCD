@@ -305,7 +305,7 @@ En cada configuración se prueban los mismos algoritmos: una regla heurística c
 **Alternativas consideradas.**
 
 - *Entrenar solo con el periodo 2, sin comparar:* descartada; perdería la evidencia de si el diseño por semestre ayuda, y con 155 casos el modelo podría no ser viable.
-- *Selección de variables hacia adelante (por pasos):* descartada como método principal por su inestabilidad con pocos casos. En una prueba exploratoria (12 remuestreos de los registros del periodo 2, eligiendo 6 variables), los 12 conjuntos elegidos fueron distintos y solo una variable apareció en todos (Heinze, Wallisch y Dunkler, 2018; Smith, 2018).
+- *Selección de variables hacia adelante (por pasos):* descartada como método principal porque la literatura documenta que es inestable con pocos casos: pequeños cambios en la muestra cambian las variables elegidas (Heinze, Wallisch y Dunkler, 2018; Smith, 2018).
 
 **Evidencia.** Pendiente. La pertinencia estadística de este diseño se valida en el notebook 3.4 (presupuesto de variables por base de entrenamiento, similitud de los efectos de las variables de ingreso entre periodos e inestabilidad de la selección por pasos), y la comparación de la etapa 1 en el notebook 5.1.
 
