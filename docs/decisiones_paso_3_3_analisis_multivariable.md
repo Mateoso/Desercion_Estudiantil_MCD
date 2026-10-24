@@ -1,5 +1,11 @@
 # Experimento A (UCI) — Paso 3.3: Registro de decisiones de diseño
 
+> **🔄 Actualización (octubre de 2026).** Las decisiones de este documento se tomaron con la
+> variable objetivo original (deserción en algún momento de la carrera). El diseño actual predice
+> si un estudiante dejará de aprobar en el segundo semestre (`docs/decisiones_diseno_experimento_a.md`).
+> El estado actual de cada decisión está en `docs/plan_alineacion_exploracion_experimento_a.md`
+> (sección 3.4) y su implementación en `conf/data_preparation/experimento_a_features.json`.
+
 ## Análisis Multivariable (documento previo a la implementación)
 
 **Estado:** diseño acordado y notebook ejecutado. Este documento conserva lo fijado antes de ejecutar; los resultados están en el notebook.
