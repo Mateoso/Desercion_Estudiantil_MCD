@@ -231,6 +231,8 @@ Cómo se lee la tabla por momento de la deserción: si la matrícula no al día 
 - El escenario A pierde información socioeconómica directa; conserva la indirecta (nivel educativo y ocupación de los padres, desplazamiento, edad).
 - **Recomendación para la UPB:** registrar la situación financiera con fecha en cada matrícula, para poder usarla sin riesgo de fuga de información.
 
+**Resultado (notebook 5.1, 24 de octubre de 2026).** Con la configuración ganadora, agregar las variables financieras no cambia la predicción del segundo semestre: +0,003 en la métrica principal (intervalo de −0,026 a +0,033). Su información ya está contenida en el desempeño académico del primer semestre. La duda sobre la fuga de información deja de afectar el resultado central; ambos escenarios se siguen reportando en el notebook 5.2.
+
 ---
 
 ## Decisión 7. Partición de los datos y evaluación
@@ -313,6 +315,17 @@ En cada configuración se prueban los mismos algoritmos: una regla heurística c
 
 - El modelo entrenado solo con el periodo 2 depende más de la penalización: el diseño tiene 59 parámetros y esa base soporta de 11 a 23. Se resuelve con regularización, no recortando variables a mano.
 - Entrenar con ambos periodos supone que las variables de ingreso influyen de forma parecida en los dos; el notebook 3.4 lo revisó y no encontró diferencias.
+
+**Resultado (notebook 5.1, 24 de octubre de 2026).** Reglas aplicadas tal como se fijaron en la sección 5.2 del plan de acción:
+
+| Pregunta | Resultado | Decisión |
+| --- | --- | --- |
+| Forma de entrenar | Con aumento de gradiente, dos semestres menos solo el segundo: +0,008 (intervalo de −0,036 a +0,053). La calibración también empata | **Dos semestres**, por la regla de desempate; no se demostró que sea mejor |
+| Algoritmo | Con dos semestres, aumento de gradiente menos regresión logística: +0,054 (intervalo de +0,005 a +0,103; gana en el 86 % de los grupos) | **Aumento de gradiente** |
+| Frente a la referencia | Escenario A menos tasa de aprobación sola: +0,091 (intervalo de +0,031 a +0,151; gana en el 92 % de los grupos) | El modelo supera a la referencia |
+| Contexto económico | Sin esas variables menos con ellas: +0,005 (intervalo de −0,013 a +0,023) | Se mantienen; no aportan ni perjudican |
+
+La configuración ganadora queda en `data/07_model_output/uci_configuracion_ganadora.json` y se evalúa en el notebook 5.2.
 
 ---
 
