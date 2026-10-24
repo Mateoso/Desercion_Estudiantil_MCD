@@ -307,12 +307,12 @@ En cada configuración se prueban los mismos algoritmos: una regla heurística c
 - *Entrenar solo con el periodo 2, sin comparar:* descartada; perdería la evidencia de si el diseño por semestre ayuda, y con 155 casos el modelo podría no ser viable.
 - *Selección de variables hacia adelante (por pasos):* descartada como método principal porque la literatura documenta que es inestable con pocos casos: pequeños cambios en la muestra cambian las variables elegidas (Heinze, Wallisch y Dunkler, 2018; Smith, 2018).
 
-**Evidencia.** Pendiente. La pertinencia estadística de este diseño se valida en el notebook 3.4 (presupuesto de variables por base de entrenamiento, similitud de los efectos de las variables de ingreso entre periodos e inestabilidad de la selección por pasos), y la comparación de la etapa 1 en el notebook 5.1.
+**Evidencia.** Notebook 3.4, sección 5: el presupuesto de parámetros es de 11 a 23 solo con el periodo 2 y de 33 a 68 con ambos periodos, y la prueba de razón de verosimilitudes de las interacciones con el periodo no muestra diferencias en el efecto de las variables de ingreso entre periodos (estadístico de 46,6 con 52 grados de libertad, valor p de 0,68). La comparación de la etapa 1 se hace en el notebook 5.1, con las reglas fijadas en la sección 5.2 del plan de acción.
 
 **Consecuencias.**
 
-- El modelo entrenado solo con el periodo 2 necesita un conjunto de variables mucho más compacto que el actual.
-- Entrenar con ambos periodos supone que las variables de ingreso influyen de forma parecida en los dos; el notebook 3.4 lo revisa antes de modelar.
+- El modelo entrenado solo con el periodo 2 depende más de la penalización: el diseño tiene 59 parámetros y esa base soporta de 11 a 23. Se resuelve con regularización, no recortando variables a mano.
+- Entrenar con ambos periodos supone que las variables de ingreso influyen de forma parecida en los dos; el notebook 3.4 lo revisó y no encontró diferencias.
 
 ---
 

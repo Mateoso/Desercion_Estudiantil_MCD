@@ -1,7 +1,7 @@
 # Plan de acción — Experimento A (conjunto de datos UCI, Portugal)
 
 **Fecha:** 21 de octubre de 2026
-**Estado:** decisiones de diseño aprobadas con la directora; pendiente de ejecutar desde el Paso 4.
+**Estado:** decisiones de diseño aprobadas con la directora; pasos 0 a 4 completos; paso 5 en curso (Issue #29).
 
 ---
 
@@ -71,7 +71,7 @@ Cada paso sigue el flujo de trabajo acordado: Issue → rama → notebook → Pu
 | 2 | Construir la base de un registro por estudiante y semestre | `4-feat_eng/experimento_a_uci/4_1_base_persona_periodo.ipynb` | Base de 7.880 registros con identificador de estudiante, periodo y variable objetivo; aserciones que verifiquen 4.209 / 7.880 / 538 / 194; partición 80/20 por estudiante guardada en archivos separados | 1 |
 | 3 | Ingeniería de variables | `4-feat_eng/experimento_a_uci/4_2_ingenieria_variables.ipynb` | Construcción desde cero (sección 3); revalidación en entrenamiento; resolución de la sección 4; preprocesador definido aquí y ajustado dentro de cada pliegue en el Paso 5 | 2 |
 | 4 | Alinear la exploración con el diseño actual | Notas de actualización en los notebooks 2, 3.1, 3.2 y 3.3; notebook nuevo `3-analysis/experimento_a_uci/3_4_exploracion_objetivo_semestral.ipynb` | Etiqueta de archivo antes de modificar; notas junto a cada afirmación superada, sin borrar texto; exploración con la variable objetivo definitiva solo con entrenamiento; reglas heurísticas redefinidas; síntesis de qué se mantiene y qué cambia. Detalle en `docs/plan_alineacion_exploracion_experimento_a.md` | 3 |
-| 5 | Líneas base y modelos, en dos etapas | `5-models/experimento_a_uci/5_1_seleccion_modelos.ipynb` | **Métrica principal: desempeño en el segundo semestre.** Etapa 1 (escenario A): entrenar solo con el periodo 2 frente a ambos periodos. Etapa 2: la forma ganadora en el escenario B. En cada una: regla heurística, regresión logística regularizada con selección (red elástica) y potenciación de gradiente; validación cruzada repetida agrupada por estudiante; curva de aprendizaje; pendiente de calibración (objetivo ≥ 0,9) | 4 |
+| 5 | Líneas base y modelos, en dos etapas | `5-models/experimento_a_uci/5_1_seleccion_modelos.ipynb` | **Métrica principal: desempeño en el segundo semestre.** Etapa 1 (escenario A): entrenar solo con el periodo 2 frente a ambos periodos. Etapa 2: la forma ganadora en el escenario B. En cada una: regla heurística, regresión logística regularizada con selección (red elástica) y potenciación de gradiente; validación cruzada repetida agrupada por estudiante, con ajuste anidado de los modelos; curva de aprendizaje; pendiente de calibración (objetivo ≥ 0,9). Decisiones de ejecución en la sección 5.2 | 4 |
 | 6 | Evaluación final | `5-models/experimento_a_uci/5_2_evaluacion_final.ipynb` | Una sola evaluación en el conjunto de prueba de los escenarios A y B; métricas del segundo semestre (principal) y del primero (referencia) con intervalos de confianza; calibración | 5 |
 | 7 | Interpretación | `6-interpretation/experimento_a_uci/6_1_interpretacion.ipynb` | Importancia de variables por periodo (SHAP); desempeño del modelo por separado para hombres y mujeres y discusión de equidad; 5 a 10 casos de prueba explicados | 6 |
 | 8 | Demostración | `7-deploy/` | Aplicación de Streamlit con casos del conjunto de prueba | 7 |
@@ -86,11 +86,28 @@ Cada paso sigue el flujo de trabajo acordado: Issue → rama → notebook → Pu
 
 **Cómo se hace.** Complementando, no borrando: el análisis original es la evidencia que llevó al rediseño. Los notebooks 2, 3.1, 3.2 y 3.3 reciben notas de actualización junto a cada afirmación superada, y un notebook nuevo (3.4) repite con la variable objetivo definitiva, solo con el conjunto de entrenamiento, toda la exploración que dependía de la variable objetivo. El detalle, nota por nota, está en `docs/plan_alineacion_exploracion_experimento_a.md`.
 
+### 5.2 Decisiones del paso 5 (fijadas el 24 de octubre de 2026, antes de ejecutar)
+
+Se fijan antes de ver resultados, para que la elección de la configuración ganadora no dependa de lo que salga.
+
+| Decisión | Qué se hace | Por qué |
+| --- | --- | --- |
+| 1. Medición | Validación cruzada repetida, estratificada y agrupada por estudiante: 5 grupos y 10 repeticiones (50 mediciones por configuración) | El conjunto de prueba no se toca hasta el paso 6. Con 5 grupos, cada grupo de medición conserva unos 31 casos del segundo semestre |
+| 2. Comparación | Sobre los mismos estudiantes, grupo por grupo: diferencia promedio con intervalo de confianza corregido para validación cruzada repetida (Nadeau y Bengio, 2003) y porcentaje de grupos ganados. Las dos formas de entrenar se miden en los mismos grupos de estudiantes del segundo semestre | El desempeño cambia mucho entre grupos, y esa variación afecta a todos los modelos por igual. Comparar grupo por grupo la cancela |
+| 3. Empate en la primera etapa | Si el intervalo de la diferencia incluye el cero, gana la configuración con la pendiente de calibración más cercana a 1; si siguen empatadas, gana la de los dos semestres juntos | Evita escoger después de ver los números. El desempate final se apoya en el notebook 3.4: las variables de ingreso actúan igual en ambos semestres |
+| 4. Ajustes internos de los modelos | Validación cruzada anidada: las perillas (por ejemplo, la fuerza de la penalización) se escogen solo dentro de los grupos de entrenamiento de cada ronda | Si se escogen mirando el grupo de medición, el desempeño reportado sale optimista (Varma y Simon, 2006) |
+| 5. Resultado práctico | Precisión, exhaustividad y número de desertores encontrados al señalar al 5 % y al 10 % de estudiantes con mayor riesgo | La oficina de bienestar solo puede atender a los primeros de la lista. Fija el "umbral elegido" de las métricas |
+| 6. Programas pequeños | Los programas con menos de 30 registros se agrupan en el codificador (`min_frequency=30`) | El programa 33 tiene 9 registros y 1 caso en el segundo semestre; un efecto propio sería ruido (notebook 3.4) |
+
+**Referencias de comparación** (notebook 3.4, sección 6): sin variables financieras, la tasa de aprobación del primer semestre usada como puntaje; con variables financieras, la regla "aprobó menos de la mitad de sus materias o es deudor".
+
+**Fuera de alcance del paso 5:** MLflow y un modelo adicional se evalúan cuando el paso 5 esté completo.
+
 ### Métricas acordadas
 
 - Área bajo la curva de precisión y exhaustividad (métrica principal, por el desbalance), comparada contra la tasa base.
 - Área bajo la curva ROC.
-- Exhaustividad (recall) y precisión en el umbral elegido.
+- Exhaustividad (recall) y precisión al señalar al 5 % y al 10 % de estudiantes con mayor riesgo (sección 5.2, decisión 5).
 - Todas con intervalos de confianza y reportadas en total y por periodo. El periodo 2 es la cifra más cercana a la alerta temprana real.
 
 ## 6. Experimento secundario (si hay tiempo)
@@ -114,3 +131,5 @@ Cada paso sigue el flujo de trabajo acordado: Issue → rama → notebook → Pu
 - Singer, J. D., & Willett, J. B. (1993). It's about time: Using discrete-time survival analysis to study duration and the timing of events. *Journal of Educational Statistics, 18*(2), 155–195.
 - Riley, R. D., et al. (2020). Calculating the sample size required for developing a clinical prediction model. *BMJ, 368*, m441.
 - Kaufman, S., Rosset, S., Perlich, C., & Stitelman, O. (2012). Leakage in data mining: Formulation, detection, and avoidance. *ACM Transactions on Knowledge Discovery from Data, 6*(4).
+- Nadeau, C., & Bengio, Y. (2003). Inference for the generalization error. *Machine Learning, 52*(3), 239–281.
+- Varma, S., & Simon, R. (2006). Bias in error estimation when using cross-validation for model selection. *BMC Bioinformatics, 7*, 91.
