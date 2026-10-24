@@ -3,6 +3,7 @@
 **Autor:** Mateo Soto
 **Directora:** Ana Isabel Oviedo Carrascal
 **Fecha de las decisiones:** 21 de octubre de 2026
+**Revisión con la directora:** 23 de octubre de 2026 (ver "Resultado de la asesoría")
 **Issue:** #21
 
 ---
@@ -27,6 +28,18 @@ Registros de 4.424 estudiantes de 17 programas de pregrado del Instituto Polité
 
 ---
 
+## Resultado de la asesoría del 23 de octubre de 2026
+
+| Tema | Resultado |
+| --- | --- |
+| Variable objetivo (decisiones 1 y 2) | **Aprobada** |
+| Exclusión del programa 171 (decisión 3) | **Aprobada** |
+| Diseño de un registro por estudiante y semestre (decisión 4) | **Ajustado:** el resultado central de la tesis es la predicción de la deserción en el **segundo semestre** (periodo 2). El periodo 1 es referencia y contexto |
+| Variables financieras (decisión 6) | **Ajustada:** la directora duda de excluirlas, por su alto poder predictivo y porque la fuga de información no está confirmada. Se presentan como dos escenarios con el mismo peso |
+| Estrategia de modelado | **Nueva decisión 9:** dos etapas, con el segundo semestre como métrica principal |
+
+---
+
 ## Resumen de decisiones
 
 | Número | Decisión | Estado de la evidencia |
@@ -34,11 +47,12 @@ Registros de 4.424 estudiantes de 17 programas de pregrado del Instituto Polité
 | 1 | El modelo predice el riesgo de deserción en el semestre siguiente, no la deserción en algún momento de la carrera | Verificada |
 | 2 | Deserción = nota promedio igual a cero por primera vez | Verificada |
 | 3 | Se excluye el programa 171 por error de registro | Verificada |
-| 4 | Un registro por estudiante y semestre, con un solo modelo | Verificada (notebook 4.1) |
+| 4 | Un registro por estudiante y semestre; el resultado central es el segundo semestre | Verificada (notebook 4.1) |
 | 5 | La predicción se hace al cierre de cada semestre para el semestre siguiente | Regla de diseño |
-| 6 | Las variables financieras se excluyen del modelo principal | Verificada (notebooks 2 y 4.1) |
+| 6 | Variables financieras: dos escenarios con el mismo peso | Verificada (notebooks 2 y 4.1) |
 | 7 | Partición por estudiante y evaluación con validación cruzada | Partición verificada (notebook 4.1); evaluación pendiente (notebook 5.1) |
 | 8 | Experimento secundario con la variable objetivo original, si hay tiempo | Pendiente (notebook 5.3) |
+| 9 | Modelado en dos etapas: forma de entrenar y luego aporte de las variables financieras | Pendiente (notebooks 3.4 y 5.1) |
 
 ---
 
@@ -55,6 +69,8 @@ Registros de 4.424 estudiantes de 17 programas de pregrado del Instituto Polité
 **Evidencia.** Verificada. Notebook 2, descripción del conjunto de datos: "El dataset no registra cuándo ocurrió la deserción" (Realinho y colaboradores, 2022).
 
 **Consecuencias.** La variable objetivo se construye a partir del desempeño académico observado (decisión 2). El horizonte queda limitado a lo que el conjunto de datos observa: el primer año.
+
+**Ajuste tras la asesoría del 23 de octubre.** El resultado central es la predicción de la deserción en el **segundo semestre**: con la información del ingreso y del primer semestre completo, ¿qué estudiantes dejarán de aprobar en el segundo? La predicción del primer semestre (solo con información de ingreso) se reporta como referencia.
 
 ---
 
@@ -137,6 +153,8 @@ Un estudiante que deserta en el primer semestre aporta un registro y sale de la 
 - Los 42 estudiantes con nota cero en el primer semestre que se recuperan en el segundo cuentan como evento del periodo 1 y salen de la base.
 - Con 732 casos, el tamaño de muestra deja de ser la principal limitación del experimento (ver decisión 7).
 
+**Ajuste tras la asesoría del 23 de octubre.** La base de un registro por estudiante y semestre se mantiene, pero el resultado central es el periodo 2 (194 casos; 155 en entrenamiento y 39 en prueba). Si el modelo se entrena solo con los registros del periodo 2 o con ambos periodos se decide con evidencia en la decisión 9.
+
 ---
 
 ## Decisión 5. Momento de la predicción
@@ -164,16 +182,26 @@ Un estudiante que deserta en el primer semestre aporta un registro y sale de la 
 
 ---
 
-## Decisión 6. Exclusión de las variables financieras del modelo principal
+## Decisión 6. Variables financieras: dos escenarios con el mismo peso
 
 **Contexto.** La documentación ubica `Debtor` (deudor), `Tuition fees up to date` (matrícula al día) y `Scholarship holder` (becado) al momento de la matrícula, pero no lo confirma. Si se registraron al cierre del historial del estudiante, la causalidad se invierte: quien deserta deja de pagar y aparece como deudor. El modelo estaría usando una consecuencia de la deserción como si fuera un predictor. Se envió una consulta a los autores en octubre de 2026, sin respuesta a la fecha.
 
-**Decisión.** El **modelo principal excluye las tres variables financieras**. Un **modelo de sensibilidad** las incluye, y la diferencia entre ambos se reporta como el valor máximo que aportaría la información financiera si se registrara en el momento correcto.
+**Decisión inicial (21 de octubre).** Excluirlas del modelo principal y usarlas solo en un modelo de sensibilidad.
+
+**Ajuste tras la asesoría del 23 de octubre.** La directora señaló que tienen un alto poder predictivo y que la fuga de información no está confirmada. Por eso **no hay modelo principal y modelo de sensibilidad, sino dos escenarios con el mismo peso**, entrenados y reportados de la misma forma:
+
+| Escenario | Variables financieras | Qué responde |
+| --- | --- | --- |
+| A · Conservador | Sin ellas | Cuánto se puede predecir con certeza de que no hay fuga de información |
+| B · Con información financiera | Con ellas | Cuánto se podría predecir si la situación financiera se registra en el momento correcto |
+
+La diferencia entre ambos escenarios es en sí un resultado de la tesis. Si los autores confirman el momento de registro, se sabrá cuál de los dos es válido para estos datos.
 
 **Alternativas consideradas.**
 
-- *Incluirlas en el modelo principal:* descartada por la duda razonable de fuga de información.
-- *Esperar la respuesta de los autores:* descartada como condición para avanzar. Si confirman que se registraron al ingreso, el modelo de sensibilidad pasa a ser el principal.
+- *Incluirlas sin reservas:* descartada mientras no se confirme el momento de registro.
+- *Excluirlas sin reservas:* descartada por su alto poder predictivo y porque la evidencia de fuga es indirecta.
+- *Esperar la respuesta de los autores:* descartada como condición para avanzar.
 
 **Evidencia.** Verificada.
 
@@ -188,11 +216,19 @@ Un estudiante que deserta en el primer semestre aporta un registro y sale de la 
 | Sigue matriculado | 701 | 10,0 % | 5,3 % | 16,8 % |
 | Se gradúa | 2.111 | 4,5 % | 1,1 % | 37,9 % |
 
-Cómo se lee: si la matrícula no al día se hubiera registrado al ingreso, el problema financiero debería concentrarse en quienes desertan primero. En cambio, es casi igual sin importar cuándo desertaron (35 %, 30 % y 29 %). La variable sigue al resultado final, no al momento de la salida. Además, solo el 1,1 % de los graduados tiene la matrícula pendiente, coherente con un registro al cierre (graduarse suele exigir estar a paz y salvo).
+Poder predictivo en los registros del periodo 2 del conjunto de entrenamiento (notebook 4.2, verificación pendiente en el notebook 3.4):
+
+| Variable | Deserción con la condición | Deserción sin la condición |
+| --- | --- | --- |
+| Matrícula no al día | 19,5 % | 3,9 % |
+| Deudor | 12,7 % | 4,4 % |
+| Becado | 2,1 % | 6,5 % |
+
+Cómo se lee la tabla por momento de la deserción: si la matrícula no al día se hubiera registrado al ingreso, el problema financiero debería concentrarse en quienes desertan primero. En cambio, es casi igual sin importar cuándo desertaron (35 %, 30 % y 29 %). La variable sigue al resultado final, no al momento de la salida. Además, solo el 1,1 % de los graduados tiene la matrícula pendiente, coherente con un registro al cierre (graduarse suele exigir estar a paz y salvo).
 
 **Consecuencias.**
 
-- El modelo principal pierde información socioeconómica directa; conserva la indirecta (nivel educativo y ocupación de los padres, desplazamiento, edad).
+- El escenario A pierde información socioeconómica directa; conserva la indirecta (nivel educativo y ocupación de los padres, desplazamiento, edad).
 - **Recomendación para la UPB:** registrar la situación financiera con fecha en cada matrícula, para poder usarla sin riesgo de fuga de información.
 
 ---
@@ -247,6 +283,39 @@ Cómo se lee: si la matrícula no al día se hubiera registrado al ingreso, el p
 
 ---
 
+## Decisión 9. Modelado en dos etapas
+
+**Contexto.** Con el resultado central en el segundo semestre, el modelo cuenta con 155 casos de deserción en entrenamiento, no 585. El criterio de Riley y colaboradores (2020) baja de 33 a 68 parámetros a **11 a 23** (escenario central: 17), mientras que el diseño de variables del notebook 4.2 tiene 59.
+
+| Base de entrenamiento | Casos | Parámetros máximos según Riley | Escenario central |
+| --- | --- | --- | --- |
+| Ambos periodos | 585 | 33 a 68 | 50 |
+| Solo periodo 2 | 155 | 11 a 23 | 17 |
+
+**Decisión.** El modelado se hace en dos etapas, siempre con el desempeño en el segundo semestre como métrica principal:
+
+| Etapa | Configuraciones | Pregunta |
+| --- | --- | --- |
+| 1 | Entrenar solo con el periodo 2 frente a entrenar con ambos periodos; las dos en el escenario A | ¿Usar ambos periodos mejora la predicción del segundo semestre? |
+| 2 | La forma ganadora, en el escenario B | ¿Cuánto agrega la información financiera? |
+| Opcional | Variable objetivo original (decisión 8) | ¿Cómo se compara con la literatura? |
+
+En cada configuración se prueban los mismos algoritmos: una regla heurística como línea base, regresión logística regularizada y potenciación de gradiente. La selección de variables se hace con **regularización con selección** (red elástica) dentro de la validación cruzada, y no con selección por pasos.
+
+**Alternativas consideradas.**
+
+- *Entrenar solo con el periodo 2, sin comparar:* descartada; perdería la evidencia de si el diseño por semestre ayuda, y con 155 casos el modelo podría no ser viable.
+- *Selección de variables hacia adelante (por pasos):* descartada como método principal porque la literatura documenta que es inestable con pocos casos: pequeños cambios en la muestra cambian las variables elegidas (Heinze, Wallisch y Dunkler, 2018; Smith, 2018).
+
+**Evidencia.** Pendiente. La pertinencia estadística de este diseño se valida en el notebook 3.4 (presupuesto de variables por base de entrenamiento, similitud de los efectos de las variables de ingreso entre periodos e inestabilidad de la selección por pasos), y la comparación de la etapa 1 en el notebook 5.1.
+
+**Consecuencias.**
+
+- El modelo entrenado solo con el periodo 2 necesita un conjunto de variables mucho más compacto que el actual.
+- Entrenar con ambos periodos supone que las variables de ingreso influyen de forma parecida en los dos; el notebook 3.4 lo revisa antes de modelar.
+
+---
+
 ## Hechos, supuestos y dudas abiertas
 
 **Hechos (verificados en el repositorio).**
@@ -267,15 +336,19 @@ Cómo se lee: si la matrícula no al día se hubiera registrado al ingreso, el p
 
 ## Limitaciones que se declaran desde ya
 
-- El horizonte es el primer año: cerca de la mitad de los desertores oficiales abandona después y queda fuera del experimento principal.
+- El horizonte es el primer año, con foco en el segundo semestre: cerca de la mitad de los desertores oficiales abandona después y queda fuera del experimento principal.
 - La definición de deserción mezcla abandono con reprobación total.
 - Hay algo de ruido en la etiqueta: 58 de los 732 casos no son desertores según la variable original (56 matriculados y 2 graduados).
 - El conjunto de prueba tiene solo 39 casos del periodo 2.
 
 ## Agenda para la directora
 
-1. ¿Las ocho decisiones reflejan lo acordado el 21 de octubre?
-2. ¿Hay alguna alternativa descartada que prefiera reconsiderar?
+Resuelto en la asesoría del 23 de octubre: variable objetivo, exclusión del programa 171 y foco en el segundo semestre.
+
+Pendiente para la próxima asesoría:
+
+1. ¿Está de acuerdo con presentar las variables financieras como dos escenarios con el mismo peso?
+2. ¿Está de acuerdo con el modelado en dos etapas (decisión 9)?
 3. ¿Está de acuerdo con declarar como fuera de alcance la deserción posterior al primer año?
 
 ---
@@ -283,8 +356,10 @@ Cómo se lee: si la matrícula no al día se hubiera registrado al ingreso, el p
 ## Referencias
 
 - Chapman, P., Clinton, J., Kerber, R., Khabaza, T., Reinartz, T., Shearer, C., & Wirth, R. (2000). *CRISP-DM 1.0: Step-by-step data mining guide*. SPSS.
+- Heinze, G., Wallisch, C., & Dunkler, D. (2018). Variable selection: A review and recommendations for the practicing statistician. *Biometrical Journal, 60*(3), 431–449.
 - Kaufman, S., Rosset, S., Perlich, C., & Stitelman, O. (2012). Leakage in data mining: Formulation, detection, and avoidance. *ACM Transactions on Knowledge Discovery from Data, 6*(4).
 - Realinho, V., Machado, J., Baptista, L., & Martins, M. V. (2022). Predicting student dropout and academic success. *Data, 7*(11), 146.
 - Riley, R. D., et al. (2020). Calculating the sample size required for developing a clinical prediction model. *BMJ, 368*, m441.
 - Singer, J. D., & Willett, J. B. (1993). It's about time: Using discrete-time survival analysis to study duration and the timing of events. *Journal of Educational Statistics, 18*(2), 155–195.
+- Smith, G. (2018). Step away from stepwise. *Journal of Big Data, 5*, 32.
 - Plan de trabajo asociado: `docs/plan_accion_experimento_a.md`.
