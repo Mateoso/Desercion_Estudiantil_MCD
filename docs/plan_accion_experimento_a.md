@@ -1,7 +1,7 @@
 # Plan de acción — Experimento A (conjunto de datos UCI, Portugal)
 
 **Fecha:** 21 de octubre de 2026
-**Estado:** decisiones de diseño aprobadas con la directora; pasos 0 a 5 completos; paso 6 en curso (decisiones en la sección 5.3).
+**Estado:** decisiones de diseño aprobadas con la directora; pasos 0 a 6 completos; siguiente: paso 7, interpretación.
 
 ---
 
