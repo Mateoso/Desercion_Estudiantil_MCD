@@ -1,7 +1,7 @@
 # Plan de acción — Experimento A (conjunto de datos UCI, Portugal)
 
 **Fecha:** 21 de octubre de 2026
-**Estado:** decisiones de diseño aprobadas con la directora; pasos 0 a 5 completos; siguiente: paso 6, evaluación final.
+**Estado:** decisiones de diseño aprobadas con la directora; pasos 0 a 5 completos; paso 6 en curso (decisiones en la sección 5.3).
 
 ---
 
@@ -72,7 +72,7 @@ Cada paso sigue el flujo de trabajo acordado: Issue → rama → notebook → Pu
 | 3 | Ingeniería de variables | `4-feat_eng/experimento_a_uci/4_2_ingenieria_variables.ipynb` | Construcción desde cero (sección 3); revalidación en entrenamiento; resolución de la sección 4; preprocesador definido aquí y ajustado dentro de cada pliegue en el Paso 5 | 2 |
 | 4 | Alinear la exploración con el diseño actual | Notas de actualización en los notebooks 2, 3.1, 3.2 y 3.3; notebook nuevo `3-analysis/experimento_a_uci/3_4_exploracion_objetivo_semestral.ipynb` | Etiqueta de archivo antes de modificar; notas junto a cada afirmación superada, sin borrar texto; exploración con la variable objetivo definitiva solo con entrenamiento; reglas heurísticas redefinidas; síntesis de qué se mantiene y qué cambia. Detalle en `docs/plan_alineacion_exploracion_experimento_a.md` | 3 |
 | 5 | Líneas base y modelos, en dos etapas | `5-models/experimento_a_uci/5_1_seleccion_modelos.ipynb` | **Métrica principal: desempeño en el segundo semestre.** Etapa 1 (escenario A): entrenar solo con el periodo 2 frente a ambos periodos. Etapa 2: la forma ganadora en el escenario B. En cada una: regla heurística, regresión logística regularizada con selección (red elástica) y potenciación de gradiente; validación cruzada repetida agrupada por estudiante, con ajuste anidado de los modelos; curva de aprendizaje; pendiente de calibración (objetivo ≥ 0,9). Decisiones de ejecución en la sección 5.2 | 4 |
-| 6 | Evaluación final | `5-models/experimento_a_uci/5_2_evaluacion_final.ipynb` | Una sola evaluación en el conjunto de prueba de los escenarios A y B; métricas del segundo semestre (principal) y del primero (referencia) con intervalos de confianza; calibración | 5 |
+| 6 | Evaluación final | `5-models/experimento_a_uci/5_2_evaluacion_final.ipynb` | Una sola evaluación en el conjunto de prueba de los escenarios A y B; métricas del segundo semestre (principal) y del primero (referencia) con intervalos de confianza; calibración. Decisiones de ejecución en la sección 5.3 | 5 |
 | 7 | Interpretación | `6-interpretation/experimento_a_uci/6_1_interpretacion.ipynb` | Importancia de variables por periodo (SHAP); desempeño del modelo por separado para hombres y mujeres y discusión de equidad; 5 a 10 casos de prueba explicados | 6 |
 | 8 | Demostración | `7-deploy/` | Aplicación de Streamlit con casos del conjunto de prueba | 7 |
 | 9 | Informe | `8-reports/` y PLANTILLA_INFORME_FINAL | Sección del Experimento A en el informe final | 6–7 |
@@ -104,6 +104,20 @@ Se fijan antes de ver resultados, para que la elección de la configuración gan
 
 **Fuera de alcance del paso 5:** MLflow y un modelo adicional se evalúan cuando el paso 5 esté completo.
 
+### 5.3 Decisiones del paso 6 (fijadas el 25 de octubre de 2026, antes de usar el conjunto de prueba)
+
+El conjunto de prueba (842 estudiantes; 734 llegan al segundo semestre y 39 desertan en él) se usa una sola vez. Estas reglas se fijan antes de mirarlo.
+
+| Decisión | Qué se hace | Por qué |
+| --- | --- | --- |
+| 1. Modelo final | Se repite el procedimiento validado en el notebook 5.1 sobre los 3.367 estudiantes de entrenamiento: búsqueda en cuadrícula de las perillas con validación interna por estudiante y ajuste con las perillas ganadoras. Un modelo para el escenario A y otro para el B (dos semestres, aumento de gradiente) | El paso 5 validó el procedimiento completo, búsqueda incluida, no unas perillas fijas. La búsqueda solo usa el entrenamiento |
+| 2. Incertidumbre | Remuestreo de estudiantes con reemplazo (*bootstrap*): 2.000 pruebas alternativas, intervalo del 95 % por percentiles y semilla fija | Con 39 casos, un solo número puede variar mucho por azar. En un ensayo con datos de entrenamiento del mismo tamaño, el intervalo de la métrica principal fue de cerca de ±0,15 |
+| 3. Comparaciones | En pares, sobre los mismos estudiantes de cada prueba alternativa: escenario A frente a la tasa de aprobación sola (principal), escenario B frente a A (secundaria) y escenario B frente a la regla H1 (referencia) | Es la misma lógica de la comparación en pares del paso 5 |
+| 4. Qué más se reporta | Pendiente de calibración y riesgo promedio predicho frente a la tasa real; desertores encontrados al llamar al 5 % (37 estudiantes) y al 10 % (73) frente a la tasa de aprobación sola; métrica principal del primer semestre (842 registros, 108 casos) frente a la regla "24 años o más", como referencia. Los modelos se guardan en `data/06_models/` y las predicciones en `data/07_model_output/` | Completa las métricas acordadas. La comparación entre hombres y mujeres queda para el paso 7 |
+| 5. Una sola evaluación | Los resultados se reportan tal cual. Después de ver la prueba no se cambia el algoritmo, las perillas, las variables, las fracciones de llamadas ni el escenario principal, y no se repite la partición. Única excepción: un error de programación, que se corrige en un Issue aparte y se reporta junto con el resultado original | Si se ajusta algo mirando la prueba, deja de ser una medición independiente |
+
+**Cómo se leen las comparaciones** (decisión 3). Si el intervalo de la diferencia queda completo por encima de cero, la prueba **confirma** el resultado del paso 5. Si incluye el cero, la prueba **no alcanza a confirmarlo** por los pocos casos, y el resultado se reporta como compatible con el paso 5, no como evidencia de que no hay diferencia. Si queda completo por debajo de cero, la prueba **contradice** al paso 5, y se reporta y se discute. En un ensayo con 40 pruebas de mentira del tamaño real, tomadas del entrenamiento, el intervalo de "modelo menos tasa" quedó por encima de cero en 19 (48 %): la prueba tiene una probabilidad cercana a la mitad de confirmar una ventaja que sí existe.
+
 ### Métricas acordadas
 
 - Área bajo la curva de precisión y exhaustividad (métrica principal, por el desbalance), comparada contra la tasa base.
@@ -132,5 +146,6 @@ Se fijan antes de ver resultados, para que la elección de la configuración gan
 - Singer, J. D., & Willett, J. B. (1993). It's about time: Using discrete-time survival analysis to study duration and the timing of events. *Journal of Educational Statistics, 18*(2), 155–195.
 - Riley, R. D., et al. (2020). Calculating the sample size required for developing a clinical prediction model. *BMJ, 368*, m441.
 - Kaufman, S., Rosset, S., Perlich, C., & Stitelman, O. (2012). Leakage in data mining: Formulation, detection, and avoidance. *ACM Transactions on Knowledge Discovery from Data, 6*(4).
+- Efron, B., & Tibshirani, R. J. (1993). *An introduction to the bootstrap*. Chapman & Hall.
 - Nadeau, C., & Bengio, Y. (2003). Inference for the generalization error. *Machine Learning, 52*(3), 239–281.
 - Varma, S., & Simon, R. (2006). Bias in error estimation when using cross-validation for model selection. *BMC Bioinformatics, 7*, 91.
