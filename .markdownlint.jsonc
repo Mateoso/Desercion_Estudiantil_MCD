@@ -1,0 +1,8 @@
+{
+    // Sangría de 4 espacios en listas anidadas (antes estaba en .vscode/settings.json)
+    "MD007": {
+        "indent": 4
+    },
+    // Sin largo máximo de línea: la extensión lo desactivaba por defecto
+    "MD013": false
+}
