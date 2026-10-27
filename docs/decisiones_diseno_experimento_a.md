@@ -255,13 +255,26 @@ Cómo se lee la tabla por momento de la deserción: si la matrícula no al día 
 - *Partición en tres conjuntos (entrenamiento, validación y prueba):* descartada; con pocos casos del periodo 2, validación y prueba quedarían con unos 28 casos cada uno y resultados muy inestables.
 - *Reservar un conjunto adicional para la demostración:* descartada; la demostración usa casos del conjunto de prueba.
 
-**Evidencia.** Partición verificada en el notebook 4.1, sección "Paso 5 · Partición 80/20 por estudiante" (semilla 42), con aserciones que confirman que ningún estudiante queda en ambos conjuntos. Pendiente: una simulación exploratoria con modelos básicos, sin ajuste, mostró señal suficiente (área bajo la curva ROC entre 0,88 y 0,91 en el paso del primer al segundo semestre); se reproducirá como curva de aprendizaje en el notebook 5.1.
+**Evidencia.** Partición verificada en el notebook 4.1, sección "Paso 5 · Partición 80/20 por estudiante" (semilla 42), con aserciones que confirman que ningún estudiante queda en ambos conjuntos. La señal suficiente que anticipó una simulación exploratoria se confirmó en el notebook 5.1: área bajo la curva ROC de 0,907 en validación cruzada y curva de aprendizaje cercana a su techo.
 
 **Consecuencias.**
 
 - El resultado del periodo 2 en prueba tiene solo 39 casos: se reporta con su intervalo de confianza y no como cifra única.
 - Todas las transformaciones (escalado, agrupación de categorías) se ajustan solo con el conjunto de entrenamiento.
 - El número máximo de variables se calcula con el criterio de Riley y colaboradores (2020) en el notebook 4.2.
+
+**Resultado de la evaluación final (notebook 5.2, 25 de octubre de 2026).** El conjunto de prueba se usó una sola vez, con las reglas fijadas en la sección 5.3 del plan de acción. Intervalos del 95 % por remuestreo de estudiantes (2.000 pruebas alternativas). Segundo semestre: 734 estudiantes, 39 desertores.
+
+| Medición | Valor | Intervalo | Lectura |
+| --- | --- | --- | --- |
+| Métrica principal del modelo sin variables financieras | 0,484 | 0,331 a 0,632 | Igual a la validación cruzada (0,502): sin sobreajuste |
+| Modelo menos regla de aprobación | +0,093 | −0,016 a +0,185 | **No alcanza a confirmar**; mismo valor que en la validación cruzada (+0,091). Cerca de 0,02 se explica por cómo la métrica trata los empates de la regla |
+| Modelo con variables financieras menos modelo sin ellas | −0,014 | −0,060 a +0,030 | No hay diferencia |
+| Modelo con variables financieras menos regla de aprobación o deuda | +0,312 | +0,198 a +0,430 | **Confirma** |
+| Calibración del modelo sin variables financieras | Pendiente de 1,144; riesgo promedio de 4,9 % frente a 5,3 % real | 0,941 a 1,423 | Porcentajes creíbles; el 20 % de mayor riesgo concentra el 82 % de los desertores |
+| Desertores encontrados con 5, 37 y 73 llamadas | Modelo: 5, 16 y 25. Regla de aprobación: 2, 17 y 25 | — | La ventaja del modelo está en los primeros lugares de la lista |
+
+Primer semestre (referencia; 842 estudiantes, 108 desertores): métrica principal de 0,363 sin variables financieras y 0,437 con ellas, frente a 0,212 de la regla "24 años o más".
 
 ---
 
