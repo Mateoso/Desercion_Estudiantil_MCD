@@ -6,13 +6,15 @@
       "source.organizeImports": "explicit"
     },
     "editor.defaultFormatter": "charliermarsh.ruff",
-    "editor.rulers": [100]
+    "editor.rulers": [
+      100
+    ]
   },
   "notebook.formatOnSave.enabled": true,
   "notebook.defaultFormatter": "charliermarsh.ruff",
   "notebook.codeActionsOnSave": {
-      "notebook.source.fixAll": "explicit",
-      "notebook.source.organizeImports": "explicit"
+    "notebook.source.fixAll": "explicit",
+    "notebook.source.organizeImports": "explicit"
   },
   "[markdown]": {
     "editor.formatOnSave": true,
@@ -38,13 +40,10 @@
   "[jsonc]": {
     "editor.defaultFormatter": "vscode.json-language-features"
   },
-  "python.defaultInterpreterPath": "${workspaceFolder}/.venv",
-  "markdownlint.config": {
-    "MD007": {"indent": 4}
-  },
-  "ruff.configuration": "--config=.code_quality/ruff.toml",
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/bin/python",
+  "ruff.configuration": "${workspaceFolder}/.code_quality/ruff.toml",
   "ruff.format.preview": false,
   "mypy-type-checker.args": [
-    "--config-file=.code_quality/mypy.ini"
+    "--config-file=${workspaceFolder}/.code_quality/mypy.ini"
   ]
 }
