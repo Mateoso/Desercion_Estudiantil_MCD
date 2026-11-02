@@ -65,7 +65,7 @@ Se presentaron los resultados de los notebooks 5.1 y 5.2.
 | 7 | Partición por estudiante y evaluación con validación cruzada | Verificada (notebooks 4.1, 5.1 y 5.2) |
 | 8 | Experimento secundario con la variable objetivo original, si hay tiempo | Pendiente (notebook 5.5) |
 | 9 | Modelado en dos etapas: forma de entrenar y luego aporte de las variables financieras | Verificada (notebooks 3.4 y 5.1) |
-| 10 | Comparación ampliada: seis algoritmos, sin y con balanceo, y análisis complementarios (stacking y evaluación descriptiva de finalistas) | Comparación verificada (notebook 5.3); análisis complementarios pendientes (notebooks 5.3 y 5.4) |
+| 10 | Comparación ampliada: seis algoritmos, sin y con balanceo, y análisis complementarios (stacking y evaluación descriptiva de finalistas) | Verificada (notebooks 5.3 y 5.4) |
 
 ---
 
@@ -410,6 +410,22 @@ La configuración ganadora queda en `data/07_model_output/uci_configuracion_gana
 | Sobreajuste y subajuste | El bosque aleatorio sobreajusta (0,815 con lo ya visto frente a 0,443). El árbol de decisión y la red neuronal sin balanceo subajustan (notas bajas en las dos partes). La regresión logística es la más estable (brecha de 0,031) pero con un techo menor. El ganador tiene una brecha moderada (0,205) y una pendiente de calibración de 0,973 |
 
 Por sugerencia de la directora y del autor, después de este resultado se fijaron dos análisis complementarios: un modelo de stacking y una evaluación descriptiva de los finalistas en el conjunto de prueba (sección 5.6 del plan de acción). La decisión 6 de esa sección reemplaza lo dicho arriba sobre no usar el conjunto de prueba cuando gana el aumento de gradiente sin balanceo: el conjunto de prueba se usa, pero no elige.
+
+**Resultado del stacking (notebook 5.3, 1 de noviembre de 2026).** Métrica principal de 0,486 (error estándar de 0,043), frente a 0,495 del ganador; pendiente de calibración de 1,019 y riesgo promedio de 5,3 %, igual a la deserción real. Pesos promedio del modelo jefe: aumento de gradiente 0,287, bosque aleatorio 0,271, XGBoost 0,243, regresión logística 0,238, red neuronal 0,022 y árbol de decisión 0,005. Con los 13 candidatos, la regla no cambia: umbral de 0,478 y gana el aumento de gradiente sin balanceo. Quedan cinco finalistas: aumento de gradiente y XGBoost, sin y con balanceo, y stacking.
+
+**Resultado de la evaluación descriptiva de finalistas (notebook 5.4, 1 de noviembre de 2026).** Segundo semestre de la prueba: 734 estudiantes y 39 desertores (5,3 %). Intervalos del 95 % por remuestreo de estudiantes (2.000 pruebas alternativas). El modelo guardado del notebook 5.2 reprodujo sus predicciones exactamente.
+
+| Finalista | Métrica principal (intervalo) | Diferencia con el ganador (intervalo) | Riesgo promedio | Desertores con 37 y 73 llamadas |
+| --- | --- | --- | --- | --- |
+| **Aumento de gradiente sin balanceo** | 0,484 (0,331 a 0,632) | — | 4,9 % | 16 y 25 |
+| XGBoost sin balanceo | 0,486 (0,326 a 0,633) | +0,001 (−0,036 a +0,036) | 4,8 % | 17 y 25 |
+| Aumento de gradiente con balanceo | 0,435 (0,275 a 0,589) | −0,049 (−0,118 a +0,021) | 2,8 % corregido; 8,5 % sin corregir | 17 y 25 |
+| XGBoost con balanceo | 0,418 (0,266 a 0,583) | −0,066 (−0,131 a +0,005) | 2,6 % corregido; 7,9 % sin corregir | 17 y 25 |
+| Stacking | 0,509 (0,345 a 0,663) | +0,025 (−0,034 a +0,086) | 4,7 % | 18 y 27 |
+
+Ninguna diferencia con el ganador excluye el cero, y el orden entre finalistas cambió respecto a la validación cruzada: los balanceados pasaron de primeros a últimos y el stacking de último a primero. Como estaba fijado, la prueba no elige: **el modelo final sigue siendo el aumento de gradiente sin balanceo.** Los modelos sin balanceo aciertan el nivel de los porcentajes; los balanceados quedan cerca de la mitad con la corrección y cerca del doble sin ella. El balanceo también baja el área bajo la curva ROC de 0,90 a 0,86.
+
+**Conclusión de la decisión 10.** El modelo de los notebooks 5.1 y 5.2 se mantuvo frente a 12 candidatos más. El balanceo no conviene en este problema: no mejora el orden de forma clara y altera el nivel de los porcentajes. El stacking es una alternativa equivalente, no mejor, y no justifica su complejidad; queda como trabajo futuro con datos que aporten señales distintas.
 
 ---
 

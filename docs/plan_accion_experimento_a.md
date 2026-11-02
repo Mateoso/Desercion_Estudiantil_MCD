@@ -1,7 +1,7 @@
 # Plan de acción — Experimento A (conjunto de datos UCI, Portugal)
 
 **Fecha:** 21 de octubre de 2026
-**Estado:** decisiones de diseño aprobadas con la directora; pasos 0 a 6 completos. Por sugerencia de la directora (asesoría del 30 de octubre de 2026), comparación ampliada de algoritmos y balanceo ejecutada (sección 5.5; ganador: el mismo aumento de gradiente sin balanceo de los notebooks 5.1 y 5.2); análisis complementarios de stacking y evaluación descriptiva de finalistas en curso (sección 5.6); paso 7 en pausa hasta cerrarlos (decisiones en la sección 5.4).
+**Estado:** decisiones de diseño aprobadas con la directora; pasos 0 a 6 completos. Por sugerencia de la directora (asesoría del 30 de octubre de 2026), comparación ampliada de algoritmos y balanceo, stacking y evaluación descriptiva de finalistas ejecutados (secciones 5.5 y 5.6, notebooks 5.3 y 5.4). El modelo final sigue siendo el aumento de gradiente sin balanceo de los notebooks 5.1 y 5.2 (resultados en la decisión 10). Siguiente: paso 7, interpretación (decisiones en la sección 5.4).
 
 ---
 
@@ -127,6 +127,8 @@ El conjunto de prueba (842 estudiantes; 734 llegan al segundo semestre y 39 dese
 El paso 7 es descriptivo: explica el modelo evaluado en el paso 6 y revisa su equidad. No cambia el modelo.
 
 **Actualización (31 de octubre de 2026).** Con la comparación ampliada (sección 5.5), el paso 7 se aplica al modelo final que resulte de la segunda evaluación (notebook 5.4), en lugar del modelo del notebook 5.2. Las decisiones de esta sección se mantienen. Si el modelo final es una red neuronal, SHAP da una aproximación en lugar de un reparto exacto, y se declara.
+
+**Actualización (2 de noviembre de 2026).** El modelo final resultó ser el mismo del notebook 5.2 (decisión 10), así que el paso 7 se aplica a ese modelo, tal como se diseñó.
 
 | Decisión | Qué se hace | Por qué |
 | --- | --- | --- |
