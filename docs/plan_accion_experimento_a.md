@@ -1,7 +1,7 @@
 # Plan de acción — Experimento A (conjunto de datos UCI, Portugal)
 
 **Fecha:** 21 de octubre de 2026
-**Estado:** decisiones de diseño aprobadas con la directora; pasos 0 a 6 completos. Por sugerencia de la directora (asesoría del 30 de octubre de 2026), comparación ampliada de algoritmos y balanceo en curso (decisiones en la sección 5.5); paso 7 en pausa hasta conocer el modelo final (decisiones en la sección 5.4).
+**Estado:** decisiones de diseño aprobadas con la directora; pasos 0 a 6 completos. Por sugerencia de la directora (asesoría del 30 de octubre de 2026), comparación ampliada de algoritmos y balanceo ejecutada (sección 5.5; ganador: el mismo aumento de gradiente sin balanceo de los notebooks 5.1 y 5.2); análisis complementarios de stacking y evaluación descriptiva de finalistas en curso (sección 5.6); paso 7 en pausa hasta cerrarlos (decisiones en la sección 5.4).
 
 ---
 
@@ -74,7 +74,7 @@ Cada paso sigue el flujo de trabajo acordado: Issue → rama → notebook → Pu
 | 5 | Líneas base y modelos, en dos etapas | `5-models/experimento_a_uci/5_1_seleccion_modelos.ipynb` | **Métrica principal: desempeño en el segundo semestre.** Etapa 1 (escenario A): entrenar solo con el periodo 2 frente a ambos periodos. Etapa 2: la forma ganadora en el escenario B. En cada una: regla heurística, regresión logística regularizada con selección (red elástica) y potenciación de gradiente; validación cruzada repetida agrupada por estudiante, con ajuste anidado de los modelos; curva de aprendizaje; pendiente de calibración (objetivo ≥ 0,9). Decisiones de ejecución en la sección 5.2 | 4 |
 | 6 | Evaluación final | `5-models/experimento_a_uci/5_2_evaluacion_final.ipynb` | Una sola evaluación en el conjunto de prueba de los escenarios A y B; métricas del segundo semestre (principal) y del primero (referencia) con intervalos de confianza; calibración. Decisiones de ejecución en la sección 5.3 | 5 |
 | 5 (ampliación) | Comparación ampliada de algoritmos y balanceo | `5-models/experimento_a_uci/5_3_comparacion_ampliada.ipynb` | 12 candidatos (6 algoritmos, sin balanceo y con balanceo), 25 mediciones por candidato; ganador por la regla del error estándar. Decisiones de ejecución en la sección 5.5 | 6 |
-| 6 (segunda evaluación) | Segunda evaluación en el conjunto de prueba | `5-models/experimento_a_uci/5_4_segunda_evaluacion.ipynb` | Ganador de la comparación ampliada frente al modelo del notebook 5.2 y frente a la regla de aprobación, sobre los mismos estudiantes. Decisiones de ejecución en la sección 5.5 | 5 (ampliación) |
+| 6 (segunda evaluación) | Evaluación descriptiva de los finalistas en el conjunto de prueba | `5-models/experimento_a_uci/5_4_evaluacion_finalistas.ipynb` | Los candidatos empatados por la regla del error estándar, evaluados con estudiantes que nadie usó; el conjunto de prueba no elige al ganador. Decisiones de ejecución en las secciones 5.5 y 5.6 | 5 (ampliación) |
 | 7 | Interpretación | `6-interpretation/experimento_a_uci/6_1_interpretacion.ipynb` | Importancia de variables por periodo (SHAP); desempeño del modelo por separado para hombres y mujeres y discusión de equidad; 5 a 10 casos de prueba explicados. Decisiones de ejecución en la sección 5.4 | 6 (segunda evaluación) |
 | 8 | Demostración | `7-deploy/` | Aplicación de Streamlit con casos del conjunto de prueba | 7 |
 | 9 | Informe | `8-reports/` y PLANTILLA_INFORME_FINAL | Sección del Experimento A en el informe final | 6–7 |
@@ -183,6 +183,20 @@ El paso 7 es descriptivo: explica el modelo evaluado en el paso 6 y revisa su eq
 | XGBoost | 200 árboles, `random_state=42` | Profundidad máxima: 2, 3, 6. Velocidad de aprendizaje: 0,05, 0,1 | 6 |
 | Red neuronal | Parada temprana, hasta 500 iteraciones, `random_state=42` | Capas ocultas: una de 32 neuronas, o dos de 64 y 32. Penalización `alpha`: 0,001, 0,1 | 4 |
 
+### 5.6 Análisis complementarios: stacking y evaluación descriptiva de finalistas (fijados el 1 de noviembre de 2026)
+
+**Contexto.** La comparación ampliada (notebook 5.3) dejó cuatro candidatos empatados dentro del umbral de la regla del error estándar: aumento de gradiente y XGBoost, sin y con balanceo. Ganó el aumento de gradiente sin balanceo, el mismo modelo de los notebooks 5.1 y 5.2. La directora sugirió además probar un modelo de stacking, y el autor propuso evaluar a los finalistas en el conjunto de prueba para tener el panorama completo. Ambos análisis se fijan **después de ver los resultados del notebook 5.3** y antes de ejecutarlos, y se declaran así en el informe.
+
+| Decisión | Qué se hace | Por qué |
+| --- | --- | --- |
+| 1. Stacking: modelos base | Los seis algoritmos sin balanceo, todos, sin filtrar por su resultado en el notebook 5.3, cada uno con su búsqueda de perillas de la sección 5.5. El modelo jefe es una regresión logística con sus valores por defecto (penalización de tipo L2 con `C=1`), que recibe las probabilidades de los seis en escala logit | Escoger los modelos base mirando la tabla del notebook 5.3 sería ajustar el diseño a los resultados. Sin balanceo, porque el balanceo no mostró una mejora clara y altera el nivel de los porcentajes |
+| 2. Stacking: cómo aprende el jefe | En cada ronda, la parte de entrenamiento se divide en 3 grupos por estudiante. Cada modelo base predice cada grupo después de entrenar con los otros dos, y el jefe aprende con esas predicciones. Después, los modelos base se reentrenan con toda la parte de entrenamiento | Si el jefe aprendiera con predicciones sobre registros ya vistos, confiaría en el modelo que más memoriza. La división por estudiante evita que el mismo estudiante quede a ambos lados |
+| 3. Stacking: medición | Los mismos 25 grupos de medición y las mismas métricas del notebook 5.3; se reportan además los pesos del jefe | Comparable con los 12 candidatos |
+| 4. Regla con el stacking | La regla del error estándar se recalcula con los 13 candidatos; el stacking va de último en el orden de simplicidad, por ser el más complejo | Mismo criterio de la sección 5.5: un modelo más complejo solo gana si supera al mejor por más de un error estándar |
+| 5. Evaluación descriptiva de finalistas (notebook 5.4) | Los candidatos dentro del umbral de la regla recalculada se evalúan en el conjunto de prueba. Cada uno se reentrena con todo el entrenamiento con su mismo procedimiento; el aumento de gradiente sin balanceo usa el modelo guardado del notebook 5.2. Mismas métricas, 2.000 remuestreos de estudiantes y diferencias en pares frente al ganador, como en el paso 6 | Muestra cómo se comportan los finalistas con estudiantes que nadie usó, incluida la calibración de los modelos balanceados |
+| 6. El conjunto de prueba no elige | El ganador es el que da la regla con la validación cruzada. El resultado de los finalistas en la prueba se reporta tal cual y no cambia el modelo final, aunque un finalista salga mejor | Con 39 desertores, el margen de la prueba (cerca de ±0,15) es mucho mayor que las diferencias entre finalistas. Esta decisión reemplaza lo que dice la decisión 11 de la sección 5.5 sobre no usar el conjunto de prueba cuando gana el aumento de gradiente sin balanceo |
+| 7. Declaración | Los dos análisis se reportan como complementarios y posteriores a los resultados del notebook 5.3 | Transparencia sobre el orden en que se tomaron las decisiones |
+
 ### Métricas acordadas
 
 - Área bajo la curva de precisión y exhaustividad (métrica principal, por el desbalance), comparada contra la tasa base.
@@ -220,4 +234,5 @@ El paso 7 es descriptivo: explica el modelo evaluado en el paso 6 y revisa su eq
 - Chawla, N. V., Bowyer, K. W., Hall, L. O., & Kegelmeyer, W. P. (2002). SMOTE: Synthetic minority over-sampling technique. *Journal of Artificial Intelligence Research, 16*, 321–357.
 - Saerens, M., Latinne, P., & Decaestecker, C. (2002). Adjusting the outputs of a classifier to new a priori probabilities: A simple procedure. *Neural Computation, 14*(1), 21–41.
 - van den Goorbergh, R., van Smeden, M., Timmerman, D., & Van Calster, B. (2022). The harm of class imbalance corrections for risk prediction models: Illustration and simulation using logistic regression. *Journal of the American Medical Informatics Association, 29*(9), 1525–1534.
+- Wolpert, D. H. (1992). Stacked generalization. *Neural Networks, 5*(2), 241–259.
 - Chen, T., & Guestrin, C. (2016). XGBoost: A scalable tree boosting system. *Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining*, 785–794.

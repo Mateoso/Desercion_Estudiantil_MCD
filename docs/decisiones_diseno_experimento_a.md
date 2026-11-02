@@ -65,7 +65,7 @@ Se presentaron los resultados de los notebooks 5.1 y 5.2.
 | 7 | Partición por estudiante y evaluación con validación cruzada | Verificada (notebooks 4.1, 5.1 y 5.2) |
 | 8 | Experimento secundario con la variable objetivo original, si hay tiempo | Pendiente (notebook 5.5) |
 | 9 | Modelado en dos etapas: forma de entrenar y luego aporte de las variables financieras | Verificada (notebooks 3.4 y 5.1) |
-| 10 | Comparación ampliada: seis algoritmos, sin y con balanceo, y segunda evaluación en el conjunto de prueba | Pendiente (notebooks 5.3 y 5.4) |
+| 10 | Comparación ampliada: seis algoritmos, sin y con balanceo, y análisis complementarios (stacking y evaluación descriptiva de finalistas) | Comparación verificada (notebook 5.3); análisis complementarios pendientes (notebooks 5.3 y 5.4) |
 
 ---
 
@@ -385,6 +385,31 @@ La configuración ganadora queda en `data/07_model_output/uci_configuracion_gana
 - El paso 7 (interpretación y equidad) se aplica al modelo final que resulte de la segunda evaluación. Si es una red neuronal, SHAP da una aproximación.
 - Se agregan al entorno las librerías `imbalanced-learn` y `xgboost`.
 - La proporción de 0,25 implica que la mayoría de los desertores que ve un modelo balanceado en el segundo momento son registros creados, porque hay pocos desertores reales. Es un riesgo conocido y aceptado con la directora; el notebook 5.3 reporta los conteos de cada ronda.
+
+**Resultado de la comparación ampliada (notebook 5.3, 31 de octubre de 2026).** Reglas aplicadas tal como se fijaron en la sección 5.5 del plan de acción. La regresión logística y el aumento de gradiente sin balanceo reprodujeron exactamente las cinco primeras repeticiones del notebook 5.1. Promedio de 25 mediciones; deserción real en los grupos de medición: 5,3 %.
+
+| Candidato | Métrica principal (error estándar) | Métrica con lo ya visto | Pendiente de calibración | Riesgo promedio corregido |
+| --- | --- | --- | --- | --- |
+| Aumento de gradiente con balanceo | 0,517 (0,040) | 0,650 | 1,081 | 3,4 % |
+| XGBoost con balanceo | 0,512 (0,043) | 0,651 | 1,044 | 3,4 % |
+| **Aumento de gradiente sin balanceo** | **0,495 (0,040)** | 0,700 | 0,973 | 5,4 % |
+| XGBoost sin balanceo | 0,490 (0,042) | 0,701 | 0,978 | 5,4 % |
+| Regresión logística con balanceo | 0,449 (0,039) | 0,473 | 0,935 | 5,2 % |
+| Regresión logística sin balanceo | 0,445 (0,041) | 0,476 | 0,910 | 5,5 % |
+| Bosque aleatorio sin balanceo | 0,443 (0,047) | 0,815 | 1,446 | 5,4 % |
+| Red neuronal con balanceo | 0,419 (0,039) | 0,651 | 0,659 | 4,4 % |
+| Bosque aleatorio con balanceo | 0,417 (0,034) | 0,802 | 1,566 | 3,5 % |
+| Red neuronal sin balanceo | 0,360 (0,064) | 0,458 | 1,045 | 6,7 % |
+| Árbol de decisión con balanceo | 0,337 (0,030) | 0,450 | 0,483 | 4,7 % |
+| Árbol de decisión sin balanceo | 0,334 (0,034) | 0,445 | 0,591 | 5,1 % |
+
+| Pregunta | Resultado |
+| --- | --- |
+| Ganador | El umbral de la regla fue 0,517 − 0,040 = 0,478. Quedaron dentro cuatro candidatos de la familia de potenciación; gana el más simple: **aumento de gradiente sin balanceo**, el mismo modelo de los notebooks 5.1 y 5.2 (perillas más frecuentes: profundidad 2 y velocidad 0,1) |
+| ¿Ayuda balancear? | En el orden de la lista: casi nada en el árbol y la regresión logística (+0,003 y +0,005), empeora el bosque aleatorio (−0,025), mejora levemente el aumento de gradiente y XGBoost (+0,022, mejor en 18 de 25 grupos, una magnitud dentro del error estándar) y mejora la red neuronal (+0,059). En los porcentajes: los modelos balanceados predicen 9,5 % a 13,3 % de riesgo promedio sin corregir y 3,4 % a 5,2 % con la corrección, frente a 5,3 % real; los modelos sin balanceo aciertan el nivel (5,1 % a 5,5 %, salvo la red neuronal, 6,7 %) |
+| Sobreajuste y subajuste | El bosque aleatorio sobreajusta (0,815 con lo ya visto frente a 0,443). El árbol de decisión y la red neuronal sin balanceo subajustan (notas bajas en las dos partes). La regresión logística es la más estable (brecha de 0,031) pero con un techo menor. El ganador tiene una brecha moderada (0,205) y una pendiente de calibración de 0,973 |
+
+Por sugerencia de la directora y del autor, después de este resultado se fijaron dos análisis complementarios: un modelo de stacking y una evaluación descriptiva de los finalistas en el conjunto de prueba (sección 5.6 del plan de acción). La decisión 6 de esa sección reemplaza lo dicho arriba sobre no usar el conjunto de prueba cuando gana el aumento de gradiente sin balanceo: el conjunto de prueba se usa, pero no elige.
 
 ---
 
