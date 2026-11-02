@@ -3,7 +3,7 @@
 **Autor:** Mateo Soto
 **Directora:** Ana Isabel Oviedo Carrascal
 **Fecha de las decisiones:** 21 de octubre de 2026
-**Revisión con la directora:** 23 de octubre de 2026 (ver "Resultado de la asesoría")
+**Revisión con la directora:** 23 y 30 de octubre de 2026 (ver "Resultado de la asesoría")
 **Issue:** #21
 
 ---
@@ -38,6 +38,18 @@ Registros de 4.424 estudiantes de 17 programas de pregrado del Instituto Polité
 | Variables financieras (decisión 6) | **Ajustada:** la directora duda de excluirlas, por su alto poder predictivo y porque la fuga de información no está confirmada. Se presentan como dos escenarios con el mismo peso |
 | Estrategia de modelado | **Nueva decisión 9:** dos etapas, con el segundo semestre como métrica principal |
 
+## Resultado de la asesoría del 30 de octubre de 2026
+
+Se presentaron los resultados de los notebooks 5.1 y 5.2.
+
+| Tema | Resultado |
+| --- | --- |
+| Variable objetivo y diseño de un registro por estudiante y semestre (decisiones 1, 2 y 4) | **Se mantienen** |
+| Variables financieras (decisión 6) | **Resuelta:** el modelo principal no las usa; el modelo con ellas queda como análisis de sensibilidad |
+| Evaluación por capacidad de llamadas y porcentajes de riesgo | **Valorada** por la directora; se mantiene |
+| Estrategia de modelado | **Nueva decisión 10:** comparación ampliada con seis algoritmos, con y sin balanceo, y una segunda evaluación en el conjunto de prueba |
+| Revisión de avances | En la asesoría semanal, con un resumen de una página |
+
 ---
 
 ## Resumen de decisiones
@@ -50,9 +62,10 @@ Registros de 4.424 estudiantes de 17 programas de pregrado del Instituto Polité
 | 4 | Un registro por estudiante y semestre; el resultado central es el segundo semestre | Verificada (notebook 4.1) |
 | 5 | La predicción se hace al cierre de cada semestre para el semestre siguiente | Regla de diseño |
 | 6 | Variables financieras: dos escenarios con el mismo peso | Verificada (notebooks 2 y 4.1) |
-| 7 | Partición por estudiante y evaluación con validación cruzada | Partición verificada (notebook 4.1); evaluación pendiente (notebook 5.1) |
-| 8 | Experimento secundario con la variable objetivo original, si hay tiempo | Pendiente (notebook 5.3) |
-| 9 | Modelado en dos etapas: forma de entrenar y luego aporte de las variables financieras | Pendiente (notebooks 3.4 y 5.1) |
+| 7 | Partición por estudiante y evaluación con validación cruzada | Verificada (notebooks 4.1, 5.1 y 5.2) |
+| 8 | Experimento secundario con la variable objetivo original, si hay tiempo | Pendiente (notebook 5.5) |
+| 9 | Modelado en dos etapas: forma de entrenar y luego aporte de las variables financieras | Verificada (notebooks 3.4 y 5.1) |
+| 10 | Comparación ampliada: seis algoritmos, sin y con balanceo, y análisis complementarios (stacking y evaluación descriptiva de finalistas) | Verificada (notebooks 5.3 y 5.4) |
 
 ---
 
@@ -276,6 +289,8 @@ Cómo se lee la tabla por momento de la deserción: si la matrícula no al día 
 
 Primer semestre (referencia; 842 estudiantes, 108 desertores): métrica principal de 0,363 sin variables financieras y 0,437 con ellas, frente a 0,212 de la regla "24 años o más".
 
+**Actualización (31 de octubre de 2026).** Por sugerencia de la directora, el conjunto de prueba se usa una segunda vez para confirmar al ganador de la comparación ampliada (decisión 10). Este resultado se conserva tal cual.
+
 ---
 
 ## Decisión 8. Experimento secundario
@@ -292,7 +307,7 @@ Primer semestre (referencia; 842 estudiantes, 108 desertores): métrica principa
 
 - *Excluir solo a quienes tienen nota cero en el primer semestre y además desertaron:* descartada, porque crea fuga de información. Los 45 estudiantes restantes con nota cero nunca desertan, y el modelo aprendería que la nota cero "protege".
 
-**Evidencia.** Pendiente (notebook 5.3).
+**Evidencia.** Pendiente (notebook 5.5).
 
 **Consecuencias.** Sus resultados son complementarios y no reemplazan al experimento principal.
 
@@ -342,6 +357,78 @@ La configuración ganadora queda en `data/07_model_output/uci_configuracion_gana
 
 ---
 
+## Decisión 10. Comparación ampliada: más algoritmos, balanceo y segunda evaluación
+
+**Contexto.** En la asesoría del 30 de octubre de 2026, la directora sugirió comparar más algoritmos (árbol de decisión, bosque aleatorio, red neuronal y XGBoost), balancear las clases del conjunto de entrenamiento dentro de cada pliegue de la validación cruzada y vigilar el sobreajuste y el subajuste. Hasta ese momento no se había balanceado: los modelos de los notebooks 5.1 y 5.2 aprendieron con la proporción real de desertores, y el conjunto de prueba se había usado una vez.
+
+**Decisión.** Se comparan 12 candidatos (6 algoritmos × sin balanceo y con balanceo) con validación cruzada repetida de 5 grupos × 5 repeticiones, agrupada por estudiante. El balanceo usa SMOTENC con una proporción fija de 0,25, por separado en cada momento y solo en la parte de entrenamiento de cada ronda; los porcentajes de los modelos balanceados se corrigen por momento. El ganador se elige con la regla del error estándar y se confirma en el mismo conjunto de prueba, en un segundo uso declarado. El detalle está en la sección 5.5 del plan de acción.
+
+**Alternativas consideradas.**
+
+| Alternativa | Por qué se descartó |
+| --- | --- |
+| Balancear sin comparar contra no balancear | La literatura de modelos de riesgo encontró que el balanceo no mejoró la discriminación y empeoró la calibración (van den Goorbergh y colaboradores, 2022). La comparación responde la pregunta con los datos del experimento |
+| SMOTE básico | Inventa valores intermedios en las variables categóricas (por ejemplo, "0,4 de un programa y 0,6 de otro") y podría mezclar registros de los dos momentos |
+| Balance total (1 a 1) o proporción de 0,5 | Crean más desertores por cada desertor real, con mayor riesgo de que el modelo aprenda de memoria a los pocos desertores reales del segundo momento |
+| Reducir no desertores hasta igualar a los desertores | Descarta la gran mayoría de los registros reales de no desertores |
+| Dar más peso a los desertores sin crear registros | Descartada para mantener una sola forma de balanceo |
+| Partición nueva para evaluar a los modelos nuevos | La exploración y el diseño de variables se hicieron con el conjunto de entrenamiento actual, así que un conjunto de prueba nuevo incluiría estudiantes ya explorados; además, impediría comparar con el modelo del notebook 5.2 sobre los mismos estudiantes |
+| Elegir al ganador con el conjunto de prueba | Con 39 desertores, el margen de error de la prueba (0,331 a 0,632 en el notebook 5.2) es mucho mayor que las diferencias esperadas entre candidatos; elegiría casi al azar y no quedaría una medición independiente |
+| Comparar en pares a todos los candidatos con reglas adicionales | Reemplazada por una sola regla conocida y más fácil de explicar: la del error estándar |
+
+**Evidencia.** Pendiente (notebooks 5.3 y 5.4).
+
+**Consecuencias.**
+
+- El conjunto de prueba se usa dos veces; se declara en el informe. El resultado del notebook 5.2 se conserva.
+- Si gana el aumento de gradiente sin balanceo, el modelo final es el mismo del notebook 5.2 y no hay segundo uso del conjunto de prueba.
+- El paso 7 (interpretación y equidad) se aplica al modelo final que resulte de la segunda evaluación. Si es una red neuronal, SHAP da una aproximación.
+- Se agregan al entorno las librerías `imbalanced-learn` y `xgboost`.
+- La proporción de 0,25 implica que la mayoría de los desertores que ve un modelo balanceado en el segundo momento son registros creados, porque hay pocos desertores reales. Es un riesgo conocido y aceptado con la directora; el notebook 5.3 reporta los conteos de cada ronda.
+
+**Resultado de la comparación ampliada (notebook 5.3, 31 de octubre de 2026).** Reglas aplicadas tal como se fijaron en la sección 5.5 del plan de acción. La regresión logística y el aumento de gradiente sin balanceo reprodujeron exactamente las cinco primeras repeticiones del notebook 5.1. Promedio de 25 mediciones; deserción real en los grupos de medición: 5,3 %.
+
+| Candidato | Métrica principal (error estándar) | Métrica con lo ya visto | Pendiente de calibración | Riesgo promedio corregido |
+| --- | --- | --- | --- | --- |
+| Aumento de gradiente con balanceo | 0,517 (0,040) | 0,650 | 1,081 | 3,4 % |
+| XGBoost con balanceo | 0,512 (0,043) | 0,651 | 1,044 | 3,4 % |
+| **Aumento de gradiente sin balanceo** | **0,495 (0,040)** | 0,700 | 0,973 | 5,4 % |
+| XGBoost sin balanceo | 0,490 (0,042) | 0,701 | 0,978 | 5,4 % |
+| Regresión logística con balanceo | 0,449 (0,039) | 0,473 | 0,935 | 5,2 % |
+| Regresión logística sin balanceo | 0,445 (0,041) | 0,476 | 0,910 | 5,5 % |
+| Bosque aleatorio sin balanceo | 0,443 (0,047) | 0,815 | 1,446 | 5,4 % |
+| Red neuronal con balanceo | 0,419 (0,039) | 0,651 | 0,659 | 4,4 % |
+| Bosque aleatorio con balanceo | 0,417 (0,034) | 0,802 | 1,566 | 3,5 % |
+| Red neuronal sin balanceo | 0,360 (0,064) | 0,458 | 1,045 | 6,7 % |
+| Árbol de decisión con balanceo | 0,337 (0,030) | 0,450 | 0,483 | 4,7 % |
+| Árbol de decisión sin balanceo | 0,334 (0,034) | 0,445 | 0,591 | 5,1 % |
+
+| Pregunta | Resultado |
+| --- | --- |
+| Ganador | El umbral de la regla fue 0,517 − 0,040 = 0,478. Quedaron dentro cuatro candidatos de la familia de potenciación; gana el más simple: **aumento de gradiente sin balanceo**, el mismo modelo de los notebooks 5.1 y 5.2 (perillas más frecuentes: profundidad 2 y velocidad 0,1) |
+| ¿Ayuda balancear? | En el orden de la lista: casi nada en el árbol y la regresión logística (+0,003 y +0,005), empeora el bosque aleatorio (−0,025), mejora levemente el aumento de gradiente y XGBoost (+0,022, mejor en 18 de 25 grupos, una magnitud dentro del error estándar) y mejora la red neuronal (+0,059). En los porcentajes: los modelos balanceados predicen 9,5 % a 13,3 % de riesgo promedio sin corregir y 3,4 % a 5,2 % con la corrección, frente a 5,3 % real; los modelos sin balanceo aciertan el nivel (5,1 % a 5,5 %, salvo la red neuronal, 6,7 %) |
+| Sobreajuste y subajuste | El bosque aleatorio sobreajusta (0,815 con lo ya visto frente a 0,443). El árbol de decisión y la red neuronal sin balanceo subajustan (notas bajas en las dos partes). La regresión logística es la más estable (brecha de 0,031) pero con un techo menor. El ganador tiene una brecha moderada (0,205) y una pendiente de calibración de 0,973 |
+
+Por sugerencia de la directora y del autor, después de este resultado se fijaron dos análisis complementarios: un modelo de stacking y una evaluación descriptiva de los finalistas en el conjunto de prueba (sección 5.6 del plan de acción). La decisión 6 de esa sección reemplaza lo dicho arriba sobre no usar el conjunto de prueba cuando gana el aumento de gradiente sin balanceo: el conjunto de prueba se usa, pero no elige.
+
+**Resultado del stacking (notebook 5.3, 1 de noviembre de 2026).** Métrica principal de 0,486 (error estándar de 0,043), frente a 0,495 del ganador; pendiente de calibración de 1,019 y riesgo promedio de 5,3 %, igual a la deserción real. Pesos promedio del modelo jefe: aumento de gradiente 0,287, bosque aleatorio 0,271, XGBoost 0,243, regresión logística 0,238, red neuronal 0,022 y árbol de decisión 0,005. Con los 13 candidatos, la regla no cambia: umbral de 0,478 y gana el aumento de gradiente sin balanceo. Quedan cinco finalistas: aumento de gradiente y XGBoost, sin y con balanceo, y stacking.
+
+**Resultado de la evaluación descriptiva de finalistas (notebook 5.4, 1 de noviembre de 2026).** Segundo semestre de la prueba: 734 estudiantes y 39 desertores (5,3 %). Intervalos del 95 % por remuestreo de estudiantes (2.000 pruebas alternativas). El modelo guardado del notebook 5.2 reprodujo sus predicciones exactamente.
+
+| Finalista | Métrica principal (intervalo) | Diferencia con el ganador (intervalo) | Riesgo promedio | Desertores con 37 y 73 llamadas |
+| --- | --- | --- | --- | --- |
+| **Aumento de gradiente sin balanceo** | 0,484 (0,331 a 0,632) | — | 4,9 % | 16 y 25 |
+| XGBoost sin balanceo | 0,486 (0,326 a 0,633) | +0,001 (−0,036 a +0,036) | 4,8 % | 17 y 25 |
+| Aumento de gradiente con balanceo | 0,435 (0,275 a 0,589) | −0,049 (−0,118 a +0,021) | 2,8 % corregido; 8,5 % sin corregir | 17 y 25 |
+| XGBoost con balanceo | 0,418 (0,266 a 0,583) | −0,066 (−0,131 a +0,005) | 2,6 % corregido; 7,9 % sin corregir | 17 y 25 |
+| Stacking | 0,509 (0,345 a 0,663) | +0,025 (−0,034 a +0,086) | 4,7 % | 18 y 27 |
+
+Ninguna diferencia con el ganador excluye el cero, y el orden entre finalistas cambió respecto a la validación cruzada: los balanceados pasaron de primeros a últimos y el stacking de último a primero. Como estaba fijado, la prueba no elige: **el modelo final sigue siendo el aumento de gradiente sin balanceo.** Los modelos sin balanceo aciertan el nivel de los porcentajes; los balanceados quedan cerca de la mitad con la corrección y cerca del doble sin ella. El balanceo también baja el área bajo la curva ROC de 0,90 a 0,86.
+
+**Conclusión de la decisión 10.** El modelo de los notebooks 5.1 y 5.2 se mantuvo frente a 12 candidatos más. El balanceo no conviene en este problema: no mejora el orden de forma clara y altera el nivel de los porcentajes. El stacking es una alternativa equivalente, no mejor, y no justifica su complejidad; queda como trabajo futuro con datos que aporten señales distintas.
+
+---
+
 ## Hechos, supuestos y dudas abiertas
 
 **Hechos (verificados en el repositorio).**
@@ -366,16 +453,21 @@ La configuración ganadora queda en `data/07_model_output/uci_configuracion_gana
 - La definición de deserción mezcla abandono con reprobación total.
 - Hay algo de ruido en la etiqueta: 58 de los 732 casos no son desertores según la variable original (56 matriculados y 2 graduados).
 - El conjunto de prueba tiene solo 39 casos del periodo 2.
+- El conjunto de prueba se usa dos veces (decisión 10).
 
 ## Agenda para la directora
 
 Resuelto en la asesoría del 23 de octubre: variable objetivo, exclusión del programa 171 y foco en el segundo semestre.
 
-Pendiente para la próxima asesoría:
+Resuelto en la asesoría del 30 de octubre: modelo principal sin variables financieras, comparación ampliada (decisión 10) y revisión de avances en la asesoría semanal.
 
-1. ¿Está de acuerdo con presentar las variables financieras como dos escenarios con el mismo peso?
-2. ¿Está de acuerdo con el modelado en dos etapas (decisión 9)?
-3. ¿Está de acuerdo con declarar como fuera de alcance la deserción posterior al primer año?
+Pendiente:
+
+1. ¿Se presenta la propuesta de evaluación como aporte metodológico de la tesis? Se decide cuando el modelo esté completo.
+2. ¿Cómo se reporta la ventaja frente a la regla de aprobación? Se decide con los resultados de los modelos nuevos.
+3. ¿Aprueba el análisis sin la variable sexo como una pregunta de admisibilidad (paso 7)?
+4. Experimento con la variable objetivo original (decisión 8): opcional, según el tiempo antes de la entrega.
+5. ¿Está de acuerdo con declarar como fuera de alcance la deserción posterior al primer año?
 
 ---
 
@@ -388,4 +480,6 @@ Pendiente para la próxima asesoría:
 - Riley, R. D., et al. (2020). Calculating the sample size required for developing a clinical prediction model. *BMJ, 368*, m441.
 - Singer, J. D., & Willett, J. B. (1993). It's about time: Using discrete-time survival analysis to study duration and the timing of events. *Journal of Educational Statistics, 18*(2), 155–195.
 - Smith, G. (2018). Step away from stepwise. *Journal of Big Data, 5*, 32.
+- Chawla, N. V., Bowyer, K. W., Hall, L. O., & Kegelmeyer, W. P. (2002). SMOTE: Synthetic minority over-sampling technique. *Journal of Artificial Intelligence Research, 16*, 321–357.
+- van den Goorbergh, R., van Smeden, M., Timmerman, D., & Van Calster, B. (2022). The harm of class imbalance corrections for risk prediction models: Illustration and simulation using logistic regression. *Journal of the American Medical Informatics Association, 29*(9), 1525–1534.
 - Plan de trabajo asociado: `docs/plan_accion_experimento_a.md`.

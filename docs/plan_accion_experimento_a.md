@@ -1,7 +1,7 @@
 # Plan de acción — Experimento A (conjunto de datos UCI, Portugal)
 
 **Fecha:** 21 de octubre de 2026
-**Estado:** decisiones de diseño aprobadas con la directora; pasos 0 a 6 completos; siguiente: paso 7, interpretación.
+**Estado:** decisiones de diseño aprobadas con la directora; pasos 0 a 6 completos. Por sugerencia de la directora (asesoría del 30 de octubre de 2026), comparación ampliada de algoritmos y balanceo, stacking y evaluación descriptiva de finalistas ejecutados (secciones 5.5 y 5.6, notebooks 5.3 y 5.4). El modelo final sigue siendo el aumento de gradiente sin balanceo de los notebooks 5.1 y 5.2 (resultados en la decisión 10). Siguiente: paso 7, interpretación (decisiones en la sección 5.4).
 
 ---
 
@@ -62,7 +62,7 @@ Lo poco que sigue siendo válido (agrupación de la vía de ingreso por signific
 
 ## 5. Plan paso a paso
 
-Cada paso sigue el flujo de trabajo acordado: Issue → rama → notebook → Pull Request revisado por Ana.
+Cada paso sigue el flujo de trabajo acordado: Issue → rama → notebook → Pull Request. Desde el 30 de octubre de 2026, los avances se revisan con la directora en la asesoría semanal, con un resumen de una página; los cambios que pida se registran como correcciones.
 
 | Orden | Paso | Notebook / documento | Entregable | Depende de |
 | --- | --- | --- | --- | --- |
@@ -73,10 +73,12 @@ Cada paso sigue el flujo de trabajo acordado: Issue → rama → notebook → Pu
 | 4 | Alinear la exploración con el diseño actual | Notas de actualización en los notebooks 2, 3.1, 3.2 y 3.3; notebook nuevo `3-analysis/experimento_a_uci/3_4_exploracion_objetivo_semestral.ipynb` | Etiqueta de archivo antes de modificar; notas junto a cada afirmación superada, sin borrar texto; exploración con la variable objetivo definitiva solo con entrenamiento; reglas heurísticas redefinidas; síntesis de qué se mantiene y qué cambia. Detalle en `docs/plan_alineacion_exploracion_experimento_a.md` | 3 |
 | 5 | Líneas base y modelos, en dos etapas | `5-models/experimento_a_uci/5_1_seleccion_modelos.ipynb` | **Métrica principal: desempeño en el segundo semestre.** Etapa 1 (escenario A): entrenar solo con el periodo 2 frente a ambos periodos. Etapa 2: la forma ganadora en el escenario B. En cada una: regla heurística, regresión logística regularizada con selección (red elástica) y potenciación de gradiente; validación cruzada repetida agrupada por estudiante, con ajuste anidado de los modelos; curva de aprendizaje; pendiente de calibración (objetivo ≥ 0,9). Decisiones de ejecución en la sección 5.2 | 4 |
 | 6 | Evaluación final | `5-models/experimento_a_uci/5_2_evaluacion_final.ipynb` | Una sola evaluación en el conjunto de prueba de los escenarios A y B; métricas del segundo semestre (principal) y del primero (referencia) con intervalos de confianza; calibración. Decisiones de ejecución en la sección 5.3 | 5 |
-| 7 | Interpretación | `6-interpretation/experimento_a_uci/6_1_interpretacion.ipynb` | Importancia de variables por periodo (SHAP); desempeño del modelo por separado para hombres y mujeres y discusión de equidad; 5 a 10 casos de prueba explicados | 6 |
+| 5 (ampliación) | Comparación ampliada de algoritmos y balanceo | `5-models/experimento_a_uci/5_3_comparacion_ampliada.ipynb` | 12 candidatos (6 algoritmos, sin balanceo y con balanceo), 25 mediciones por candidato; ganador por la regla del error estándar. Decisiones de ejecución en la sección 5.5 | 6 |
+| 6 (segunda evaluación) | Evaluación descriptiva de los finalistas en el conjunto de prueba | `5-models/experimento_a_uci/5_4_evaluacion_finalistas.ipynb` | Los candidatos empatados por la regla del error estándar, evaluados con estudiantes que nadie usó; el conjunto de prueba no elige al ganador. Decisiones de ejecución en las secciones 5.5 y 5.6 | 5 (ampliación) |
+| 7 | Interpretación | `6-interpretation/experimento_a_uci/6_1_interpretacion.ipynb` | Importancia de variables por periodo (SHAP); desempeño del modelo por separado para hombres y mujeres y discusión de equidad; 5 a 10 casos de prueba explicados. Decisiones de ejecución en la sección 5.4 | 6 (segunda evaluación) |
 | 8 | Demostración | `7-deploy/` | Aplicación de Streamlit con casos del conjunto de prueba | 7 |
 | 9 | Informe | `8-reports/` y PLANTILLA_INFORME_FINAL | Sección del Experimento A en el informe final | 6–7 |
-| 10 | Experimento secundario (si hay tiempo) | `5-models/experimento_a_uci/5_3_objetivo_original.ipynb` | Ver sección 6 | 5 |
+| 10 | Experimento secundario (si hay tiempo) | `5-models/experimento_a_uci/5_5_objetivo_original.ipynb` | Ver sección 6 | 5 |
 
 ### 5.1 Por qué se alinea la exploración (paso 4)
 
@@ -118,6 +120,85 @@ El conjunto de prueba (842 estudiantes; 734 llegan al segundo semestre y 39 dese
 
 **Cómo se leen las comparaciones** (decisión 3). Si el intervalo de la diferencia queda completo por encima de cero, la prueba **confirma** el resultado del paso 5. Si incluye el cero, la prueba **no alcanza a confirmarlo** por los pocos casos, y el resultado se reporta como compatible con el paso 5, no como evidencia de que no hay diferencia. Si queda completo por debajo de cero, la prueba **contradice** al paso 5, y se reporta y se discute. En un ensayo con 40 pruebas de mentira del tamaño real, tomadas del entrenamiento, el intervalo de "modelo menos tasa" quedó por encima de cero en 19 (48 %): la prueba tiene una probabilidad cercana a la mitad de confirmar una ventaja que sí existe.
 
+**Actualización (31 de octubre de 2026).** Por sugerencia de la directora, el conjunto de prueba se usa una segunda vez en el notebook 5.4, con reglas fijadas en la sección 5.5. El resultado de esta primera evaluación se conserva tal cual.
+
+### 5.4 Decisiones del paso 7 (fijadas el 27 de octubre de 2026, antes de interpretar)
+
+El paso 7 es descriptivo: explica el modelo evaluado en el paso 6 y revisa su equidad. No cambia el modelo.
+
+**Actualización (31 de octubre de 2026).** Con la comparación ampliada (sección 5.5), el paso 7 se aplica al modelo final que resulte de la segunda evaluación (notebook 5.4), en lugar del modelo del notebook 5.2. Las decisiones de esta sección se mantienen. Si el modelo final es una red neuronal, SHAP da una aproximación en lugar de un reparto exacto, y se declara.
+
+**Actualización (2 de noviembre de 2026).** El modelo final resultó ser el mismo del notebook 5.2 (decisión 10), así que el paso 7 se aplica a ese modelo, tal como se diseñó.
+
+| Decisión | Qué se hace | Por qué |
+| --- | --- | --- |
+| 1. Herramienta | SHAP, con la librería `shap` agregada al entorno del proyecto en la rama del paso 7 | Reparte el riesgo de cada estudiante entre las variables; la importancia por permutación solo da un resultado general y no explica casos |
+| 2. Qué se explica | El modelo sin variables financieras, completo. El modelo con variables financieras, solo para comparar la importancia de las variables. Estudiantes de prueba (1.576 registros), separados por semestre. Las columnas de cada categoría se reagrupan en su variable original. Las piezas se expresan en la escala de puntaje del modelo, donde suman exactamente; se reporta ranking, dirección y, en los casos, la probabilidad final | La prueba es la misma población de la evaluación y de los casos. Mezclar semestres diluiría las variables que solo existen en el segundo. En escala de probabilidad, las piezas no suman exacto con este modelo |
+| 3. Lógica del modelo | Importancia, dirección y coherencia con las expectativas escritas abajo, por semestre | Comprobar que el modelo aprendió lo que mostró la exploración. SHAP explica al modelo, no las causas de la deserción |
+| 4. Equidad entre hombres y mujeres | Datos: predicciones del paso 5 (2.937 estudiantes, 155 desertores) como análisis principal y prueba como complemento. Métricas por sexo: área ROC, calibración, y proporción de desertores detectados y de falsas alarmas al llamar al 10 % de mayor riesgo. Diferencias con intervalo del 95 %. Sensibilidad: el mismo procedimiento sin la variable sexo, solo con validación cruzada en el entrenamiento | La métrica principal depende de la tasa de deserción de cada grupo y no se compara entre sexos. El modelo sin sexo responde una pregunta de admisibilidad (si es aceptable usar un atributo protegido), no de validez; se limita al sexo |
+| 5. Casos individuales | 8 casos de la prueba, segundo semestre: los 2 desertores con mayor riesgo, los 2 desertores con menor riesgo, los 2 no desertores con mayor riesgo y los 2 no desertores con el riesgo más cercano a la mediana. Empates por número de estudiante | Una regla fija evita escoger los casos que "quedan bonitos". Los desertores no detectados muestran los límites del modelo |
+| 6. Hallazgos incómodos | Se reportan y se discuten; el modelo evaluado en el paso 6 no se cambia. Un modelo distinto queda como trabajo futuro | Cambiar el modelo después de ver la prueba invalidaría la evaluación |
+
+**Expectativas escritas antes de mirar** (notebook 3.4, salvo que se indique):
+
+| # | Expectativa |
+| --- | --- |
+| 1 | En el segundo semestre, la tasa de aprobación es la variable más importante; a menor aprobación, mayor riesgo |
+| 2 | Más edad, más riesgo, en ambos semestres |
+| 3 | Ingresar por la vía de mayores de 23 años sube el riesgo |
+| 4 | Ser hombre sube el riesgo |
+| 5 | Tener materias homologadas baja el riesgo en el segundo semestre |
+| 6 | Ser desplazado baja levemente el riesgo |
+| 7 | Una nota previa posiblemente rellenada sube el riesgo |
+| 8 | Las variables de contexto económico pesan poco (notebook 5.1) |
+| 9 | El nivel educativo de los padres pesa poco como escalera; su señal está en "no registrado", que sube el riesgo. Junto con la ocupación de los padres forma un bloque de contexto familiar de peso moderado, mayor al ingresar que al cerrar el primer semestre (notebooks 3.2, 3.3 y 3.4) |
+| — | Evaluaciones del primer semestre: sin expectativa; pregunta abierta |
+
+### 5.5 Decisiones de la comparación ampliada (fijadas el 31 de octubre de 2026, antes de ejecutar)
+
+**Contexto.** En la asesoría del 30 de octubre de 2026, la directora sugirió ampliar la comparación de modelos: más algoritmos (árbol de decisión, bosque aleatorio, red neuronal y XGBoost), balanceo de clases dentro de cada pliegue de la validación cruzada y vigilancia del sobreajuste y del subajuste. Se mantienen la variable objetivo, el diseño de un registro por estudiante y semestre, la partición y el escenario sin variables financieras como modelo principal. Estas reglas se fijan antes de correr el notebook 5.3.
+
+| Decisión | Qué se hace | Por qué |
+| --- | --- | --- |
+| 1. Qué no cambia | Variable objetivo, base de un registro por estudiante y semestre, las 25 variables del escenario sin variables financieras, entrenamiento con los dos momentos, partición 80/20 por estudiante y métrica principal en el segundo semestre | Acordado con la directora el 30 de octubre; los pasos 0 a 4 siguen vigentes |
+| 2. Candidatos | 6 algoritmos × 2 formas de balanceo = 12 candidatos. Algoritmos: árbol de decisión, regresión logística, bosque aleatorio, aumento de gradiente, XGBoost y red neuronal | La regresión logística y el aumento de gradiente se conservan para relacionar los resultados con el notebook 5.1 |
+| 3. Balanceo | Sin balanceo frente a SMOTENC con una proporción fija de 0,25 (un desertor por cada cuatro no desertores). Se aplica por separado en cada momento y solo en la parte de entrenamiento de cada ronda, también dentro de la búsqueda de perillas; los grupos de validación y el conjunto de prueba conservan solo registros reales. Las variables categóricas y de sí o no se tratan como categorías; las numéricas se llevan a la misma escala para buscar vecinos; en los registros creados del primer momento, las variables del primer semestre quedan vacías, como en los reales. El notebook 5.3 reporta cuántos registros se crean en cada ronda | SMOTENC (Chawla y colaboradores, 2002) no inventa valores intermedios en las categorías. Separar por momento evita mezclar registros con y sin notas del primer semestre. La proporción de 0,25 es la menos expuesta al sobreajuste entre las consideradas, porque es la que menos desertores crea por cada desertor real |
+| 4. Corrección de porcentajes | En los candidatos balanceados, la probabilidad que entrega `predict_proba` se corrige por momento con la fórmula de cambio de proporción (Saerens, Latinne y Decaestecker, 2002): las chances del modelo (probabilidad dividida entre su complemento) se multiplican por las chances reales de deserción de ese momento en la parte de entrenamiento y se dividen entre las chances después de balancear (0,25). La corrección se usa para la calibración y para los porcentajes que se reportan | El modelo balanceado aprende con una deserción mayor que la real y sus porcentajes salen inflados (van den Goorbergh y colaboradores, 2022). La corrección no cambia el orden de la lista, así que la métrica principal y los desertores encontrados por número de llamadas no cambian |
+| 5. Perillas | Se eligen dentro de cada ronda, solo con su parte de entrenamiento: validación interna de 3 grupos por estudiante y métrica principal del segundo semestre, como en el notebook 5.1. Cuadrículas en la tabla siguiente | Si se eligen mirando el grupo de medición, el resultado sale optimista (Varma y Simon, 2006) |
+| 6. Preparación de las variables | Árbol de decisión, bosque aleatorio, aumento de gradiente y XGBoost reciben los vacíos del primer momento tal cual, porque los manejan de forma nativa. La regresión logística y la red neuronal reciben las variables numéricas en la misma escala y cero en esos vacíos, como la regresión logística del notebook 5.1. Las categorías usan el mismo codificador (`min_frequency=30`) | Igual que en el notebook 5.1; la red neuronal no acepta vacíos |
+| 7. Medición | Validación cruzada repetida, estratificada y agrupada por estudiante: 5 grupos × 5 repeticiones (25 mediciones por candidato), con los mismos grupos para los 12 candidatos | La mitad del costo de cómputo del notebook 5.1, con un margen de error todavía útil |
+| 8. Qué se reporta por candidato | Métrica principal del segundo semestre (promedio y error estándar corregido); área bajo la curva ROC; desertores encontrados, precisión, exhaustividad y F1 al llamar al 5 % y al 10 % de mayor riesgo; pendiente de calibración, con la corrección de la decisión 4; y la brecha entre la métrica principal en la parte de entrenamiento (solo registros reales) y en la de validación | La brecha amplia y una pendiente de calibración menor que 1 son señales de sobreajuste; una métrica baja en las dos partes es señal de subajuste. El F1, la precisión y la exhaustividad se calculan a una capacidad de llamadas, no a un umbral de 50 % |
+| 9. Selección: regla del error estándar | Gana el candidato más simple cuyo promedio de la métrica principal quede a menos de un error estándar del mejor promedio (Breiman y colaboradores, 1984; Hastie, Tibshirani y Friedman, 2009). El error estándar es el del mejor candidato, corregido para validación cruzada repetida (Nadeau y Bengio, 2003). Orden de simplicidad: primero los seis sin balanceo y luego los seis con balanceo; dentro de cada grupo, árbol de decisión, regresión logística, bosque aleatorio, aumento de gradiente, XGBoost y red neuronal | Una sola regla, conocida, que protege contra un ganador por suerte entre 12 candidatos. La misma regla responde si balancear ayuda: el balanceo solo se elige si mejora por más de un error estándar |
+| 10. Modelo final | El ganador se reentrena con todo el conjunto de entrenamiento con el mismo procedimiento: búsqueda de perillas con validación interna y, si corresponde, balanceo y corrección de porcentajes | Igual que la decisión 1 del paso 6 |
+| 11. Segunda evaluación (notebook 5.4) | Misma partición. El ganador se compara en pares frente al modelo del notebook 5.2 y frente a la regla de aprobación, con 2.000 remuestreos de estudiantes y las mismas lecturas del paso 6 (confirma, no alcanza a confirmar, contradice). Se reportan las mismas métricas del paso 6, incluidos los desertores encontrados por número de llamadas. Si el ganador es el aumento de gradiente sin balanceo, su modelo final es el mismo del notebook 5.2 y no hay segundo uso del conjunto de prueba | Una partición nueva quedaría contaminada por la exploración, que se hizo con el conjunto de entrenamiento actual, e impediría comparar sobre los mismos estudiantes. El conjunto de prueba confirma; no elige |
+| 12. Declaración y hallazgos | El segundo uso del conjunto de prueba se declara en el informe como una sugerencia de la directora, no como una reacción a los resultados. Los resultados se reportan tal cual, confirmen o no; después de ver la prueba no se cambia nada | Mantiene para esta segunda evaluación la regla de la decisión 5 del paso 6 |
+| 13. Tiempo de cómputo | Antes de la corrida completa, una prueba de tiempo con una repetición, sin mirar el desempeño. Si la corrida no cabe en el tiempo disponible, se ajusta la logística (por ejemplo, correr de noche) o se reduce la cuadrícula antes de ver resultados de desempeño, y se documenta | El ajuste no puede depender de cómo le va a cada candidato |
+
+**Cuadrículas de perillas** (decisión 5):
+
+| Algoritmo | Perillas fijas | Perillas buscadas | Combinaciones |
+| --- | --- | --- | --- |
+| Árbol de decisión | `random_state=42` | Profundidad máxima: 3, 5, 8. Mínimo de registros por hoja: 20, 50 | 6 |
+| Regresión logística | Red elástica con `l1_ratio=0.5`, `solver="saga"`, `random_state=42` | Fuerza de la penalización `C`: 0,01, 0,03, 0,1, 0,3, 1, 3 | 6 (igual al notebook 5.1) |
+| Bosque aleatorio | 300 árboles, `random_state=42` | Profundidad máxima: 5, 10, sin límite. Mínimo de registros por hoja: 5, 20 | 6 |
+| Aumento de gradiente | 200 árboles, `random_state=42` | Profundidad máxima: 2, 3. Velocidad de aprendizaje: 0,05, 0,1 | 4 (igual al notebook 5.1) |
+| XGBoost | 200 árboles, `random_state=42` | Profundidad máxima: 2, 3, 6. Velocidad de aprendizaje: 0,05, 0,1 | 6 |
+| Red neuronal | Parada temprana, hasta 500 iteraciones, `random_state=42` | Capas ocultas: una de 32 neuronas, o dos de 64 y 32. Penalización `alpha`: 0,001, 0,1 | 4 |
+
+### 5.6 Análisis complementarios: stacking y evaluación descriptiva de finalistas (fijados el 1 de noviembre de 2026)
+
+**Contexto.** La comparación ampliada (notebook 5.3) dejó cuatro candidatos empatados dentro del umbral de la regla del error estándar: aumento de gradiente y XGBoost, sin y con balanceo. Ganó el aumento de gradiente sin balanceo, el mismo modelo de los notebooks 5.1 y 5.2. La directora sugirió además probar un modelo de stacking, y el autor propuso evaluar a los finalistas en el conjunto de prueba para tener el panorama completo. Ambos análisis se fijan **después de ver los resultados del notebook 5.3** y antes de ejecutarlos, y se declaran así en el informe.
+
+| Decisión | Qué se hace | Por qué |
+| --- | --- | --- |
+| 1. Stacking: modelos base | Los seis algoritmos sin balanceo, todos, sin filtrar por su resultado en el notebook 5.3, cada uno con su búsqueda de perillas de la sección 5.5. El modelo jefe es una regresión logística con sus valores por defecto (penalización de tipo L2 con `C=1`), que recibe las probabilidades de los seis en escala logit | Escoger los modelos base mirando la tabla del notebook 5.3 sería ajustar el diseño a los resultados. Sin balanceo, porque el balanceo no mostró una mejora clara y altera el nivel de los porcentajes |
+| 2. Stacking: cómo aprende el jefe | En cada ronda, la parte de entrenamiento se divide en 3 grupos por estudiante. Cada modelo base predice cada grupo después de entrenar con los otros dos, y el jefe aprende con esas predicciones. Después, los modelos base se reentrenan con toda la parte de entrenamiento | Si el jefe aprendiera con predicciones sobre registros ya vistos, confiaría en el modelo que más memoriza. La división por estudiante evita que el mismo estudiante quede a ambos lados |
+| 3. Stacking: medición | Los mismos 25 grupos de medición y las mismas métricas del notebook 5.3; se reportan además los pesos del jefe | Comparable con los 12 candidatos |
+| 4. Regla con el stacking | La regla del error estándar se recalcula con los 13 candidatos; el stacking va de último en el orden de simplicidad, por ser el más complejo | Mismo criterio de la sección 5.5: un modelo más complejo solo gana si supera al mejor por más de un error estándar |
+| 5. Evaluación descriptiva de finalistas (notebook 5.4) | Los candidatos dentro del umbral de la regla recalculada se evalúan en el conjunto de prueba. Cada uno se reentrena con todo el entrenamiento con su mismo procedimiento; el aumento de gradiente sin balanceo usa el modelo guardado del notebook 5.2. Mismas métricas, 2.000 remuestreos de estudiantes y diferencias en pares frente al ganador, como en el paso 6 | Muestra cómo se comportan los finalistas con estudiantes que nadie usó, incluida la calibración de los modelos balanceados |
+| 6. El conjunto de prueba no elige | El ganador es el que da la regla con la validación cruzada. El resultado de los finalistas en la prueba se reporta tal cual y no cambia el modelo final, aunque un finalista salga mejor | Con 39 desertores, el margen de la prueba (cerca de ±0,15) es mucho mayor que las diferencias entre finalistas. Esta decisión reemplaza lo que dice la decisión 11 de la sección 5.5 sobre no usar el conjunto de prueba cuando gana el aumento de gradiente sin balanceo |
+| 7. Declaración | Los dos análisis se reportan como complementarios y posteriores a los resultados del notebook 5.3 | Transparencia sobre el orden en que se tomaron las decisiones |
+
 ### Métricas acordadas
 
 - Área bajo la curva de precisión y exhaustividad (métrica principal, por el desbalance), comparada contra la tasa base.
@@ -148,4 +229,12 @@ El conjunto de prueba (842 estudiantes; 734 llegan al segundo semestre y 39 dese
 - Kaufman, S., Rosset, S., Perlich, C., & Stitelman, O. (2012). Leakage in data mining: Formulation, detection, and avoidance. *ACM Transactions on Knowledge Discovery from Data, 6*(4).
 - Efron, B., & Tibshirani, R. J. (1993). *An introduction to the bootstrap*. Chapman & Hall.
 - Nadeau, C., & Bengio, Y. (2003). Inference for the generalization error. *Machine Learning, 52*(3), 239–281.
+- Lundberg, S. M., & Lee, S.-I. (2017). A unified approach to interpreting model predictions. *Advances in Neural Information Processing Systems, 30*.
 - Varma, S., & Simon, R. (2006). Bias in error estimation when using cross-validation for model selection. *BMC Bioinformatics, 7*, 91.
+- Breiman, L., Friedman, J. H., Olshen, R. A., & Stone, C. J. (1984). *Classification and regression trees*. Wadsworth.
+- Hastie, T., Tibshirani, R., & Friedman, J. (2009). *The elements of statistical learning* (2.ª ed.). Springer.
+- Chawla, N. V., Bowyer, K. W., Hall, L. O., & Kegelmeyer, W. P. (2002). SMOTE: Synthetic minority over-sampling technique. *Journal of Artificial Intelligence Research, 16*, 321–357.
+- Saerens, M., Latinne, P., & Decaestecker, C. (2002). Adjusting the outputs of a classifier to new a priori probabilities: A simple procedure. *Neural Computation, 14*(1), 21–41.
+- van den Goorbergh, R., van Smeden, M., Timmerman, D., & Van Calster, B. (2022). The harm of class imbalance corrections for risk prediction models: Illustration and simulation using logistic regression. *Journal of the American Medical Informatics Association, 29*(9), 1525–1534.
+- Wolpert, D. H. (1992). Stacked generalization. *Neural Networks, 5*(2), 241–259.
+- Chen, T., & Guestrin, C. (2016). XGBoost: A scalable tree boosting system. *Proceedings of the 22nd ACM SIGKDD International Conference on Knowledge Discovery and Data Mining*, 785–794.
