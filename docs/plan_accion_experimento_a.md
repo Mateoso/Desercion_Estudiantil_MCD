@@ -130,6 +130,8 @@ El paso 7 es descriptivo: explica el modelo evaluado en el paso 6 y revisa su eq
 
 **Actualización (2 de noviembre de 2026).** El modelo final resultó ser el mismo del notebook 5.2 (decisión 10), así que el paso 7 se aplica a ese modelo, tal como se diseñó.
 
+**Precisión a la decisión 2 (2 de noviembre de 2026, antes de interpretar).** Al probar el código con datos simulados apareció que, en los registros del periodo 1, las variables del primer semestre reciben piezas SHAP grandes aunque están vacías: el modelo aprendió a usar su ausencia, que solo indica que las notas todavía no existen. Para no leer esas piezas como importancia del desempeño académico, en el periodo 1 se suman con la pieza de la columna del momento (`es_periodo_2`) en una sola **pieza de diseño**, que se informa aparte y queda fuera del ranking; en el periodo 2, la pieza de diseño es solo la de esa columna. Las demás reglas de la decisión 2 no cambian.
+
 | Decisión | Qué se hace | Por qué |
 | --- | --- | --- |
 | 1. Herramienta | SHAP, con la librería `shap` agregada al entorno del proyecto en la rama del paso 7 | Reparte el riesgo de cada estudiante entre las variables; la importancia por permutación solo da un resultado general y no explica casos |
