@@ -452,6 +452,7 @@ Ninguna diferencia con el ganador excluye el cero, y el orden entre finalistas c
 | Stacking | 0,505 (error estándar de 0,039), dentro del umbral: quinto finalista. La regla con 13 candidatos no cambia |
 | Finalistas en la prueba | Idénticos a la evaluación anterior, porque los finalistas son los mismos y sus modelos finales no dependen de los grupos |
 | Tabla por clase, ganador (prueba, 73 llamadas) | Desertores: precisión de 0,342, exhaustividad de 0,641 y F1 de 0,446 (25 de 39 encontrados; validación: 0,354, 0,663 y 0,461). No desertores: 0,979, 0,931 y 0,954 |
+| Frente a la regla de aprobación | Métrica principal: 0,516 frente a 0,415 en validación y 0,484 frente a 0,391 en la prueba. Al 10 % de llamadas encuentran casi los mismos desertores (exhaustividad en validación de 0,663 frente a 0,637; 25 y 25 en la prueba): la ventaja del modelo está en el orden completo de la lista y en los porcentajes de riesgo (notebook 5.4, sección 17) |
 | Los 13 modelos en la prueba | Las métricas de los no desertores quedan entre 0,92 y 0,99 en todos, por construcción. La red neuronal sin balanceo saca 0,528 en la prueba frente a 0,365 en la validación y 0,417 en el entrenamiento, y la regresión logística encuentra 29 desertores frente a 25 del ganador: diferencias de pocos estudiantes, dentro del margen de la prueba. La prueba no elige |
 
 **Conclusión con 10 grupos.** El resultado de la decisión 10 se mantiene: el modelo final sigue siendo el Gradient Boosting sin balanceo, y el paso 7 (notebook 6.1) sigue vigente sin cambios.
