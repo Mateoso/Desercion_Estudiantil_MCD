@@ -78,7 +78,7 @@ Se presentaron la comparación ampliada (notebook 5.3), la evaluación de finali
 | 7 | Partición por estudiante y evaluación con validación cruzada | Verificada (notebooks 4.1, 5.1 y 5.2) |
 | 8 | Experimento secundario con la variable objetivo original, si hay tiempo | Pendiente (notebook 5.5) |
 | 9 | Modelado en dos etapas: forma de entrenar y luego aporte de las variables financieras | Verificada (notebooks 3.4 y 5.1) |
-| 10 | Comparación ampliada: seis algoritmos, sin y con balanceo, y análisis complementarios (stacking y evaluación descriptiva en la prueba) | Verificada con 5 grupos (notebooks 5.3 y 5.4); se repite con 10 grupos y tabla por clase (sección 5.7 del plan) |
+| 10 | Comparación ampliada: seis algoritmos, sin y con balanceo, y análisis complementarios (stacking y evaluación descriptiva en la prueba) | Verificada con 5 y con 10 grupos (notebooks 5.3 y 5.4) |
 
 ---
 
@@ -441,6 +441,20 @@ Ninguna diferencia con el ganador excluye el cero, y el orden entre finalistas c
 **Conclusión de la decisión 10.** El modelo de los notebooks 5.1 y 5.2 se mantuvo frente a 12 candidatos más. El balanceo no conviene en este problema: no mejora el orden de forma clara y altera el nivel de los porcentajes. El stacking es una alternativa equivalente, no mejor, y no justifica su complejidad; queda como trabajo futuro con datos que aporten señales distintas.
 
 **Actualización (3 de noviembre de 2026).** Por indicación de la directora, la comparación ampliada se repite con 10 grupos × 3 repeticiones y se agrega una tabla resumen por clase con los 13 candidatos en entrenamiento, validación y prueba (sección 5.7 del plan de acción). Los resultados de 5 grupos × 5 repeticiones se conservan arriba como registro. Si la nueva corrida da otro ganador, el modelo final cambia y el paso 7 se repite con él.
+
+**Resultado con 10 grupos (notebooks 5.3 y 5.4, 4 de noviembre de 2026).** Reglas aplicadas tal como se fijaron en la sección 5.7 del plan de acción. Cada candidato tiene 30 mediciones; cada grupo de medición, entre 293 y 294 estudiantes del segundo semestre y entre 15 y 16 desertores.
+
+| Pregunta | Resultado |
+| --- | --- |
+| Ganador | Mejor promedio: XGBoost con balanceo, 0,521 (error estándar de 0,044); umbral de 0,477. Dentro, los mismos cuatro candidatos de la corrida de 5 grupos. Gana el más simple: **Gradient Boosting sin balanceo (0,516)**, el mismo modelo de los notebooks 5.1 y 5.2. Casi todos los candidatos suben cerca de 0,02 porque cada modelo entrena con el 90 % de los estudiantes; el orden se mantiene |
+| ¿Ayuda balancear? | Menos que con 5 grupos: Gradient Boosting +0,002 (mejor en el 47 % de los grupos) y XGBoost +0,003 (40 %), frente a +0,022 con 5 grupos. Solo mejora la red neuronal (+0,061) |
+| Sobreajuste | El bosque aleatorio sobreajusta (brecha de 0,348); el árbol y la red neuronal sin balanceo subajustan; el ganador tiene una brecha de 0,170 y una pendiente de calibración de 0,992 |
+| Stacking | 0,505 (error estándar de 0,039), dentro del umbral: quinto finalista. La regla con 13 candidatos no cambia |
+| Finalistas en la prueba | Idénticos a la evaluación anterior, porque los finalistas son los mismos y sus modelos finales no dependen de los grupos |
+| Tabla por clase, ganador (prueba, 73 llamadas) | Desertores: precisión de 0,342, exhaustividad de 0,641 y F1 de 0,446 (25 de 39 encontrados; validación: 0,354, 0,663 y 0,461). No desertores: 0,979, 0,931 y 0,954 |
+| Los 13 modelos en la prueba | Las métricas de los no desertores quedan entre 0,92 y 0,99 en todos, por construcción. La red neuronal sin balanceo saca 0,528 en la prueba frente a 0,365 en la validación y 0,417 en el entrenamiento, y la regresión logística encuentra 29 desertores frente a 25 del ganador: diferencias de pocos estudiantes, dentro del margen de la prueba. La prueba no elige |
+
+**Conclusión con 10 grupos.** El resultado de la decisión 10 se mantiene: el modelo final sigue siendo el Gradient Boosting sin balanceo, y el paso 7 (notebook 6.1) sigue vigente sin cambios.
 
 ---
 
