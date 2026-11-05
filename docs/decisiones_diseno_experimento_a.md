@@ -50,6 +50,19 @@ Se presentaron los resultados de los notebooks 5.1 y 5.2.
 | Estrategia de modelado | **Nueva decisión 10:** comparación ampliada con seis algoritmos, con y sin balanceo, y una segunda evaluación en el conjunto de prueba |
 | Revisión de avances | En la asesoría semanal, con un resumen de una página |
 
+## Resultado de la asesoría del 3 de noviembre de 2026
+
+Se presentaron la comparación ampliada (notebook 5.3), la evaluación de finalistas (notebook 5.4) y el avance de la interpretación (notebook 6.1, secciones 1 a 17).
+
+| Tema | Resultado |
+| --- | --- |
+| Tabla resumen | **Nueva:** precisión, exhaustividad, F1 y área ROC de cada modelo en entrenamiento, validación y prueba, separadas para quienes desertan y quienes no. El objetivo principal es evaluar al modelo frente a los desertores, no frente a todos los estudiantes |
+| Validación cruzada | **Cambia a 10 grupos**, el valor habitual en la literatura. Se repite la comparación ampliada con 10 grupos × 3 repeticiones (sección 5.7 del plan de acción) |
+| Modelos en la prueba | **Los 13 candidatos** se miden en el conjunto de prueba, de forma descriptiva; la prueba sigue sin elegir al ganador |
+| Modelo final, presentación de la comparación y aporte metodológico | **En espera** de que la directora revise la tabla resumen |
+| Equidad entre hombres y mujeres (incluido el modelo sin la variable sexo) y revisión de la variable objetivo original | **Opcionales**, solo si el tiempo lo permite |
+| Código de referencia | La directora compartió una estructura de código como sugerencia, no como requisito. Se adoptan las métricas por clase, la tabla con entrenamiento, validación y brecha, la matriz de confusión y los 10 grupos. Se mantienen la partición y los grupos por estudiante, el corte por capacidad de llamadas, la selección por la métrica principal con la regla del error estándar y el balanceo por momento, por las razones de la sección 5.7 del plan |
+
 ---
 
 ## Resumen de decisiones
@@ -65,7 +78,7 @@ Se presentaron los resultados de los notebooks 5.1 y 5.2.
 | 7 | Partición por estudiante y evaluación con validación cruzada | Verificada (notebooks 4.1, 5.1 y 5.2) |
 | 8 | Experimento secundario con la variable objetivo original, si hay tiempo | Pendiente (notebook 5.5) |
 | 9 | Modelado en dos etapas: forma de entrenar y luego aporte de las variables financieras | Verificada (notebooks 3.4 y 5.1) |
-| 10 | Comparación ampliada: seis algoritmos, sin y con balanceo, y análisis complementarios (stacking y evaluación descriptiva de finalistas) | Verificada (notebooks 5.3 y 5.4) |
+| 10 | Comparación ampliada: seis algoritmos, sin y con balanceo, y análisis complementarios (stacking y evaluación descriptiva en la prueba) | Verificada con 5 y con 10 grupos (notebooks 5.3 y 5.4) |
 
 ---
 
@@ -426,6 +439,23 @@ Por sugerencia de la directora y del autor, después de este resultado se fijaro
 Ninguna diferencia con el ganador excluye el cero, y el orden entre finalistas cambió respecto a la validación cruzada: los balanceados pasaron de primeros a últimos y el stacking de último a primero. Como estaba fijado, la prueba no elige: **el modelo final sigue siendo el aumento de gradiente sin balanceo.** Los modelos sin balanceo aciertan el nivel de los porcentajes; los balanceados quedan cerca de la mitad con la corrección y cerca del doble sin ella. El balanceo también baja el área bajo la curva ROC de 0,90 a 0,86.
 
 **Conclusión de la decisión 10.** El modelo de los notebooks 5.1 y 5.2 se mantuvo frente a 12 candidatos más. El balanceo no conviene en este problema: no mejora el orden de forma clara y altera el nivel de los porcentajes. El stacking es una alternativa equivalente, no mejor, y no justifica su complejidad; queda como trabajo futuro con datos que aporten señales distintas.
+
+**Actualización (3 de noviembre de 2026).** Por indicación de la directora, la comparación ampliada se repite con 10 grupos × 3 repeticiones y se agrega una tabla resumen por clase con los 13 candidatos en entrenamiento, validación y prueba (sección 5.7 del plan de acción). Los resultados de 5 grupos × 5 repeticiones se conservan arriba como registro. Si la nueva corrida da otro ganador, el modelo final cambia y el paso 7 se repite con él.
+
+**Resultado con 10 grupos (notebooks 5.3 y 5.4, 4 de noviembre de 2026).** Reglas aplicadas tal como se fijaron en la sección 5.7 del plan de acción. Cada candidato tiene 30 mediciones; cada grupo de medición, entre 293 y 294 estudiantes del segundo semestre y entre 15 y 16 desertores.
+
+| Pregunta | Resultado |
+| --- | --- |
+| Ganador | Mejor promedio: XGBoost con balanceo, 0,521 (error estándar de 0,044); umbral de 0,477. Dentro, los mismos cuatro candidatos de la corrida de 5 grupos. Gana el más simple: **Gradient Boosting sin balanceo (0,516)**, el mismo modelo de los notebooks 5.1 y 5.2. Casi todos los candidatos suben cerca de 0,02 porque cada modelo entrena con el 90 % de los estudiantes; el orden se mantiene |
+| ¿Ayuda balancear? | Menos que con 5 grupos: Gradient Boosting +0,002 (mejor en el 47 % de los grupos) y XGBoost +0,003 (40 %), frente a +0,022 con 5 grupos. Solo mejora la red neuronal (+0,061) |
+| Sobreajuste | El bosque aleatorio sobreajusta (brecha de 0,348); el árbol y la red neuronal sin balanceo subajustan; el ganador tiene una brecha de 0,170 y una pendiente de calibración de 0,992 |
+| Stacking | 0,505 (error estándar de 0,039), dentro del umbral: quinto finalista. La regla con 13 candidatos no cambia |
+| Finalistas en la prueba | Idénticos a la evaluación anterior, porque los finalistas son los mismos y sus modelos finales no dependen de los grupos |
+| Tabla por clase, ganador (prueba, 73 llamadas) | Desertores: precisión de 0,342, exhaustividad de 0,641 y F1 de 0,446 (25 de 39 encontrados; validación: 0,354, 0,663 y 0,461). No desertores: 0,979, 0,931 y 0,954 |
+| Frente a la regla de aprobación | Métrica principal: 0,516 frente a 0,415 en validación y 0,484 frente a 0,391 en la prueba. Al 10 % de llamadas encuentran casi los mismos desertores (exhaustividad en validación de 0,663 frente a 0,637; 25 y 25 en la prueba): la ventaja del modelo está en el orden completo de la lista y en los porcentajes de riesgo (notebook 5.4, sección 17) |
+| Los 13 modelos en la prueba | Las métricas de los no desertores quedan entre 0,92 y 0,99 en todos, por construcción. La red neuronal sin balanceo saca 0,528 en la prueba frente a 0,365 en la validación y 0,417 en el entrenamiento, y la regresión logística encuentra 29 desertores frente a 25 del ganador: diferencias de pocos estudiantes, dentro del margen de la prueba. La prueba no elige |
+
+**Conclusión con 10 grupos.** El resultado de la decisión 10 se mantiene: el modelo final sigue siendo el Gradient Boosting sin balanceo, y el paso 7 (notebook 6.1) sigue vigente sin cambios.
 
 ---
 

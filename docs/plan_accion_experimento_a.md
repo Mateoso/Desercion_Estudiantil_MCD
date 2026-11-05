@@ -201,12 +201,30 @@ El paso 7 es descriptivo: explica el modelo evaluado en el paso 6 y revisa su eq
 | 6. El conjunto de prueba no elige | El ganador es el que da la regla con la validación cruzada. El resultado de los finalistas en la prueba se reporta tal cual y no cambia el modelo final, aunque un finalista salga mejor | Con 39 desertores, el margen de la prueba (cerca de ±0,15) es mucho mayor que las diferencias entre finalistas. Esta decisión reemplaza lo que dice la decisión 11 de la sección 5.5 sobre no usar el conjunto de prueba cuando gana el aumento de gradiente sin balanceo |
 | 7. Declaración | Los dos análisis se reportan como complementarios y posteriores a los resultados del notebook 5.3 | Transparencia sobre el orden en que se tomaron las decisiones |
 
+### 5.7 Ajustes de la asesoría del 3 de noviembre de 2026 (fijados antes de ejecutar)
+
+**Contexto.** En la asesoría del 3 de noviembre de 2026, la directora pidió una tabla resumen con las métricas de entrenamiento y de prueba de cada modelo, separadas para quienes desertan y quienes no, y recomendó usar 10 grupos en la validación cruzada. Estas reglas se fijan **después de ver los resultados de los notebooks 5.3 y 5.4 con 5 grupos** y antes de volver a correrlos; se declara así en el informe.
+
+| Decisión | Qué se hace | Por qué |
+| --- | --- | --- |
+| 1. Medición | Validación cruzada repetida, estratificada y agrupada por estudiante: **10 grupos × 3 repeticiones** (30 mediciones por candidato), con los mismos grupos para los 13 candidatos. Cada grupo tiene cerca de 294 estudiantes del segundo semestre y 15 o 16 desertores | Diez grupos es el valor habitual (Kohavi, 1995; Hastie, Tibshirani y Friedman, 2009). Con la corrección de Nadeau y Bengio (2003), el término fijo de 1/9 domina el error estándar, así que más de 3 repeticiones lo achican poco; el tiempo de cómputo queda cerca de 1,4 veces el de la corrida anterior |
+| 2. Qué se vuelve a correr | El notebook 5.3 completo (12 candidatos y stacking), con las mismas cuadrículas, el mismo balanceo y la misma regla del error estándar. Los resultados de 5 grupos se conservan en `data/07_model_output/comparacion_ampliada/` y en la decisión 10 | Solo cambia la medición; todo lo demás queda igual para que las dos corridas sean comparables |
+| 3. Métricas por clase | Precisión, exhaustividad y F1 para los desertores (clase 1) y para los no desertores (clase 0), **llamando al 10 % de mayor riesgo** de cada conjunto: un estudiante llamado cuenta como predicción de deserción y uno no llamado como no deserción | La directora pidió ver cómo predice el modelo para cada grupo. El corte coincide con la capacidad de llamadas usada desde el paso 5 (decisión 5 de la sección 5.2) y compara en igualdad a los modelos con y sin balanceo; un corte de probabilidad de 0,5 premiaría al balanceo por cómo desplaza los porcentajes, no por ordenar mejor |
+| 4. Métricas de una sola cifra | La métrica principal se reporta como la métrica de los desertores. El área ROC se reporta una vez por modelo | El área ROC da el mismo valor mirada desde cualquiera de las dos clases |
+| 5. Tres conjuntos | **Entrenamiento:** registros reales del segundo semestre que el modelo vio en cada ronda, promedio de las 30 rondas. **Validación:** el grupo que quedó afuera en cada ronda, promedio y desviación de las 30 mediciones. **Prueba:** los 734 estudiantes del segundo semestre de la prueba. Se reporta la brecha entre entrenamiento y validación | Es la tabla que pidió la directora; la brecha permite vigilar el sobreajuste |
+| 6. Los 13 candidatos en la prueba | Cada candidato se reentrena con todo el entrenamiento con su mismo procedimiento y se mide en la prueba. Los finalistas conservan los 2.000 remuestreos y las diferencias frente al ganador de la sección 5.6 | Pedido de la directora. Es un uso descriptivo: la decisión 6 de la sección 5.6 se mantiene y **la prueba no elige** |
+| 7. Matriz de confusión | Para el ganador en la prueba, llamando al 10 % de mayor riesgo | Muestra en una tabla los aciertos, los desertores no detectados y las falsas alarmas |
+| 8. Qué pasa si cambia el ganador | Si la regla elige otro modelo con 10 grupos, ese es el modelo final y el paso 7 se repite con él | Las reglas se aplican tal como se fijaron |
+| 9. Análisis opcionales | La equidad entre hombres y mujeres (incluido el modelo sin la variable sexo) y la revisión de la variable objetivo original quedan como opcionales, solo si el tiempo lo permite | Acordado con la directora |
+| 10. Lo que no se adopta del código de referencia | Partición y grupos por fila, corte de 0,5, selección de perillas y ganador por F1 y balanceo de todos los registros juntos | Cada estudiante tiene dos registros: partir por fila pone al mismo estudiante en entrenamiento y validación. El F1 con un corte fijo es inestable con 15 desertores por grupo. Balancear los dos momentos juntos mezcla registros con y sin notas del primer semestre |
+
 ### Métricas acordadas
 
 - Área bajo la curva de precisión y exhaustividad (métrica principal, por el desbalance), comparada contra la tasa base.
 - Área bajo la curva ROC.
 - Exhaustividad (recall) y precisión al señalar al 5 % y al 10 % de estudiantes con mayor riesgo (sección 5.2, decisión 5).
 - Todas con intervalos de confianza y reportadas en total y por periodo. El periodo 2 es la cifra más cercana a la alerta temprana real.
+- Desde la asesoría del 3 de noviembre de 2026: precisión, exhaustividad y F1 por clase (desertores y no desertores), llamando al 10 % de mayor riesgo, en entrenamiento, validación y prueba (sección 5.7).
 
 ## 6. Experimento secundario (si hay tiempo)
 
@@ -229,6 +247,7 @@ El paso 7 es descriptivo: explica el modelo evaluado en el paso 6 y revisa su eq
 - Singer, J. D., & Willett, J. B. (1993). It's about time: Using discrete-time survival analysis to study duration and the timing of events. *Journal of Educational Statistics, 18*(2), 155–195.
 - Riley, R. D., et al. (2020). Calculating the sample size required for developing a clinical prediction model. *BMJ, 368*, m441.
 - Kaufman, S., Rosset, S., Perlich, C., & Stitelman, O. (2012). Leakage in data mining: Formulation, detection, and avoidance. *ACM Transactions on Knowledge Discovery from Data, 6*(4).
+- Kohavi, R. (1995). A study of cross-validation and bootstrap for accuracy estimation and model selection. *Proceedings of the 14th International Joint Conference on Artificial Intelligence*, 1137–1143.
 - Efron, B., & Tibshirani, R. J. (1993). *An introduction to the bootstrap*. Chapman & Hall.
 - Nadeau, C., & Bengio, Y. (2003). Inference for the generalization error. *Machine Learning, 52*(3), 239–281.
 - Lundberg, S. M., & Lee, S.-I. (2017). A unified approach to interpreting model predictions. *Advances in Neural Information Processing Systems, 30*.
