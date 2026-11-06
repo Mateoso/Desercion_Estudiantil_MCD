@@ -1,0 +1,48 @@
+{
+  "descripcion": "Configuración del Experimento B (conjunto de datos PUCP, Perú). Fuente: Herrera y colaboradores (2025), Frontiers in Education, 9, 1476426. Plan: claude/plan_experimento_b.md (segunda versión, 5 de noviembre de 2026). Estado: PROVISIONAL; los cortes, los controles y la agrupación de categorías se fijan en docs/decisiones_diseno_experimento_b.md antes del notebook de análisis.",
+  "datos": {
+    "archivo_crudo": "data/01_raw/pucp_dropout_intentions.xlsx",
+    "hoja": "clean_data",
+    "identificador_estudiante": null,
+    "descripcion": "El archivo no trae identificador de estudiante; se usa el número de fila."
+  },
+  "variable_resultado": {
+    "columna": "desercion",
+    "descripcion": "Intención de desertar (pregunta única del TREE), de 1 (casi nunca) a 7 (casi siempre).",
+    "minimo": 1,
+    "maximo": 7
+  },
+  "rendimiento": {
+    "columna": "promedio",
+    "descripcion": "Promedio del semestre anterior, autorreportado, en escala de 0 a 20."
+  },
+  "cortes": {
+    "descripcion": "Provisionales. buen_promedio 'mediana' significa igual o mayor que la mediana de los casos completos.",
+    "principal": {"buen_promedio": "mediana", "intencion_alta": 4},
+    "alternativo": {"buen_promedio": 16, "intencion_alta": 4}
+  },
+  "universidad": {
+    "columna": "universidad",
+    "descripcion": "Control fijo en el modelo; absorbe el tipo de universidad y la región."
+  },
+  "controles": ["sexo", "edad", "roles", "nse", "grupo_carrera", "ciclo"],
+  "comparacion_perfil": ["sexo", "roles", "nse", "grupo_carrera", "tipo_universidad", "ciclo"],
+  "subescalas": {
+    "resiliencia": {
+      "descripcion": "Escala de factores protectores SPF-24, de 1 a 7.",
+      "columnas": ["habilidades_sociales", "soporte_social", "planear", "metas"]
+    },
+    "orientacion_al_futuro": {
+      "descripcion": "Cuestionario de Seginer (2009), dominio carrera, de 1 a 5.",
+      "columnas": [
+        "value",
+        "expectance",
+        "internal_control",
+        "hopes",
+        "fears",
+        "exploration",
+        "commitment"
+      ]
+    }
+  }
+}
