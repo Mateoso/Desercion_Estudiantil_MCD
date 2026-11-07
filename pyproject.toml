@@ -3,7 +3,7 @@ name = "template-data-science-container"
 version = "0.1.0"
 description = "Template for data science and AI Projects with the last stable version of python and devcontainer"
 authors = [
-    "Jose R. Zapata <joserzapata.github.io>",
+    { name = "Jose R. Zapata" },
 ]
 requires-python = ">=3.12"
 readme = "README.md"
@@ -41,7 +41,7 @@ dev = [
 #
 
 [tool.uv]
-package = false
+package = true
 default-groups = [
     "dev",
 #
@@ -50,6 +50,9 @@ default-groups = [
 [build-system]
 requires = ["hatchling"]
 build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/desercion"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
