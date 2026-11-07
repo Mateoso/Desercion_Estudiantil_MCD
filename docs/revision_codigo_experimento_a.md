@@ -1,0 +1,173 @@
+# Revisión del código del Experimento A
+
+**Fecha:** 7 de noviembre de 2026.
+**Alcance:** notebooks de `notebooks/1-data` a `notebooks/6-interpretation` (Experimento A), `src/`, `conf/`, `tests/` y `pyproject.toml`.
+**Cómo se hizo:** solo lectura. No se ejecutaron notebooks y de `data/` solo se listaron los nombres de los archivos. Pasan sin errores `ruff check` sin `--fix`, `ruff format --check` y `mypy`. Hoy mypy solo revisa archivos `.py`, no el código de los notebooks.
+**Qué no cubre:** no se proponen cambios metodológicos. El modelo, las variables, la partición y las reglas de selección ya están aprobados; aquí solo se revisa la forma del código.
+
+**Cómo leer las ubicaciones:** "5.3 c13" es la celda 13 del notebook 5.3, contando todas las celdas (de texto y de código) desde 1.
+
+## Resumen
+
+1. `src/` está vacío (solo `tmp_mock.py`): todo el código vive en los notebooks, y hay 25 funciones o clases copiadas, muchas idénticas línea por línea entre los notebooks 5.3 y 5.4.
+2. Las constantes de diseño (`RANDOM_STATE`, `PERIOD_2`, `LOGIT_CLIP`, `MIN_CATEGORY_N`, `TOP_FRACTIONS`) y la lectura de la configuración se repiten en 3 a 7 notebooks.
+3. Los documentos tienen incoherencias: cuántas veces se usó el conjunto de prueba, el estado del plan, "25 mediciones", tres nombres para el mismo algoritmo y archivos de 5 grupos sin documentar.
+4. La propuesta es un paquete pequeño en `src/`, que se llena en seis Issues ordenadas por riesgo. Cada una se verifica contra una copia de referencia de los resultados guardados.
+5. No conviene tocar los nombres de archivos de salida ni de configuraciones, la lógica de caché, la selección aleatoria de 6.1, los notebooks 1 a 3.4 ni los modelos guardados.
+
+## Tabla de hallazgos
+
+Riesgo para la reproducibilidad: **nulo** si no se toca código que calcula; **bajo** si el cálculo es determinista y se compara contra los archivos guardados; **medio** si interviene el entrenamiento de modelos. Esfuerzo: **S** (menos de medio día), **M** (uno o dos días) o **L** (más de dos días).
+
+| # | Prioridad | Tipo | Ubicación | Descripción | Propuesta | Riesgo | Esfuerzo |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Alta | Código repetido | `build_preprocessor`: 5.1 c11, 5.2 c9, 5.3 c13 y 5.4 c11. `build_model`: las mismas celdas. `period_2_average_precision`: 5.1 c11, 5.2 c9, 5.3 c13 y 5.4 c11. `build_classifier`: 5.3 c13 y 5.4 c11 (5.1 c11 lo arma dentro de `build_model`). Cuadrículas de búsqueda: 5.1 c7, 5.2 c7 (`PARAMETER_GRID`), 5.3 c7 y 5.4 c7 | El mismo procedimiento en cuatro variantes. 5.2 no tiene el parámetro `impute` (equivale a `impute=False`). 5.1 recibe las listas de variables como argumentos; 5.3 y 5.4 usan variables globales | Módulo `src/desercion/experimento_a/modelos.py` con `build_preprocessor(features: FeatureSets, impute: bool, numeric_entry: list[str] \| None = None, boolean: list[str] \| None = None) -> ColumnTransformer`, `build_classifier(algorithm: str) -> ClassifierMixin`, `period_2_average_precision(estimator, features, target) -> float`, `build_model(algorithm: str, features: FeatureSets, balance: bool = False, numeric_entry: list[str] \| None = None, boolean: list[str] \| None = None) -> GridSearchCV` y la constante `PARAMETER_GRIDS`. Sin balanceo se usa el `Pipeline` de scikit-learn, como en el modelo guardado de 5.2; con balanceo, el de imbalanced-learn | Medio | M |
+| 2 | Alta | Código repetido | `PeriodSMOTENC`: 5.3 c11 y 5.4 c9. `real_odds` y `correct_probability`: 5.3 c15 y 5.4 c11 | Copias idénticas que dependen de listas globales (`NUMERIC_ENTRY`, `NUMERIC_FIRST_SEMESTER`, `BOOLEAN`, `BOOLEAN_FIRST_SEMESTER` y `CATEGORICAL`) | `balanceo.py` con `PeriodSMOTENC(features: FeatureSets, sampling_strategy: float = 0.25, k_neighbors: int = 5, random_state: int = 42)`, `real_odds(data) -> dict[int, float]` y `correct_probability(probability, period, odds) -> np.ndarray`. Las listas de variables pasan a ser parámetros de `__init__` para que `clone` de scikit-learn las copie | Medio | M |
+| 3 | Alta | Código repetido | `STACKING`, `fit_candidate`, `BASE_CANDIDATES`, `to_logit`, `out_of_fold_scores`, `StackedModel` y `fit_stacking`: 5.3 c13 y c34, y 5.4 c11 | Copias idénticas | `stacking.py` con las mismas funciones, que reciben `FeatureSets` | Medio | S |
+| 4 | Alta | Código repetido | `calibration_slope`: 5.1 c19, 5.2 c15, 5.3 c15, 5.4 c11 y 6.1 c23. La llamada al porcentaje de mayor riesgo con desempate aleatorio aparece en seis variantes: `top_k_metrics` (5.1 c13 y 5.3 c15, esta con F1-score), `top_k_hits` (5.2 c15 y 5.4 c15), `class_metrics` (5.3 c15 y 5.4 c27) y la matriz de confusión (5.4 c33) | La misma regla de desempate (`np.random.default_rng(RANDOM_STATE)` creado en cada llamada y `np.lexsort`) está copiada seis veces | `metricas.py` con `top_ranked(score: np.ndarray, fraction: float, random_state: int) -> np.ndarray` (las posiciones llamadas), `top_k_metrics(target, score, fraction, include_f1: bool = True) -> dict[str, float]`, `class_metrics(target, score, fraction) -> dict[str, float]` y `calibration_slope(target, probability) -> float`. 5.1 sigue usando solo sus columnas guardadas | Bajo | S |
+| 5 | Alta | Código repetido | `PROJECT_DIR`, `DATA_DIR`, `FEATURES_FILE`, lectura del JSON, `names_in` y la conversión de las financieras con `astype(float)`: 3.4 c5, 4.2 c5, 5.1 c5, 5.2 c5, 5.3 c5, 5.4 c5 y 6.1 c5. Las variables del primer semestre que quedan vacías en el periodo 1 se deducen de los datos en 5.3 c7, 5.4 c7 y 6.1 c7, mientras que 4.2 c13 las escribe a mano (`FIRST_SEMESTER_ONLY`) | Siete copias de la carga y dos formas distintas de obtener la misma lista | `datos.py` con la clase de datos `FeatureSets` (numéricas de ingreso, numéricas del primer semestre, booleanas, booleanas del primer semestre, categóricas y financieras), `load_feature_sets() -> FeatureSets` y `load_features(split: Literal["train", "test"]) -> pd.DataFrame`, que ya convierte las financieras a `float` | Bajo | S |
+| 6 | Alta | Código repetido | `student_strata` y `build_folds`: 5.1 c9 y 5.3 c9 | Idénticas salvo `N_FOLDS` y `N_REPEATS`, que se toman de variables globales | `validacion.py` con `student_strata(data) -> pd.DataFrame` y `build_folds(data: pd.DataFrame, n_folds: int, n_repeats: int, random_state: int) -> pd.DataFrame` | Bajo | S |
+| 7 | Media | Código repetido | `resample_students`: 5.2 c17 y 5.4 c17 son idénticas; 6.1 c25 es una variante que renumera a los estudiantes. `interval`: 5.2 c19 y 5.4 c19 son idénticas; 6.1 c27 repite el cálculo dentro de otra función. La lectura del intervalo aparece en tres versiones: 5.2 c19 (`reading`), 5.4 c21 (`np.select`) y 6.1 c27 | Tres copias de la misma lógica con textos distintos | `remuestreo.py` con `resample_students(records, rng) -> pd.DataFrame`, `percentile_interval(samples: pd.Series, confidence: float) -> tuple[float, float]` y `read_interval(low, high, labels: tuple[str, str, str]) -> str`. La variante de 6.1 se queda en su notebook (ver lo que no conviene tocar) | Bajo | S |
+| 8 | Media | Código repetido | Corrección de Nadeau y Bengio: `corrected_interval` en 5.1 c19 y `corrected_standard_error` en 5.3 c25 | La misma fórmula, `(1/n + 1/(k-1)) · varianza` | `metricas.corrected_variance(values: np.ndarray, n_folds: int) -> float`; las dos funciones actuales la usan | Bajo | S |
+| 9 | Media | Constantes repetidas | `RANDOM_STATE` (4.1 c7, 5.1 c7, 5.2 c7, 5.3 c7, 5.4 c7 y 6.1 c21, a mitad del notebook). `PERIOD_1` y `PERIOD_2` (3.4, 5.1, 5.2, 5.3, 5.4 y 6.1). `LOGIT_CLIP` (5 copias), `MIN_CATEGORY_N` (5), `CONFIDENCE` (4), `TOP_FRACTIONS` (4), `N_INNER_FOLDS` (4), `N_BOOTSTRAP` (3), `APPROVAL_THRESHOLD` (3), `PERIOD_FLAG` (3), `MACRO` (5.1 c7 y 6.1 c17), `REPRODUCTION_TOLERANCE` (5.4 c7 y 6.1 c7), `MAIN_METRIC` (3), y `ALGORITHMS`, `BALANCING`, `CANDIDATES`, `CLASSES`, `CLASS_FRACTION`, `BALANCE_RATIO` y `SMOTE_NEIGHBORS` (5.3 c7 y 5.4 c7). En 6.1 c21, `CLASS_FRACTION` se llama `TOP_FRACTION` | Si un valor cambia en un notebook y no en otro, los resultados dejan de ser comparables sin aviso | `constantes.py` con esos valores. `N_FOLDS` y `N_REPEATS` se quedan en cada notebook porque responden a decisiones distintas (5×10 en 5.1 y 10×3 en 5.3) | Bajo | S |
+| 10 | Media | Nombres | Todo el texto de notebooks y documentos (ver el glosario en la Issue D) | El mismo algoritmo aparece como "aumento de gradiente", "potenciación de gradiente" y "Gradient Boosting", y el bosque aleatorio también como "random forest". Las métricas aparecen con nombres en español que no coinciden con los de scikit-learn | Aplicar el glosario de la Issue D solo en el texto. Los identificadores del código, como `aumento_gradiente` o `exhaustividad_10%`, no se renombran | Nulo | M |
+| 11 | Media | Nombres | 5.1 (`ambos_semestres__aumento_gradiente`), 5.3 (`sin_balanceo__aumento_gradiente`), 5.4 c7 (`CURRENT_MODEL` escrito a mano) y 6.1 c21 (`WINNER` armado desde el JSON de 5.1) | El mismo modelo tiene dos identificadores y no hay nada en el código que diga que son el mismo | Una constante de equivalencia en `constantes.py` y un comentario. No se renombra ningún identificador | Nulo | S |
+| 12 | Media | Documentos | `docs/decisiones_diseno_experimento_a.md`, líneas 396 y 486 | Dicen "el conjunto de prueba se usa dos veces", pero 5.4 (celda 1) habla de un "tercer uso", y 6.1 también usa la prueba (SHAP y equidad) | Corregir la cuenta y decir qué uso es descriptivo | Nulo | S |
+| 13 | Media | Documentos | `docs/plan_accion_experimento_a.md`: línea 4, la fila del paso 5 (ampliación) en la tabla de pasos y la decisión 4 de la sección 5.4 | La línea 4 dice "Siguiente: paso 7", que ya está hecho. La tabla dice "25 mediciones por candidato" y ahora son 30 (sección 5.7). La decisión 4 menciona la sensibilidad sin la variable sexo, que no se hizo (la decisión 9 de la sección 5.7 la dejó como opcional) y no tiene nota | Agregar notas de actualización, sin borrar el registro histórico | Nulo | S |
+| 14 | Media | Sin uso | `data/07_model_output/` | Tres archivos de la corrida de 5 grupos que ningún notebook cita: `uci_cv_ampliada_metricas.parquet`, `uci_cv_ampliada_predicciones.parquet` y `uci_prueba_finalistas_predicciones.parquet`. La carpeta `respaldo_5_grupos/` no aparece en los documentos (la decisión 2 de la sección 5.7 solo nombra `comparacion_ampliada/`). `uci_configuracion_ampliada_ganadora.json` se escribe en 5.3 c31 y nadie lo lee | Mover los tres archivos a `respaldo_5_grupos/` y documentar la carpeta. El JSON se conserva como registro. `data/` está fuera de git, así que el cambio es solo local | Nulo | S |
+| 15 | Media | Pruebas | `tests/` | Solo existe `tests/test_mock.py`. La integración continua corre pytest sin acceso a `data/` | Ver "Pruebas que faltan", más abajo | Nulo | M |
+| 16 | Media | Estructura | `pyproject.toml` (`[tool.uv] package = false`) | Los notebooks no pueden importar código de `src/` | Cambiar a `package = true` y agregar `[tool.hatch.build.targets.wheel] packages = ["src/desercion"]`, para importar con `from desercion.experimento_a import ...` en la primera celda. **Advertencia:** cambiar `pyproject.toml` puede modificar `uv.lock`, y `uv.lock` solo cambia con el acuerdo explícito del autor. La Issue A incluye ese control | Bajo | S |
+| 17 | Baja | Sin uso | 5.4 c7, 5.4 c11 y 3.1 c8 | En 5.4 c7, `N_FOLDS` y `N_REPEATS` se definen y no se usan. En 5.4 c11 quedó un `print("Candidatos listos")` a mitad de la celda, copiado de 5.3. 3.1 c8 es una celda vacía | Borrarlos | Nulo | S |
+| 18 | Baja | Coherencia | 5.4 (celdas 34 y 36), 6.1 c17, 5.2 c5 y c7, y 6.1 c23 | 5.4 tiene dos secciones con el número 17. 6.1 c17 cita "la celda 15", una referencia que se rompe si cambian las celdas. 5.2 lee las listas con comprensiones en lugar de `names_in`. La explicación de `calibration_slope` en 6.1 es distinta a la de las demás copias | Numerar bien las secciones, citar secciones en lugar de celdas y unificar el texto (queda resuelto con las Issues B y C) | Nulo | S |
+| 19 | Baja | Código repetido | `riley_max_parameters`: 3.4 c26 y 4.2 c19 | Copias idénticas | `metricas.riley_max_parameters(...)` (opcional) | Nulo | S |
+| 20 | Baja | Restos de la plantilla | `pyproject.toml`, `.code_quality/ruff.toml`, `notebooks/README.md`, `src/README.md`, `src/` y `conf/` (subpaquetes vacíos), `conf/config.yml` (vacío), `models/` (vacío), `src/tmp_mock.py` y `tests/test_mock.py` | `pyproject.toml` conserva el nombre, la descripción, el autor y las direcciones de la plantilla. En `ruff.toml`, `target-version = "py310"`, pero el proyecto pide Python 3.12 o superior. `notebooks/README.md` describe una convención de nombres que no se usa. Los modelos se guardan en `data/06_models`, no en `models/` | Limpiar al final. Cambiar `target-version` puede activar reglas nuevas de ruff | Bajo | S |
+
+## Propuesta de Issues de limpieza
+
+Se aplican en este orden, cada una en su propia rama y su propio Pull Request.
+
+**Verificación común.** Antes de la Issue B se copian `data/06_models` y `data/07_model_output` a `data/referencia_revision/`. Después de cada Issue se comparan los archivos recalculados con esa copia: las tablas con `pd.testing.assert_frame_equal(..., check_exact=False, rtol=0, atol=1e-9)` y los JSON exactamente. Los notebooks guardan resultados en caché (si el archivo existe, lo leen en lugar de calcularlo), así que, para comprobar el código nuevo, se recalcula en archivos temporales y no sobre la caché. En todas las Issues deben pasar `pre-commit run --all-files`, `uv run mypy` y `uv run pytest`, y todas las librerías de cada notebook deben quedar en su primera celda de código.
+
+### Issue A. Preparación (hallazgo 16)
+
+- Crear el paquete `src/desercion/experimento_a/` con `__init__.py` y hacerlo instalable desde `pyproject.toml`.
+- **Control de `uv.lock`:** después de `uv sync`, correr `git diff --stat uv.lock`. Si `uv.lock` cambió, mostrar la diferencia y **pedir la aprobación explícita del autor antes de guardarlo**. Si no la da, revertirlo con `git checkout uv.lock` y buscar otra forma (por ejemplo, `pythonpath` en la configuración de Jupyter).
+- Crear la copia de referencia `data/referencia_revision/` y la prueba `tests/test_reproducibilidad.py`. Esa prueba compara los archivos recalculados contra la referencia y se salta si no existe `data/`, porque la integración continua no tiene los datos.
+- **Cómo se verifica:** `uv run python -c "import desercion"`; pytest pasa (la prueba de reproducibilidad se salta en la integración continua); la referencia es idéntica a `data/07_model_output` (`diff -r`). No se toca ningún notebook.
+
+### Issue B. Funciones simples (hallazgos 4 a 9 y 19)
+
+- Crear `constantes.py`, `datos.py`, `metricas.py`, `remuestreo.py` y `validacion.py` con sus pruebas unitarias, y reemplazar las copias en 3.4, 4.2, 5.1, 5.2, 5.3, 5.4 y 6.1.
+- **Cómo se verifica:**
+    - `FeatureSets` coincide con las listas que 4.2 c13 escribe a mano.
+    - Se recalculan en archivos temporales y deben salir idénticos a la referencia: las estimaciones puntuales y los 2.000 remuestreos de 5.2 (`uci_prueba_remuestreo.parquet`), 5.4 (`uci_prueba_finalistas_remuestreo.parquet`) y 6.1 (`uci_equidad_cv_remuestreo.parquet` y `uci_equidad_prueba_remuestreo.parquet`), además de `uci_tabla_resumen_por_clase.parquet` y `uci_regla_aprobacion_10_grupos.parquet`.
+    - `build_folds(n_folds=10, n_repeats=3)` reproduce exactamente las columnas `repeticion`, `grupo` y `student_id` de `uci_cv_ampliada_10_grupos_predicciones.parquet`.
+    - Las pendientes de calibración y las tablas resumen de 5.1 y 5.3, calculadas desde las predicciones guardadas, son idénticas.
+
+### Issue C. Procedimiento de modelos (hallazgos 1 a 3)
+
+- Crear `modelos.py`, `balanceo.py` y `stacking.py` con sus pruebas, y reemplazar las copias en 5.1, 5.2, 5.3 y 5.4.
+- **Cómo se verifica:**
+    - Se reentrenan los escenarios A y B de 5.2 en una carpeta temporal, sin sobrescribir `data/06_models`. Las predicciones deben ser iguales a `uci_prueba_predicciones.parquet` (diferencia máxima menor que 1e-9) y las perillas elegidas, las mismas.
+    - Se recalcula la repetición 0, grupo 0, de los 12 candidatos y del stacking, y se compara con los archivos de `comparacion_ampliada_10_grupos/`.
+    - Se recalcula la etapa 1 de 5.1 en un grupo y se compara con `uci_cv_etapa1_metricas.parquet`.
+    - Siguen pasando los controles que ya existen: 5.4 c13 (el modelo guardado reproduce las predicciones de 5.2) y 6.1 c7 (los dos modelos reproducen 5.2).
+    - Para la columna de cada candidato reentrenado en `uci_prueba_modelos_predicciones.parquet`, se recalculan al menos los candidatos rápidos y se comparan.
+
+### Issue D. Textos y documentos (glosario, hallazgos 11 a 14, 17 y 18)
+
+**Glosario.** Reemplaza al hallazgo 10 y vale para todo el texto del proyecto: celdas de texto, textos impresos por el código y `docs/`. Los identificadores del código y las columnas guardadas no se renombran.
+
+| Uso | Nombre que se usa | Primera mención en cada documento o notebook |
+| --- | --- | --- |
+| Algoritmo (`aumento_gradiente`) | Gradient Boosting | — |
+| Algoritmo (`xgboost`) | XGBoost | — |
+| Algoritmo (`bosque_aleatorio`) | Random Forest | — |
+| Algoritmo (`regresion_logistica`) | regresión logística | — |
+| Algoritmo (`arbol_decision`) | árbol de decisión | — |
+| Algoritmo (`red_neuronal`) | red neuronal | — |
+| Métrica (`exhaustividad_*`) | Recall | Recall (de los desertores, qué proporción se encuentra) |
+| Métrica (`precision_*`) | Precision | Precision (de los estudiantes llamados, qué proporción deserta) |
+| Métrica (`f1_*`) | F1-score | F1-score (media armónica de Precision y Recall) |
+| Métrica (`area_roc`) | ROC AUC | ROC AUC (área bajo la curva ROC) |
+| Métrica (`area_precision_exhaustividad`) | Average Precision | Average Precision (área bajo la curva de Precision y Recall; `average_precision_score` en scikit-learn) |
+
+Donde el texto dice "métrica principal" refiriéndose a Average Precision, se escribe "Average Precision", para que la Issue F pueda usar "métrica principal" sin ambigüedad. Donde "precisión" se usa con su sentido general, y no como la métrica, se deja igual: hay que revisarlo a mano en 3.3, 4.2 y `decisiones_paso_3_3_analisis_multivariable.md`.
+
+**Dónde aparecen hoy los nombres que se reemplazan.** Conteo de apariciones en celdas de texto y documentos; el sufijo "c" indica apariciones en textos impresos o comentarios del código.
+
+| Archivo | aumento de gradiente | potenciación de gradiente | Gradient Boosting | bosque aleatorio / random forest | exhaustividad | precisión | área bajo la curva de precisión y exhaustividad | métrica principal | área ROC |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| `1_entendimiento_problema.ipynb` | | | | | 1 | 1 | | 1 | |
+| `3_1_analisis_univariable.ipynb` | | | | | 1 | 1 | | 1 | |
+| `3_3_analisis_multivariable.ipynb` | | | | | | 3 + 1c | | | |
+| `3_4_exploracion_objetivo_semestral.ipynb` | | | | | 5 + 2c | 5 + 2c | 3 | 1 | 1 + 1c |
+| `4_2_ingenieria_variables.ipynb` | | | | | | 1 | | | |
+| `5_1_seleccion_modelos.ipynb` | 17 + 2c | | | | 3 + 7c | 5 + 1c | 2 | 8 + 4c | 3 |
+| `5_2_evaluacion_final.ipynb` | 1 + 1c | | | | | | | 8 + 1c | 2 + 3c |
+| `5_3_comparacion_ampliada.ipynb` | 4 | | 14 | 8 / 1 | 7 + 6c | 6 + 2c | 2 | 6 + 1c | 3 |
+| `5_4_evaluacion_finalistas.ipynb` | 2 | | 5 | | 8 + 7c | 5 + 5c | | 11 + 1c | 10 + 1c |
+| `6_1_interpretacion.ipynb` | 1 | | | | 1 + 3c | | | 1 | 1 |
+| `docs/decisiones_diseno_experimento_a.md` | 16 | 1 | 3 | 7 | 5 | 5 | 1 | 10 | 4 |
+| `docs/plan_accion_experimento_a.md` | 13 | 2 | | 5 | 7 | 8 | 1 | 13 | 6 |
+| `docs/plan_alineacion_exploracion_experimento_a.md` | | | | | 2 | 2 | 2 | 1 | 1 |
+| `docs/decisiones_paso_3_3_analisis_multivariable.md` | | | | | | 1 | | | |
+
+Sin apariciones: `2_exploracion_inicial.ipynb`, `3_2_analisis_bivariable.ipynb`, `4_1_base_persona_periodo.ipynb`, `docs/codebook_uci_dropout.md` y `README.md`.
+
+**Además:**
+
+- Equivalencia de identificadores del mismo modelo (hallazgo 11).
+- Cuenta de usos del conjunto de prueba (hallazgo 12).
+- Notas de actualización en el plan (hallazgo 13).
+- Archivos de 5 grupos y carpeta de respaldo (hallazgo 14).
+- Variables sin uso y celda vacía (hallazgo 17).
+- Numeración de secciones y referencias a celdas (hallazgo 18).
+
+**Cómo se verifica:** el código que calcula no cambia. Se comprueba con `git diff`: solo cambian celdas de texto, cadenas impresas, comentarios y `docs/`, más las tres líneas del hallazgo 17. Se vuelven a ejecutar los notebooks tocados con la caché, y los archivos de `data/07_model_output` deben ser idénticos a la referencia.
+
+### Issue E. Restos de la plantilla (hallazgo 20)
+
+- Metadatos de `pyproject.toml`, `target-version` de ruff, `notebooks/README.md`, `src/README.md`, subpaquetes y carpetas vacíos, `conf/config.yml` y, cuando ya existan pruebas reales, `src/tmp_mock.py` y `tests/test_mock.py`.
+- **markdownlint:** decidir si se adopta markdownlint en pre-commit para todo `docs/`, con una configuración común. Hoy solo lo aplica la extensión de VS Code, y los documentos existentes pueden tener advertencias parecidas a las que se corrigieron en este informe.
+- **Cómo se verifica:** pre-commit, mypy y pytest pasan. Si cambia `target-version`, `ruff check` sin `--fix` debe dar cero hallazgos; si da alguno, se revisa antes de corregirlo. Si `pyproject.toml` cambia, se aplica el mismo control de `uv.lock` de la Issue A. No se ejecuta ningún notebook porque no cambia ningún cálculo.
+
+### Issue F. Recall al 10 % como métrica principal de presentación
+
+**Contexto.** En la asesoría del 7 de noviembre de 2026, la directora pidió presentar como métrica principal el Recall de los desertores al llamar al 10 % de mayor riesgo, y dejar Average Precision como propuesta metodológica del estudio. **La selección del modelo no cambia:** se hizo con Average Precision, según la regla fijada antes de correr, y así se declara.
+
+- Se reordenan tablas y textos de 5.1 a 6.1 para mostrar primero el Recall al 10 %. Se hace después de la limpieza del código.
+- Ya existen en el código: `exhaustividad_10%` (5.1 y 5.3), `validacion__desertores__exhaustividad` y `entrenamiento__desertores__exhaustividad` (5.3 y 5.4), `desertores__exhaustividad` en la prueba (5.4) y la exhaustividad por sexo (6.1).
+- Donde falta el intervalo del Recall, se agregan columnas nuevas sin cambiar las existentes. En 5.2 y 5.4, el remuestreo guarda los desertores encontrados, no el Recall, y el Recall no se puede deducir de forma exacta porque el número de desertores cambia en cada remuestreo. El generador aleatorio solo se usa al sortear estudiantes, así que agregar una columna no cambia la secuencia aleatoria.
+- Se registra la asesoría en `docs/plan_accion_experimento_a.md` y en `docs/decisiones_diseno_experimento_a.md`.
+- **Cómo se verifica:**
+    - `uci_configuracion_ganadora.json`, `uci_configuracion_ampliada_ganadora.json` y `uci_finalistas_prueba.json` quedan idénticos: el ganador y los finalistas no cambian.
+    - Todas las columnas que ya existían en los archivos de `data/07_model_output` son idénticas a la referencia; solo aparecen columnas nuevas.
+    - Las columnas nuevas de Recall coinciden con los desertores encontrados divididos por el total de desertores en la estimación puntual.
+
+### Pruebas que faltan (con datos sintéticos, para que corran en la integración continua)
+
+| Módulo | Prueba |
+| --- | --- |
+| `datos.py` | `FeatureSets` cubre todas las secciones de variables de la configuración y no repite nombres; `load_features` convierte las financieras a `float` |
+| `validacion.py` | Cada estudiante aparece una sola vez en cada repetición y nunca en dos grupos; la proporción de cada estrato se mantiene en cada grupo; la misma semilla da los mismos grupos |
+| `metricas.py` | El desempate es determinista con la misma semilla; se llama a `k = round(n · fracción)` estudiantes; las métricas por clase coinciden con la matriz de confusión; la pendiente de calibración es cercana a 1 con probabilidades bien calibradas; `corrected_variance` coincide con la fórmula escrita a mano |
+| `remuestreo.py` | Cada estudiante sorteado conserva todos sus registros; el intervalo por percentiles coincide con `np.percentile`; la lectura del intervalo da las tres respuestas posibles |
+| `balanceo.py` | No cambia los registros reales; los registros creados tienen `student_id = -1` y son todos desertores; en el periodo 1 tienen vacías las variables del primer semestre; la proporción de 0,25 se cumple en cada periodo; `clone` de scikit-learn conserva los parámetros |
+| `balanceo.py` | `correct_probability` deja la probabilidad igual cuando la chance real es igual a 0,25 |
+| `modelos.py` | El orden de las columnas del preprocesador es el de siempre (ingreso, primer semestre, booleanas, categóricas); con `impute=True` no quedan vacíos; `build_model` usa la cuadrícula del algoritmo pedido; sin balanceo devuelve un `Pipeline` de scikit-learn |
+| `stacking.py` | Las predicciones fuera de muestra no usan al mismo estudiante en los dos lados; `predict_proba` devuelve dos columnas que suman 1 |
+| Reproducibilidad (se salta sin `data/`) | Las comparaciones contra `data/referencia_revision/` descritas en cada Issue |
+
+## Lo que no conviene tocar
+
+- **Nombres de archivos de salida, identificadores de configuración y columnas guardadas** (por ejemplo `sin_balanceo__aumento_gradiente` o `exhaustividad_10%`). La caché de 5.1 y 5.3 se busca por esos nombres y los documentos los citan; renombrarlos obliga a horas de cálculo y rompe referencias.
+- **La lógica de caché** ("si el archivo existe, se lee"). Evita repetir corridas de varias horas. Por eso la verificación se hace en archivos temporales y no sobre la caché.
+- **`flag_top` y `resample_students` de 6.1.** `flag_top` usa un solo generador aleatorio para todas las repeticiones, mientras que las otras copias crean uno en cada llamada. `resample_students` renumera a los estudiantes. Unificarlas puede cambiar la secuencia aleatoria y los resultados de equidad.
+- **`most_common_parameters` de 5.1 y de 5.3.** No son iguales (5.3 convierte los valores a texto); unificarlas cambiaría los JSON guardados.
+- **El preprocesador de 4.2 c21.** Usa otro codificador a propósito (`handle_unknown="ignore"` sin `min_frequency`) y de él sale el conteo de parámetros para el criterio de Riley.
+- **`group_rare_categories` de 3.2 y 3.3.** Son funciones distintas, no copias.
+- **Los notebooks 1 a 3.4.** Son la exploración histórica, con notas de alineación según `docs/plan_alineacion_exploracion_experimento_a.md`. Que 3.4 lea `04_feature` está documentado.
+- **El código de partición de 4.1.** Se usa una sola vez y es la base de todo el experimento.
+- **Los modelos `.joblib` de `data/06_models`.** Solo contienen clases de scikit-learn, así que mover funciones a `src/` no los afecta. No se regeneran.
+- **Decisiones metodológicas:** `N_FOLDS` y `N_REPEATS` de cada notebook, que la equidad de 6.1 use las predicciones de 5.1, la regla del error estándar y el texto de las corridas de 5 grupos, que queda como registro.
