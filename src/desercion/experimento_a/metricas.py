@@ -3,6 +3,8 @@
 Las secciones y decisiones citadas se refieren a ``docs/plan_accion_experimento_a.md``.
 """
 
+import math
+
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
@@ -94,3 +96,24 @@ def corrected_variance(values: np.ndarray | pd.Series, n_folds: int) -> float:
     pandas en 5.3) para no cambiar ningún decimal de los resultados guardados.
     """
     return float((1 / len(values) + 1 / (n_folds - 1)) * values.var(ddof=1))
+
+
+def riley_max_parameters(
+    n_records: int, n_events: int, r2_fraction: float, shrinkage: float = 0.9
+) -> float:
+    """Cuántos parámetros puede estimar un modelo con estos datos sin sobreajustarse.
+
+    Criterio 1 de Riley y colaboradores (2020), "Calculating the sample size required for
+    developing a clinical prediction model", BMJ 368, m441. Con pocos casos, un modelo con
+    muchos parámetros aprende ruido y sus efectos salen exagerados. El criterio da el máximo de
+    parámetros para que el encogimiento esperado de los coeficientes sea al menos `shrinkage`
+    (0,9: los efectos estimados se exageran como mucho un 10 %). `r2_fraction` es la parte del
+    R² de Cox-Snell máximo que se espera que explique el modelo. Sección 4, decisión 4.
+    """
+    prevalence = n_events / n_records
+    log_likelihood_null = n_events * math.log(prevalence) + (n_records - n_events) * math.log(
+        1 - prevalence
+    )
+    max_r2 = 1 - math.exp(2 * log_likelihood_null / n_records)
+    expected_r2 = r2_fraction * max_r2
+    return n_records * (shrinkage - 1) * math.log(1 - expected_r2 / shrinkage)
