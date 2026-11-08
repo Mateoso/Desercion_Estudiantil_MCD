@@ -4,6 +4,7 @@ Las secciones y decisiones citadas se refieren a ``docs/plan_accion_experimento_
 """
 
 import numpy as np
+import pandas as pd
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import precision_recall_fscore_support
 
@@ -81,3 +82,15 @@ def calibration_slope(target: np.ndarray, probability: np.ndarray) -> float:
     clipped = np.clip(probability, LOGIT_CLIP, 1 - LOGIT_CLIP)
     logit = np.log(clipped / (1 - clipped)).reshape(-1, 1)
     return float(LogisticRegression(C=np.inf).fit(logit, target).coef_[0][0])
+
+
+def corrected_variance(values: np.ndarray | pd.Series, n_folds: int) -> float:
+    """Varianza del promedio corregida para validación cruzada repetida (Nadeau y Bengio, 2003).
+
+    Vale (1/n + 1/(k - 1)) · varianza muestral, con n mediciones y k grupos. El segundo término
+    agrega la incertidumbre que la varianza ingenua (solo 1/n) pasa por alto: las mediciones no
+    son independientes porque las partes de entrenamiento se solapan entre grupos (sección 5.2,
+    decisión 2; sección 5.5, decisión 9). Usa la varianza del propio objeto (numpy en 5.1,
+    pandas en 5.3) para no cambiar ningún decimal de los resultados guardados.
+    """
+    return float((1 / len(values) + 1 / (n_folds - 1)) * values.var(ddof=1))

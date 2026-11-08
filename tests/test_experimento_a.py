@@ -1,9 +1,11 @@
 """Pruebas clave del paquete del Experimento A (sin datos: corren en la integración continua)."""
 
 import numpy as np
+import pandas as pd
+import pytest
 
 from desercion.experimento_a.datos import BOOLEAN_FIRST_SEMESTER, names_in
-from desercion.experimento_a.metricas import top_ranked
+from desercion.experimento_a.metricas import corrected_variance, top_ranked
 
 
 def test_top_ranked_llama_al_10_por_ciento_con_desempate_fijo() -> None:
@@ -17,6 +19,17 @@ def test_top_ranked_llama_al_10_por_ciento_con_desempate_fijo() -> None:
     assert set(tied[:3]) == {0, 10, 20}
     assert all(score[position] == tied_score for position in tied[3:])
     assert np.array_equal(tied, top_ranked(score, 0.20))  # misma semilla, misma lista
+
+
+def test_corrected_variance_coincide_con_la_formula_escrita_a_mano() -> None:
+    """(1/n + 1/(k - 1)) · varianza muestral, igual con numpy y con pandas."""
+    values = [0.50, 0.52, 0.47, 0.55, 0.49, 0.51]
+    n, n_folds = len(values), 10
+    mean = sum(values) / n
+    sample_variance = sum((value - mean) ** 2 for value in values) / (n - 1)
+    expected = (1 / n + 1 / (n_folds - 1)) * sample_variance
+    assert corrected_variance(np.array(values), n_folds) == pytest.approx(expected, rel=1e-12)
+    assert corrected_variance(pd.Series(values), n_folds) == pytest.approx(expected, rel=1e-12)
 
 
 def test_booleanas_del_primer_semestre_en_la_configuracion() -> None:
