@@ -3,8 +3,11 @@
 import numpy as np
 import pandas as pd
 import pytest
+from sklearn.base import clone
 
-from desercion.experimento_a.datos import BOOLEAN_FIRST_SEMESTER, names_in
+from desercion.experimento_a.balanceo import PeriodSMOTENC, correct_probability
+from desercion.experimento_a.constantes import BALANCE_RATIO, PERIOD_1, PERIOD_2, PERIOD_FLAG
+from desercion.experimento_a.datos import BOOLEAN_FIRST_SEMESTER, FeatureSets, names_in
 from desercion.experimento_a.metricas import corrected_variance, top_ranked
 
 
@@ -36,3 +39,57 @@ def test_booleanas_del_primer_semestre_en_la_configuracion() -> None:
     """BOOLEAN_FIRST_SEMESTER está en 'booleanas' de la configuración y en su mismo orden."""
     booleans = names_in("booleanas")
     assert [name for name in booleans if name in BOOLEAN_FIRST_SEMESTER] == BOOLEAN_FIRST_SEMESTER
+
+
+def test_period_smotenc_crea_desertores_por_momento() -> None:
+    """Balanceo por momento (sección 5.5, decisiones 3 y 4) con 46 estudiantes sintéticos."""
+    features = FeatureSets(
+        numeric_entry=["edad"],
+        numeric_first_semester=["nota_1er_sem"],
+        boolean=[PERIOD_FLAG, "becado", "sin_evaluaciones_1er_sem"],
+        boolean_first_semester=["sin_evaluaciones_1er_sem"],
+        categorical=["programa"],
+        financial=[],
+    )
+    rng = np.random.default_rng(0)
+    n_students, n_dropouts = 46, 6  # 40 no desertores por momento: 10 desertores con 0,25
+    periods = []
+    for period in (PERIOD_1, PERIOD_2):
+        is_period_2 = period == PERIOD_2
+        periods.append(
+            pd.DataFrame(
+                {
+                    "student_id": np.arange(n_students),
+                    "periodo": period,
+                    "desercion": [1] * n_dropouts + [0] * (n_students - n_dropouts),
+                    "edad": rng.normal(20, 2, n_students),
+                    "nota_1er_sem": rng.normal(12, 2, n_students) if is_period_2 else np.nan,
+                    PERIOD_FLAG: float(is_period_2),
+                    "becado": rng.integers(0, 2, n_students).astype(float),
+                    "sin_evaluaciones_1er_sem": (
+                        rng.integers(0, 2, n_students).astype(float) if is_period_2 else np.nan
+                    ),
+                    "programa": rng.choice(["A", "B", "C"], n_students),
+                }
+            )
+        )
+    data = pd.concat(periods, ignore_index=True)
+
+    sampler = PeriodSMOTENC(features)
+    balanced, target = sampler.fit_resample(data, data["desercion"])
+
+    is_created = (balanced["student_id"] == -1).to_numpy()
+    pd.testing.assert_frame_equal(balanced.loc[~is_created].reset_index(drop=True), data)
+    created = balanced.loc[is_created]
+    assert (created["desercion"] == 1).all() and target[is_created].all()
+    created_period_1 = created.loc[created["periodo"] == PERIOD_1, features.first_semester]
+    assert created_period_1.isna().all().all()
+    for period in (PERIOD_1, PERIOD_2):
+        counts = balanced.loc[balanced["periodo"] == period, "desercion"].value_counts()
+        assert counts[1] / counts[0] == BALANCE_RATIO
+
+    assert clone(sampler).get_params() == sampler.get_params()
+    probability = np.array([0.1, 0.5, 0.9])
+    same_odds = {PERIOD_1: BALANCE_RATIO, PERIOD_2: BALANCE_RATIO}
+    unchanged = correct_probability(probability, np.array([1, 2, 2]), same_odds)
+    assert np.allclose(unchanged, probability, rtol=0, atol=1e-12)
