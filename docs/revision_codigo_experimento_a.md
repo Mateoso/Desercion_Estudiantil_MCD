@@ -64,6 +64,38 @@ Se aplican en este orden, cada una en su propia rama y su propio Pull Request.
     - `build_folds(n_folds=10, n_repeats=3)` reproduce exactamente las columnas `repeticion`, `grupo` y `student_id` de `uci_cv_ampliada_10_grupos_predicciones.parquet`.
     - Las pendientes de calibración y las tablas resumen de 5.1 y 5.3, calculadas desde las predicciones guardadas, son idénticas.
 
+**Resultado (Issue B, cerrada el 8 de noviembre de 2026).** Cada función se verificó contra la copia que reemplaza, y los resultados guardados en `data/06_models` y `data/07_model_output` siguen idénticos a `data/referencia_revision/`. Las decisiones se refieren a `docs/plan_accion_experimento_a.md`.
+
+| Módulo | Función o constante | Qué hace | Decisión que implementa | Notebooks que la usan |
+| --- | --- | --- | --- | --- |
+| `constantes.py` | `RANDOM_STATE`, `PERIOD_1`, `PERIOD_2`, `MAIN_METRIC`, `TOP_FRACTIONS`, `CLASS_FRACTION`, `N_BOOTSTRAP`, `CONFIDENCE` y las demás | Guarda en un solo lugar los valores fijos del diseño: semilla, momentos, fracciones de llamadas, remuestreos y candidatos | La que cita cada constante en su comentario (por ejemplo, sección 5.2, decisión 5) | 3.4, 4.2, 5.1, 5.2, 5.3, 5.4 y 6.1 |
+| `datos.py` | `PROJECT_DIR`, `DATA_DIR` y `FEATURES_FILE` | Ubica la carpeta del proyecto, los datos y la configuración de variables | — | Las 7 |
+| `datos.py` | `read_features_config` y `names_in` | Lee la configuración de variables y devuelve los nombres de una sección, en su orden | Sección 4 (configuración de variables en `conf/data_preparation/experimento_a_features.json`) | 4.2 |
+| `datos.py` | `FeatureSets`, `load_feature_sets` y `BOOLEAN_FIRST_SEMESTER` | Arma los grupos de variables del modelo (ingreso, primer semestre, sí o no, categóricas y financieras) y comprueba la lista de booleanas del primer semestre | Sección 4, decisiones 1 a 3 | 3.4, 4.2, 5.1, 5.2, 5.3, 5.4 y 6.1 |
+| `datos.py` | `load_features` | Lee la base de entrenamiento o de prueba y pasa las financieras de sí o no a 0 y 1 | Sección 4, decisión 1 | 5.1, 5.2, 5.3, 5.4 y 6.1 |
+| `validacion.py` | `student_strata` | Resume cada estudiante en un estrato: si deserta en el periodo 1, en el periodo 2 o no deserta | Sección 5.2, decisión 1 | 5.1 y 5.3 |
+| `validacion.py` | `build_folds` | Reparte a los estudiantes en grupos de medición, con una semilla distinta por repetición | Sección 5.2, decisión 1 (5 grupos y 10 repeticiones) y sección 5.7, decisión 1 (10 grupos y 3 repeticiones) | 5.1 y 5.3 |
+| `metricas.py` | `top_ranked` | Elige a quién llamar: la fracción con mayor riesgo, con empates ordenados al azar con semilla fija | Sección 5.2, decisión 5 | 5.2 y 5.4 (y 5.1 y 5.3 a través de las dos siguientes) |
+| `metricas.py` | `top_k_metrics` | Cuenta los desertores encontrados y calcula Precision, Recall y F1-score al llamar a esa fracción | Sección 5.2, decisión 5, y sección 5.5, decisión 8 | 5.1 y 5.3 |
+| `metricas.py` | `class_metrics` | Precision, Recall y F1-score de desertores y no desertores al llamar al 10 % | Sección 5.7, decisión 3 | 5.3 y 5.4 |
+| `metricas.py` | `calibration_slope` | Mide si los porcentajes de riesgo son demasiado extremos (1 es ideal) | Sección 5.2, decisión 3; sección 5.3, decisión 4; sección 5.5, decisión 8 | 5.1, 5.2, 5.3, 5.4 y 6.1 |
+| `metricas.py` | `corrected_variance` | Varianza del promedio de la validación cruzada, corregida porque las partes de entrenamiento se solapan (Nadeau y Bengio, 2003) | Sección 5.2, decisión 2, y sección 5.5, decisión 9 | 5.1 y 5.3 |
+| `metricas.py` | `riley_max_parameters` | Cuántos parámetros puede estimar el modelo sin sobreajustarse (Riley y colaboradores, 2020) | Sección 4, decisión 4 | 3.4 y 4.2 |
+| `remuestreo.py` | `resample_students` | Arma una prueba alternativa (remuestreo bootstrap) sorteando estudiantes con reemplazo, con sus dos semestres juntos | Sección 5.3, decisión 2, y sección 5.6, decisión 5 | 5.2 y 5.4 |
+| `remuestreo.py` | `percentile_interval` | Intervalo del 95 % con los percentiles de las 2.000 pruebas alternativas | Sección 5.3, decisión 2 | 5.2, 5.4 y 6.1 |
+| `remuestreo.py` | `read_interval` | Traduce un intervalo de diferencia a una lectura: por encima de cero, por debajo o incluye el cero | Sección 5.3, decisión 3 | 5.2, 5.4 y 6.1 |
+
+**Pruebas.** `tests/test_experimento_a.py` tiene tres pruebas clave que corren sin datos: el desempate al 10 % (`top_ranked`), la varianza corregida (`corrected_variance`) y que `BOOLEAN_FIRST_SEMESTER` esté en las booleanas de la configuración.
+
+**Lo que se queda en los notebooks, a propósito:** `flag_top` y `resample_students` de 6.1, `most_common_parameters` de 5.1 y 5.3, el preprocesador de 4.2 y el código de las Issues C (modelos, balanceo y stacking) y D (textos).
+
+**Hallazgo 18 (lo que quedó resuelto en esta Issue).**
+
+- 5.2 ya no arma las listas de variables con comprensiones; usa `load_feature_sets`, como los demás (hallazgo 5).
+- La explicación de `calibration_slope` es una sola, en `metricas.py`, en lugar de las dos redacciones de antes (hallazgo 4).
+- La lectura de los intervalos, antes escrita de tres formas (5.2, 5.4 y 6.1), es ahora una sola función, `read_interval` (hallazgo 7).
+- Quedan para la Issue D la doble sección 17 de 5.4 y la referencia a "la celda 15" en 6.1 c17.
+
 ### Issue C. Procedimiento de modelos (hallazgos 1 a 3)
 
 - Crear `modelos.py`, `balanceo.py` y `stacking.py` con sus pruebas, y reemplazar las copias en 5.1, 5.2, 5.3 y 5.4.
