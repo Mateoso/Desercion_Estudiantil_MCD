@@ -21,7 +21,7 @@ BOOLEAN_FIRST_SEMESTER: Final = ["sin_evaluaciones_1er_sem", "tiene_materias_hom
 
 
 def read_features_config() -> dict[str, Any]:
-    """Lee la configuración de variables del Experimento A (definida en el notebook 4.2)."""
+    """Lee la configuración de variables (conf/data_preparation/experimento_a_features.json)."""
     config: dict[str, Any] = json.loads(FEATURES_FILE.read_text(encoding="utf-8"))
     return config
 
