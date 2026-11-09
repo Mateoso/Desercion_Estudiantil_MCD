@@ -3,12 +3,15 @@
 import numpy as np
 import pandas as pd
 import pytest
+from imblearn.pipeline import Pipeline as ImbalancedPipeline
 from sklearn.base import clone
+from sklearn.pipeline import Pipeline
 
 from desercion.experimento_a.balanceo import PeriodSMOTENC, correct_probability
 from desercion.experimento_a.constantes import BALANCE_RATIO, PERIOD_1, PERIOD_2, PERIOD_FLAG
 from desercion.experimento_a.datos import BOOLEAN_FIRST_SEMESTER, FeatureSets, names_in
 from desercion.experimento_a.metricas import corrected_variance, top_ranked
+from desercion.experimento_a.modelos import PARAMETER_GRIDS, build_model, build_preprocessor
 
 
 def test_top_ranked_llama_al_10_por_ciento_con_desempate_fijo() -> None:
@@ -41,8 +44,8 @@ def test_booleanas_del_primer_semestre_en_la_configuracion() -> None:
     assert [name for name in booleans if name in BOOLEAN_FIRST_SEMESTER] == BOOLEAN_FIRST_SEMESTER
 
 
-def test_period_smotenc_crea_desertores_por_momento() -> None:
-    """Balanceo por momento (sección 5.5, decisiones 3 y 4) con 46 estudiantes sintéticos."""
+def synthetic_records() -> tuple[FeatureSets, pd.DataFrame]:
+    """46 estudiantes sintéticos con sus dos registros; el primer semestre vacío en el periodo 1."""
     features = FeatureSets(
         numeric_entry=["edad"],
         numeric_first_semester=["nota_1er_sem"],
@@ -73,8 +76,12 @@ def test_period_smotenc_crea_desertores_por_momento() -> None:
                 }
             )
         )
-    data = pd.concat(periods, ignore_index=True)
+    return features, pd.concat(periods, ignore_index=True)
 
+
+def test_period_smotenc_crea_desertores_por_momento() -> None:
+    """Balanceo por momento (sección 5.5, decisiones 3 y 4) con 46 estudiantes sintéticos."""
+    features, data = synthetic_records()
     sampler = PeriodSMOTENC(features)
     balanced, target = sampler.fit_resample(data, data["desercion"])
 
@@ -93,3 +100,24 @@ def test_period_smotenc_crea_desertores_por_momento() -> None:
     same_odds = {PERIOD_1: BALANCE_RATIO, PERIOD_2: BALANCE_RATIO}
     unchanged = correct_probability(probability, np.array([1, 2, 2]), same_odds)
     assert np.allclose(unchanged, probability, rtol=0, atol=1e-12)
+
+
+def test_build_model_arma_el_procedimiento_de_cada_algoritmo() -> None:
+    """Preprocesador, cuadrícula y tipo de pipeline (secciones 5.2 y 5.5), sin entrenar modelos."""
+    features, data = synthetic_records()
+
+    preprocessor = build_preprocessor(features, impute=False).fit(data)
+    blocks = [name.split("__")[0] for name in preprocessor.get_feature_names_out()]
+    order = ["ingreso", "primer_semestre", "booleanas", "categoricas"]
+    assert list(dict.fromkeys(blocks)) == order  # bloques en este orden, sin mezclarse
+    assert np.isnan(preprocessor.transform(data)).any()  # los vacíos se conservan
+    imputed = build_preprocessor(features, impute=True).fit(data)
+    assert not np.isnan(imputed.transform(data)).any()  # cero en los vacíos del periodo 1
+
+    for algorithm, grid in PARAMETER_GRIDS.items():
+        plain = build_model(algorithm, features)
+        assert plain.param_grid == grid
+        assert type(plain.estimator) is Pipeline  # el de scikit-learn, como los modelos de 5.2
+        balanced = build_model(algorithm, features, balance=True)
+        assert isinstance(balanced.estimator, ImbalancedPipeline)
+        assert isinstance(balanced.estimator.steps[0][1], PeriodSMOTENC)
