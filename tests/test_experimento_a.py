@@ -1,5 +1,7 @@
 """Pruebas clave del paquete del Experimento A (sin datos: corren en la integración continua)."""
 
+from typing import ClassVar
+
 import numpy as np
 import pandas as pd
 import pytest
@@ -7,6 +9,7 @@ from imblearn.pipeline import Pipeline as ImbalancedPipeline
 from sklearn.base import clone
 from sklearn.pipeline import Pipeline
 
+from desercion.experimento_a import stacking
 from desercion.experimento_a.balanceo import PeriodSMOTENC, correct_probability
 from desercion.experimento_a.constantes import BALANCE_RATIO, PERIOD_1, PERIOD_2, PERIOD_FLAG
 from desercion.experimento_a.datos import BOOLEAN_FIRST_SEMESTER, FeatureSets, names_in
@@ -121,3 +124,43 @@ def test_build_model_arma_el_procedimiento_de_cada_algoritmo() -> None:
         balanced = build_model(algorithm, features, balance=True)
         assert isinstance(balanced.estimator, ImbalancedPipeline)
         assert isinstance(balanced.estimator.steps[0][1], PeriodSMOTENC)
+
+
+class FakeBase:
+    """Modelo base de prueba: recuerda a sus estudiantes y anota a quiénes predice."""
+
+    calls: ClassVar[list[tuple[set[int], set[int]]]] = []
+
+    def __init__(self, training: pd.DataFrame) -> None:
+        self.students = set(training["student_id"])
+
+    def predict_proba(self, data: pd.DataFrame) -> np.ndarray:
+        """Riesgo que sube con la edad, para que el jefe tenga algo que aprender."""
+        FakeBase.calls.append((self.students, set(data["student_id"])))
+        risk = 1 / (1 + np.exp(-(data["edad"].to_numpy() - 20)))
+        return np.column_stack([1 - risk, risk])
+
+
+def test_stacking_aprende_con_estudiantes_que_los_modelos_base_no_vieron(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """Sección 5.6, decisiones 1 a 3, con modelos base de prueba que no se entrenan."""
+    features, data = synthetic_records()
+    monkeypatch.setattr(stacking, "fit_base", lambda _base, _features, part: FakeBase(part))
+    FakeBase.calls = []
+
+    scores = stacking.out_of_fold_scores(data, features)
+    assert list(scores.columns) == stacking.BASE_CANDIDATES
+    assert not scores.isna().any().any()  # cada registro se predice una vez por modelo base
+    assert all(not (seen & predicted) for seen, predicted in FakeBase.calls)  # sin fugas
+
+    logit = stacking.to_logit(pd.DataFrame([[0.0, 0.5, 1.0]]))
+    assert np.isfinite(logit).all()  # el recorte evita infinitos en 0 y en 1
+    assert logit[0, 1] == 0
+    assert logit[0, 0] == pytest.approx(-logit[0, 2])  # 1 - (1 - 1e-6) no es exacto
+
+    model = stacking.fit_stacking(data, features)
+    assert list(model.best_params_) == [f"peso__{base}" for base in stacking.BASE_CANDIDATES]
+    probability = model.predict_proba(data)
+    assert probability.shape == (len(data), 2)
+    assert np.allclose(probability.sum(axis=1), 1)
