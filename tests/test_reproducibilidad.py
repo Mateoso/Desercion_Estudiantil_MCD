@@ -8,6 +8,7 @@ La integración continua no tiene ``data/``, así que en ese caso la prueba se s
 La variable de entorno ``DESERCION_DATA_DIR`` permite usar otra carpeta de datos.
 """
 
+import filecmp
 import json
 import os
 from pathlib import Path
@@ -65,6 +66,9 @@ def test_file_matches_reference(relative_path: Path) -> None:
         reference = json.loads(reference_path.read_text(encoding="utf-8"))
         assert current == reference
     elif relative_path.suffix == ".joblib":
-        assert current_path.stat().st_size == reference_path.stat().st_size
+        # Byte a byte: el entrenamiento y el guardado de 5.2 son deterministas (Issue C).
+        assert filecmp.cmp(current_path, reference_path, shallow=False), (
+            f"El modelo guardado no es idéntico byte a byte a la referencia: {relative_path}"
+        )
     else:
         pytest.fail(f"No hay una regla de comparación para este tipo de archivo: {relative_path}")

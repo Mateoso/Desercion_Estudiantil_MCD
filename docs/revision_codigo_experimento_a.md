@@ -106,6 +106,41 @@ Se aplican en este orden, cada una en su propia rama y su propio Pull Request.
     - Siguen pasando los controles que ya existen: 5.4 c13 (el modelo guardado reproduce las predicciones de 5.2) y 6.1 c7 (los dos modelos reproducen 5.2).
     - Para la columna de cada candidato reentrenado en `uci_prueba_modelos_predicciones.parquet`, se recalculan al menos los candidatos rápidos y se comparan.
 
+**Resultado (Issue C, cerrada el 9 de noviembre de 2026).** El procedimiento de modelos, el balanceo y el stacking están ahora en el paquete, en una sola versión. Cada pieza se verificó contra la copia que reemplaza, y los resultados guardados en `data/06_models` y `data/07_model_output` siguen idénticos a `data/referencia_revision/`. Las secciones y decisiones citadas se refieren a `docs/plan_accion_experimento_a.md`; las celdas se cuentan desde 1.
+
+| Módulo | Función o constante | Qué hace | Decisión que implementa | De dónde salió | Notebooks que la usan |
+| --- | --- | --- | --- | --- | --- |
+| `balanceo.py` | `PeriodSMOTENC` | Crea desertores sintéticos con SMOTENC por separado en cada momento, solo en la parte de entrenamiento; en el periodo 1 las variables del primer semestre quedan vacías | Sección 5.5, decisión 3 | 5.3 c11 y 5.4 c9 | 5.3 c11 (comprobación del balanceo) y, a través de `build_model`, los candidatos con balanceo |
+| `balanceo.py` | `real_odds` y `correct_probability` | Corrigen por momento las probabilidades de los candidatos balanceados con la proporción real de desertores del entrenamiento (Saerens y colaboradores, 2002) | Sección 5.5, decisión 4 | 5.3 c15 y 5.4 c11 | 5.3 c17 (`run_fold`) y 5.4 c13 |
+| `modelos.py` | `PARAMETER_GRIDS` | Cuadrícula de perillas de cada algoritmo | Sección 5.5, decisión 5 (las de la regresión logística y Gradient Boosting son las de la sección 5.2, decisión 4) | 5.1 c7, 5.2 c7, 5.3 c7 y 5.4 c7 | 5.1, 5.2, 5.3 y 5.4, a través de `build_model` |
+| `modelos.py` | `IMPUTED_ALGORITHMS` | Algoritmos que no aceptan vacíos: la regresión logística y la red neuronal | Sección 4, decisión 3, y sección 5.5, decisión 6 | 5.1 c11, 5.3 c13 y 5.4 c11 (la línea `impute = ...`) | 5.1, 5.3 y 5.4, a través de `build_model` |
+| `modelos.py` | `build_preprocessor` | Escala las numéricas, codifica las categóricas, agrupa los programas pequeños y, si se pide, llena con cero los vacíos del primer semestre | Sección 5.5, decisión 6; sección 4, decisión 3; sección 5.2, decisión 6 | 5.1 c11, 5.2 c9, 5.3 c13 y 5.4 c11 | 5.1, 5.2, 5.3 y 5.4, a través de `build_model` |
+| `modelos.py` | `build_classifier` | Cada algoritmo con sus perillas fijas | Sección 5.5, decisiones 2 y 5 | 5.3 c13 y 5.4 c11 (5.1 c11 lo elegía dentro de `build_model`) | 5.1, 5.2, 5.3 y 5.4, a través de `build_model` |
+| `modelos.py` | `period_2_average_precision` | Average Precision solo en los registros del periodo 2, la métrica con la que se eligen las perillas | "Métricas acordadas" y sección 5.5, decisión 5 | 5.1 c11, 5.2 c9, 5.3 c13 y 5.4 c11 | 5.1, 5.2, 5.3 y 5.4, a través de `build_model` |
+| `modelos.py` | `build_model` | Búsqueda de perillas con validación interna de 3 grupos por estudiante; con balanceo, SMOTENC va primero | Sección 5.2, decisión 4, y sección 5.5, decisiones 3 y 5 | 5.1 c11, 5.2 c9, 5.3 c13 y 5.4 c11 | 5.1 c13 y c27, 5.2 c11, 5.3 c13 y 5.4 c11; también `fit_base` |
+| `stacking.py` | `BASE_CANDIDATES` | Los seis algoritmos, todos sin balanceo | Sección 5.6, decisión 1 | 5.3 c34 y 5.4 c11 | 5.3 c34 (lista impresa) y las funciones del stacking |
+| `stacking.py` | `fit_base` | Entrena un modelo base con su búsqueda de perillas | Sección 5.6, decisión 1 | `fit_candidate` de 5.3 c13 y 5.4 c11, para los candidatos sin balanceo | 5.3 y 5.4, a través de `fit_stacking` |
+| `stacking.py` | `to_logit` | Pasa las probabilidades de los modelos base a escala logit, con un recorte para evitar infinitos | Sección 5.6, decisión 1 | 5.3 c34 y 5.4 c11 | 5.3 y 5.4, a través de `fit_stacking` |
+| `stacking.py` | `out_of_fold_scores` | Predice cada registro con modelos base que no vieron a su estudiante: 3 grupos por estudiante | Sección 5.6, decisión 2 | 5.3 c34 y 5.4 c11 | 5.3 y 5.4, a través de `fit_stacking` |
+| `stacking.py` | `StackedModel` | Modelos base entrenados con toda la parte de entrenamiento más el modelo jefe; guarda un peso del jefe por modelo base | Sección 5.6, decisiones 2 y 3 | 5.3 c34 y 5.4 c11 | 5.3 y 5.4, a través de `fit_stacking` |
+| `stacking.py` | `fit_stacking` | Entrena al jefe con las predicciones fuera de muestra y después reentrena los modelos base con toda la parte de entrenamiento | Sección 5.6, decisiones 1 y 2 | 5.3 c34 y 5.4 c11 | 5.3 c13 y 5.4 c11 (a través de `fit_candidate`) |
+
+**Pruebas.** `tests/test_experimento_a.py` suma tres pruebas que corren sin datos, con 46 estudiantes sintéticos: el balanceo por momento (registros reales intactos, periodo 1 sin variables del primer semestre, proporción 0,25, `clone` y corrección neutra), `build_model` (orden de los bloques del preprocesador, vacíos conservados o llenados con cero, cuadrícula y tipo de pipeline) y el stacking (sin fugas de estudiantes en las predicciones fuera de muestra, logit recortado y un peso del jefe por modelo base, con modelos base de prueba que no se entrenan).
+
+**Lo que se queda en los notebooks, a propósito:**
+
+- `run_configuration` (5.1 c13): es la validación cruzada de 5 grupos y 10 repeticiones de la selección de modelos, con el formato de resultados propio de 5.1.
+- `run_fold` y `run_repetition` (5.3 c17): son la medición de la comparación ampliada y su guardado por repetición en `comparacion_ampliada_10_grupos/`, que solo usa 5.3.
+- `most_common_parameters` (5.1 c29 y 5.3 c31): resume las tablas de resultados de cada notebook, que tienen columnas distintas.
+- `fit_candidate` (5.3 c13 y 5.4 c11): solo traduce el nombre de un candidato a `build_model` o `fit_stacking`, en cuatro líneas.
+
+**Verificación.** Un commit por hallazgo. Cada hallazgo se comparó con la línea base tomada antes de la Issue C: la ejecución de 3.4, 4.2, 5.1, 5.2, 5.3, 5.4 y 6.1 y el sha256 de los 237 archivos de `data/06_models` y `data/07_model_output`.
+
+- **Hallazgo 2, `balanceo.py` (34e216e):** `fit_resample` idéntico al anterior (844 y 758 registros creados); corrección de probabilidades idéntica en 5.004 valores; `run_fold` sin caché en 5.3 y el candidato reentrenado en 5.4, con diferencia 0,0.
+- **Hallazgo 1, `modelos.py` (9fc8dff y 0d739cf):** los 30 modelos sin entrenar coinciden con los del código anterior en pasos, parámetros, cuadrícula, validación interna y métrica. Los escenarios A y B de 5.2, reentrenados en una carpeta temporal, son idénticos byte a byte a los `.joblib` de la referencia, con las mismas perillas. Sin caché, en la repetición 0, grupo 0, las 6 configuraciones de las etapas 1 y 2 de 5.1 y los 12 candidatos de 5.3 dan diferencia 0,0 en métricas, perillas y predicciones; los 8 candidatos rápidos de 5.4, reentrenados con todo el entrenamiento, también.
+- **Hallazgo 3, `stacking.py` (c4389e9):** la comparación directa en la parte de entrenamiento de la repetición 0, grupo 0, da diferencia 0,0 en las predicciones fuera de muestra, el logit, los pesos y el intercepto del jefe y las probabilidades del grupo de medición; `run_fold("stacking")` sin caché coincide con lo guardado en las 24 métricas, las 294 predicciones y los seis pesos del jefe, con diferencia 0,0.
+- **Cada notebook editado se volvió a ejecutar con la versión de su commit, y 6.1 al cierre:** las salidas de 5.1, 5.2, 5.3, 5.4 y 6.1 son idénticas a la línea base, salvo las líneas de tiempo impresas; 5.4 c13 y 6.1 c7 siguen confirmando que los modelos guardados reproducen 5.2 (diferencia 0,0); el manifiesto de los 237 archivos es idéntico; pytest pasa con 244 pruebas y `pre-commit` (ruff, mypy y nbstripout) pasa en todos los archivos.
+
 ### Issue D. Textos y documentos (glosario, hallazgos 11 a 14, 17 y 18)
 
 **Glosario.** Reemplaza al hallazgo 10 y vale para todo el texto del proyecto: celdas de texto, textos impresos por el código y `docs/`. Los identificadores del código y las columnas guardadas no se renombran.
