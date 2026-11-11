@@ -6,6 +6,8 @@
 **Revisión con la directora:** 23 y 30 de octubre de 2026 (ver "Resultado de la asesoría")
 **Issue:** #21
 
+**Nota sobre los nombres (10 de noviembre de 2026).** Los notebooks usan desde la Issue D el glosario de `docs/revision_codigo_experimento_a.md`: Gradient Boosting (aquí "aumento de gradiente" o "potenciación de gradiente"), Random Forest ("bosque aleatorio"), Average Precision ("métrica principal" o "área bajo la curva de precisión y exhaustividad"), ROC AUC ("área ROC" o "área bajo la curva ROC"), Precision ("precisión"), Recall ("exhaustividad") y F1-score ("F1"). Este documento conserva los nombres originales como registro histórico. Los identificadores del código, como `aumento_gradiente` o `exhaustividad_10%`, no cambian.
+
 ---
 
 ## Para qué sirve este documento
@@ -394,6 +396,7 @@ La configuración ganadora queda en `data/07_model_output/uci_configuracion_gana
 **Consecuencias.**
 
 - El conjunto de prueba se usa dos veces; se declara en el informe. El resultado del notebook 5.2 se conserva.
+- *Actualización (10 de noviembre de 2026): la cuenta final está en "Limitaciones que se declaran desde ya".*
 - Si gana el aumento de gradiente sin balanceo, el modelo final es el mismo del notebook 5.2 y no hay segundo uso del conjunto de prueba.
 - El paso 7 (interpretación y equidad) se aplica al modelo final que resulte de la segunda evaluación. Si es una red neuronal, SHAP da una aproximación.
 - Se agregan al entorno las librerías `imbalanced-learn` y `xgboost`.
@@ -483,7 +486,11 @@ Ninguna diferencia con el ganador excluye el cero, y el orden entre finalistas c
 - La definición de deserción mezcla abandono con reprobación total.
 - Hay algo de ruido en la etiqueta: 58 de los 732 casos no son desertores según la variable original (56 matriculados y 2 graduados).
 - El conjunto de prueba tiene solo 39 casos del periodo 2.
-- El conjunto de prueba se usa dos veces (decisión 10).
+- El conjunto de prueba se usó en tres evaluaciones de desempeño y en una interpretación. Solo la primera es confirmatoria; las demás son descriptivas y ninguna cambió el modelo final (sección 5.6, decisión 6, del plan de acción):
+    1. Notebook 5.2 (25 de octubre de 2026): evaluación final con las reglas fijadas antes; confirmatoria.
+    2. Notebook 5.4 (1 de noviembre): finalistas de la corrida de 5 grupos.
+    3. Notebook 5.4 (4 de noviembre): los 13 candidatos de la corrida de 10 grupos (el "tercer uso" de 5.4 c1).
+    - Notebook 6.1 (paso 7, 3 de noviembre): SHAP y equidad entre hombres y mujeres sobre los estudiantes de prueba, como complemento de la validación cruzada; no compara modelos.
 
 ## Agenda para la directora
 
@@ -495,7 +502,7 @@ Pendiente:
 
 1. ¿Se presenta la propuesta de evaluación como aporte metodológico de la tesis? Se decide cuando el modelo esté completo.
 2. ¿Cómo se reporta la ventaja frente a la regla de aprobación? Se decide con los resultados de los modelos nuevos.
-3. ¿Aprueba el análisis sin la variable sexo como una pregunta de admisibilidad (paso 7)?
+3. ¿Aprueba el análisis sin la variable sexo como una pregunta de admisibilidad (paso 7)? *Nota (10 de noviembre de 2026): ese análisis no se hizo; ver la nota a la decisión 4 de la sección 5.4 del plan de acción.*
 4. Experimento con la variable objetivo original (decisión 8): opcional, según el tiempo antes de la entrega.
 5. ¿Está de acuerdo con declarar como fuera de alcance la deserción posterior al primer año?
 
