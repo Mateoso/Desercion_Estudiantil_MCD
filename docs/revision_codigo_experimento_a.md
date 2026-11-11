@@ -193,6 +193,36 @@ Sin apariciones: `2_exploracion_inicial.ipynb`, `3_2_analisis_bivariable.ipynb`,
 
 **Cómo se verifica:** el código que calcula no cambia. Se comprueba con `git diff`: solo cambian celdas de texto, cadenas impresas, comentarios y `docs/`, más las tres líneas del hallazgo 17. Se vuelven a ejecutar los notebooks tocados con la caché, y los archivos de `data/07_model_output` deben ser idénticos a la referencia.
 
+**Resultado (Issue D, cerrada el 10 de noviembre de 2026).** El texto de los notebooks de modelos e interpretación usa el glosario, y los documentos de decisiones registran los usos del conjunto de prueba, el estado del plan y los archivos de 5 grupos. Ningún cálculo cambió: los resultados guardados en `data/06_models` y `data/07_model_output` siguen idénticos a `data/referencia_revision/`.
+
+| Commit | Qué cambia |
+| --- | --- |
+| `84d2747` | Hallazgos 17 y 18: se borran la celda vacía 3.1 c8, `N_FOLDS` y `N_REPEATS` de 5.4 c7 y el `print` sobrante de 5.4 c11; la segunda sección 17 de 5.4 pasa a ser la 18 y pierde una marca de código suelta; 6.1 c17 cita "la sección 7" en lugar de "la celda 15" |
+| `681c8bc`, `c9f8dd1`, `7e6b36a`, `b8693c6` y `7a023bb` | Glosario en 5.1, 5.2, 5.3, 5.4 y 6.1: celdas de texto, cadenas impresas, comentarios y un docstring (5.1 c27). La primera mención de cada métrica lleva su explicación corta. Donde se nombra su papel, Average Precision aparece como "métrica de selección" (5.1 c1 y c12), para distinguirla de la métrica de presentación de la Issue F |
+| `d1c9ea8` | Hallazgo 18: 5.4 c8 y c10 dicen dónde está el código en el paquete (`balanceo.py`, `modelos.py` y `stacking.py`); se quitan marcas de bloque de código sueltas en 5.3 (c32, c39 y c40) y en 5.4 c37, que hacía que las referencias se mostraran como código |
+| `5e350f2` | Hallazgo 11: comentario de equivalencia de identificadores junto a `CURRENT_MODEL` (5.4 c7) y `WINNER` (6.1 c21) |
+| `ce6b6a5` | Nota de equivalencias del glosario en `decisiones_diseno_experimento_a.md` y `plan_accion_experimento_a.md`; hallazgos 12 (usos del conjunto de prueba: una evaluación confirmatoria, dos descriptivas y la interpretación), 13 (notas de actualización en el plan y en la pregunta 3 de la agenda) y 14 (nota sobre los archivos de 5 grupos y `respaldo_5_grupos/`) |
+
+**Alcance simplificado.**
+
+- El glosario se aplicó solo a 5.1, 5.2, 5.3, 5.4 y 6.1, los notebooks que presentan resultados. Los notebooks 1 a 4.2 (exploración e ingeniería de variables) y los demás documentos de `docs/` conservan los nombres originales; los dos documentos de decisiones llevan al inicio una nota de equivalencias. No se hizo la revisión a mano de "precisión" en 3.3 y 4.2.
+- Hallazgo 11: un comentario, sin constante nueva en `constantes.py`.
+- Hallazgo 14: una nota en la sección 5.7 del plan; no se movió ningún archivo de `data/`.
+
+**Lo protegido.** No se renombró ningún identificador ni columna guardada: `aumento_gradiente`, `sin_balanceo__aumento_gradiente`, `ambos_semestres__aumento_gradiente`, `area_precision_exhaustividad`, `area_roc`, `exhaustividad_10%`, `metrica_principal`, `desertores__exhaustividad` y las columnas `exhaustividad_*` y `area_roc_*` de los archivos de equidad. Tampoco se cambiaron los textos guardados en archivos, como las razones de `uci_configuracion_ganadora.json` (5.1 c21, con un comentario que lo explica). Solo se cambiaron textos que se muestran y no se guardan, como las etiquetas de fila de 5.2 c19 y el título impreso de 5.4 c31.
+
+**Verificación.** Un commit por notebook o por hallazgo, cada uno con una propuesta revisada antes de editar. No cambió ningún archivo `.py`.
+
+- Antes de editar: inventario de los términos en celdas de texto, comentarios y cadenas, con el papel de cada cadena en el código (clave, subíndice, comparación o impresión).
+- Después de editar:
+    - Verificador de solo texto contra el commit anterior: compara el código sin las cadenas, y ninguna celda de código cambió de estructura. En 6.1, que no tiene ids de celda, las celdas se emparejaron por posición. El borrado de 3.1 c8 se verificó antes del commit, porque nbstripout renumera los ids de las celdas siguientes.
+    - Inventario de nuevo y pre-commit.
+    - Ejecución del notebook hacia una carpeta temporal, comparada con una línea base: la del 9 de noviembre (sobre `d308e3a`) para el bloque 1 y 5.1, y la del 10 de noviembre (sobre `681c8bc`) para los demás. En las dos, el manifiesto era idéntico a `data/referencia_revision/`.
+- Salidas: solo las diferencias esperadas: dos líneas impresas de 5.1 c21, el `print` quitado de 5.4 c11, las etiquetas de 5.2 c19, el título de 5.4 c31 y líneas de tiempo. 5.4 c13 y 6.1 c7 siguen confirmando que los modelos guardados reproducen 5.2.
+- Manifiesto: el sha256 de los 237 archivos de `data/06_models` y `data/07_model_output` es idéntico en cada paso.
+- Commits sin ejecución: los de `docs/` se revisaron con `git diff` y pre-commit; el de comentarios (`5e350f2`), con el verificador ("solo comentarios", sin cadenas cambiadas) y pre-commit.
+- Los scripts de verificación se usaron fuera del repositorio y no forman parte de él.
+
 ### Issue E. Restos de la plantilla (hallazgo 20)
 
 - Metadatos de `pyproject.toml`, `target-version` de ruff, `notebooks/README.md`, `src/README.md`, subpaquetes y carpetas vacíos, `conf/config.yml` y, cuando ya existan pruebas reales, `src/tmp_mock.py` y `tests/test_mock.py`.
