@@ -1,29 +1,45 @@
-# Template data science container - Notebooks
+# Notebooks
 
-Project the notebooks. The naming convention is:
-`[##.#]-[creator initials]-[short_description]-[yyyy_mm_dd].ipynb`
+Los notebooks se ordenan por etapa del proyecto, una carpeta numerada por etapa, y dentro de cada etapa por experimento:
 
-- `##.#` is the notebook number and version.
-- `creator initials` are the initials of the person who created the notebook.
-- `short_description` is a short `_` delimited description of the notebook,  .
-- `yyyy_mm_dd` is the date the notebook was created.
+- `experimento_a_uci/`: Experimento A, con el conjunto de datos de la UCI (Portugal).
+- `experimento_b_pucp/`: Experimento B; por ahora solo hay carpetas vacías en 2 y 3.
 
-Examples:
-01-jrz-data_exploration-2024_10_02.ipynb
-02.1-jrz_data_raw_analysis-2024_10_08.ipynb
-02.2-jrz_data_raw_analysis-2024_11_21.ipynb
+Cada notebook se nombra con su etapa, su orden dentro de ella y una descripción corta: `<etapa>_<orden>_<descripcion>.ipynb`, por ejemplo `5_2_evaluacion_final.ipynb`.
 
-## folder structure
+## Estructura
 
-```bash
-├── notebooks
-│   ├── 1-data                   # data extraction and cleaning
-│   ├── 2-exploration            # exploratory data analysis (EDA)
-│   ├── 3-analysis               # Statistical analysis, hypothesis testing.
-│   ├── 4-feat_eng               # feature engineering (creation, selection, and transformation.)
-│   ├── 5-models                 # model training, evaluation, and hyperparameter tuning.
-│   ├── 6-interpretation         # model interpretation
-│   ├── 7-deploy                 # model packaging, deployment strategies.
-│   ├── 8-reports                # story telling, summaries and analysis conclusions.
-│   ├── notebook_template.ipynb
+```text
+notebooks/
+├── 1-data/experimento_a_uci/
+│   └── 1_entendimiento_problema.ipynb
+├── 2-exploration/experimento_a_uci/
+│   └── 2_exploracion_inicial.ipynb
+├── 3-analysis/experimento_a_uci/
+│   ├── 3_1_analisis_univariable.ipynb
+│   ├── 3_2_analisis_bivariable.ipynb
+│   ├── 3_3_analisis_multivariable.ipynb
+│   └── 3_4_exploracion_objetivo_semestral.ipynb
+├── 4-feat_eng/experimento_a_uci/
+│   ├── 4_1_base_persona_periodo.ipynb      # partición en entrenamiento y prueba
+│   └── 4_2_ingenieria_variables.ipynb
+├── 5-models/experimento_a_uci/
+│   ├── 5_1_seleccion_modelos.ipynb
+│   ├── 5_2_evaluacion_final.ipynb
+│   ├── 5_3_comparacion_ampliada.ipynb
+│   └── 5_4_evaluacion_finalistas.ipynb
+├── 6-interpretation/experimento_a_uci/
+│   └── 6_1_interpretacion.ipynb
+├── 7-deploy/                                # vacía
+├── 8-reports/                               # vacía
+└── notebook_template.ipynb                  # plantilla para notebooks nuevos
 ```
+
+## Cómo se usan
+
+- Los notebooks 1 a 3.3 son la exploración inicial; 3.4 la repite con la variable objetivo definitiva (`docs/plan_alineacion_exploracion_experimento_a.md`).
+- 4.1 hace la partición en entrenamiento y prueba. Se ejecuta una sola vez: todo el experimento depende de ella.
+- Los notebooks 3.4, 4.2 y 5.1 a 6.1 usan el paquete `desercion.experimento_a` (ver `src/README.md`).
+- Los resultados se guardan en `data/06_models` y `data/07_model_output`. Si ya existen, 5.1, 5.3 y 5.4 los cargan en lugar de volver a entrenar.
+- Las decisiones de diseño están en `docs/plan_accion_experimento_a.md` y `docs/decisiones_diseno_experimento_a.md`.
+- nbstripout borra las salidas al hacer commit. Para ejecutar un notebook sin modificar el repositorio: `uv run jupyter nbconvert --to notebook --execute --output-dir <carpeta> <notebook>`.
