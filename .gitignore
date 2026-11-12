@@ -130,3 +130,6 @@ out/
 
 # Spyder
 .spyproject/
+
+# Instrucciones locales de Claude Code (no se versionan)
+CLAUDE.local.md
