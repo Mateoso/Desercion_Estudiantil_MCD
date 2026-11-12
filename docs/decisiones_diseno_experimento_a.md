@@ -3,7 +3,7 @@
 **Autor:** Mateo Soto
 **Directora:** Ana Isabel Oviedo Carrascal
 **Fecha de las decisiones:** 21 de octubre de 2026
-**Revisión con la directora:** 23 y 30 de octubre de 2026 (ver "Resultado de la asesoría")
+**Revisión con la directora:** 23 y 30 de octubre de 2026 (ver "Resultado de la asesoría"); 3 de noviembre de 2026 (ver "Resultado de la asesoría del 3 de noviembre de 2026"); 7 de noviembre de 2026 (ver la sección 5.8 del plan de acción)
 **Issue:** #21
 
 **Nota sobre los nombres (10 de noviembre de 2026).** Los notebooks usan desde la Issue D el glosario de `docs/revision_codigo_experimento_a.md`: Gradient Boosting (aquí "aumento de gradiente" o "potenciación de gradiente"), Random Forest ("bosque aleatorio"), Average Precision ("métrica principal" o "área bajo la curva de precisión y exhaustividad"), ROC AUC ("área ROC" o "área bajo la curva ROC"), Precision ("precisión"), Recall ("exhaustividad") y F1-score ("F1"). Este documento conserva los nombres originales como registro histórico. Los identificadores del código, como `aumento_gradiente` o `exhaustividad_10%`, no cambian.
@@ -501,7 +501,7 @@ Resuelto en la asesoría del 30 de octubre: modelo principal sin variables finan
 Pendiente:
 
 1. ¿Se presenta la propuesta de evaluación como aporte metodológico de la tesis? Se decide cuando el modelo esté completo.
-2. ¿Cómo se reporta la ventaja frente a la regla de aprobación? Se decide con los resultados de los modelos nuevos.
+2. ¿Cómo se reporta la ventaja frente a la regla de aprobación? Se decide con los resultados de los modelos nuevos. *Nota (11 de noviembre de 2026): en la asesoría del 7 de noviembre, la directora pidió presentar primero el Recall al 10 % de los desertores. Con esa métrica, el modelo y la regla de aprobación no muestran una diferencia clara: 0,670 frente a 0,635 en la validación cruzada de 5 grupos (+0,034, de −0,033 a +0,101), 0,663 frente a 0,637 con 10 grupos (+0,026, de −0,036 a +0,087) y 25 de 39 desertores cada uno en la prueba (0,641; diferencia de 0,000, de −0,111 a +0,100). La ventaja clara está en Average Precision: +0,09 en la validación cruzada, ganando en el 92 % de los grupos. Sigue pendiente decidir cómo se reporta; el detalle está en la sección 5.8 del plan de acción.*
 3. ¿Aprueba el análisis sin la variable sexo como una pregunta de admisibilidad (paso 7)? *Nota (10 de noviembre de 2026): ese análisis no se hizo; ver la nota a la decisión 4 de la sección 5.4 del plan de acción.*
 4. Experimento con la variable objetivo original (decisión 8): opcional, según el tiempo antes de la entrega.
 5. ¿Está de acuerdo con declarar como fuera de alcance la deserción posterior al primer año?

@@ -1,7 +1,7 @@
 # Plan de acción — Experimento A (conjunto de datos UCI, Portugal)
 
 **Fecha:** 21 de octubre de 2026
-**Estado:** decisiones de diseño aprobadas con la directora; pasos 0 a 6 completos. Por sugerencia de la directora (asesoría del 30 de octubre de 2026), comparación ampliada de algoritmos y balanceo, stacking y evaluación descriptiva de finalistas ejecutados (secciones 5.5 y 5.6, notebooks 5.3 y 5.4). El modelo final sigue siendo el aumento de gradiente sin balanceo de los notebooks 5.1 y 5.2 (resultados en la decisión 10). Siguiente: paso 7, interpretación (decisiones en la sección 5.4). *Actualización (10 de noviembre de 2026): el paso 7 ya está hecho (notebook 6.1), y la comparación ampliada se repitió con 10 grupos (sección 5.7) sin cambiar el modelo final.*
+**Estado:** decisiones de diseño aprobadas con la directora; pasos 0 a 6 completos. Por sugerencia de la directora (asesoría del 30 de octubre de 2026), comparación ampliada de algoritmos y balanceo, stacking y evaluación descriptiva de finalistas ejecutados (secciones 5.5 y 5.6, notebooks 5.3 y 5.4). El modelo final sigue siendo el aumento de gradiente sin balanceo de los notebooks 5.1 y 5.2 (resultados en la decisión 10). Siguiente: paso 7, interpretación (decisiones en la sección 5.4). *Actualización (10 de noviembre de 2026): el paso 7 ya está hecho (notebook 6.1), y la comparación ampliada se repitió con 10 grupos (sección 5.7) sin cambiar el modelo final.* *Actualización (11 de noviembre de 2026): desde la asesoría del 7 de noviembre, el Recall al 10 % es la métrica de presentación y Average Precision sigue siendo la de selección (sección 5.8).*
 
 **Nota sobre los nombres (10 de noviembre de 2026).** Los notebooks usan desde la Issue D el glosario de `docs/revision_codigo_experimento_a.md`: Gradient Boosting (aquí "aumento de gradiente" o "potenciación de gradiente"), Random Forest ("bosque aleatorio"), Average Precision ("métrica principal" o "área bajo la curva de precisión y exhaustividad"), ROC AUC ("área ROC" o "área bajo la curva ROC"), Precision ("precisión"), Recall ("exhaustividad") y F1-score ("F1"). Este documento conserva los nombres originales como registro histórico. Los identificadores del código, como `aumento_gradiente` o `exhaustividad_10%`, no cambian.
 
@@ -224,6 +224,34 @@ El paso 7 es descriptivo: explica el modelo evaluado en el paso 6 y revisa su eq
 
 **Nota sobre los archivos de 5 grupos (10 de noviembre de 2026).** Además de `comparacion_ampliada/`, la corrida de 5 grupos dejó en `data/07_model_output/` tres archivos que ya ningún notebook lee: `uci_cv_ampliada_metricas.parquet` y `uci_cv_ampliada_predicciones.parquet` (notebook 5.3) y `uci_prueba_finalistas_predicciones.parquet` (notebook 5.4). La carpeta `respaldo_5_grupos/` guarda la versión de 5 grupos de los tres archivos que la corrida de 10 grupos volvió a escribir: `uci_configuracion_ampliada_ganadora.json`, `uci_finalistas_prueba.json` y `uci_prueba_finalistas_remuestreo.parquet`. Todo se conserva como registro, sin mover nada; `data/` no está en git.
 
+### 5.8 Asesoría del 7 de noviembre de 2026: Recall al 10 % como métrica de presentación (Issue F)
+
+**Contexto.** En la asesoría del 7 de noviembre de 2026, la directora pidió presentar como métrica principal el Recall de los desertores al llamar al 10 % de mayor riesgo, y dejar Average Precision como propuesta metodológica del estudio. Se decide después de ver todos los resultados, así que **solo cambia la presentación**: la selección se hizo con Average Precision, según las reglas fijadas antes de correr (secciones 5.2, 5.5 y 5.6), y así se declara. El ganador y los finalistas no cambian.
+
+| Tema | Qué se hace |
+| --- | --- |
+| Métrica de presentación | **Recall al 10 %:** de los desertores del segundo semestre, qué proporción queda entre el 10 % de estudiantes con mayor riesgo. Son las mismas llamadas de la decisión 5 de la sección 5.2 y de la decisión 3 de la sección 5.7. Se mide en el periodo 2, como Average Precision, y se muestra primero en las tablas y lecturas de los notebooks 5.1 a 5.4 |
+| Métrica de selección | **Average Precision**, sin cambios. Las comparaciones en pares de 5.1 y 5.2, la regla del error estándar, el ganador y los finalistas se siguen leyendo con ella. En los archivos aparece como `metrica_principal`, un nombre que se conserva |
+| Prueba (notebooks 5.2 y 5.4) | Columnas nuevas solo en los remuestreos: `exhaustividad_10%_modelo_A` y `exhaustividad_10%_tasa_aprobacion` en `uci_prueba_remuestreo.parquet`, y `exhaustividad_10%__{finalista}` en `uci_prueba_finalistas_remuestreo.parquet`. Intervalo del 95 % por percentiles. Las diferencias se calculan al presentar y no se guardan. El generador aleatorio solo se usa al sortear estudiantes, así que los 2.000 remuestreos son los mismos |
+| Validación cruzada (notebooks 5.1 y 5.3) | Promedio y error estándar corregido (Nadeau y Bengio, 2003), calculados al presentar con la columna ya guardada `exhaustividad_10%`. Comparación en pares descriptiva frente a la regla de aprobación; en 5.3, la regla se mide en los mismos 30 grupos, igual que en la sección 17 del notebook 5.4 |
+| Verificación | Ninguna columna existente cambió: los archivos de `data/07_model_output` coinciden con `data/referencia_revision/` salvo por las columnas nuevas, y los JSON del ganador y de los finalistas y los modelos `.joblib` son idénticos byte a byte |
+
+**Resultados.** Recall al 10 % del modelo (escenario A, Gradient Boosting sin balanceo) frente a la regla de aprobación:
+
+| Medición | Modelo | Regla de aprobación | Diferencia (intervalo del 95 %) | Lectura |
+| --- | --- | --- | --- | --- |
+| Validación cruzada, 5 grupos × 10 repeticiones (notebook 5.1) | 0,670 (error estándar 0,031) | 0,635 (0,038) | +0,034 (de −0,033 a +0,101); gana en el 68 % de los grupos, empata en el 16 % y pierde en el 16 % | Sin diferencia clara |
+| Validación cruzada, 10 grupos × 3 repeticiones (notebook 5.3) | 0,663 (0,037) | 0,637 (0,036) | +0,026 (de −0,036 a +0,087); gana en el 50 %, empata en el 17 % y pierde en el 33 % | Sin diferencia clara |
+| Prueba, 73 llamadas de 734 (notebook 5.2) | 0,641 (de 0,489 a 0,781): 25 de 39 desertores | 0,641 (de 0,500 a 0,780): 25 de 39 | 0,000 (de −0,111 a +0,100) | Sin diferencia clara |
+
+En la prueba, los finalistas (notebook 5.4) encuentran 25 de los 39 desertores, salvo el stacking, que encuentra 27: 0,692 (de 0,562 a 0,838). Su diferencia con el ganador es +0,051, con intervalo de 0,000 a +0,156. El límite inferior es exactamente cero, así que se lee como sin diferencia clara; es descriptivo, y la prueba no elige.
+
+En Average Precision, en cambio, la ventaja sobre la regla de aprobación es clara en la validación cruzada: +0,091 (de +0,031 a +0,151), ganando en el 92 % de los grupos (notebook 5.1). En la prueba, +0,093 (de −0,016 a +0,185), no alcanzó a confirmarse (notebook 5.2).
+
+**Lectura.** La ventaja del modelo está en ordenar bien toda la lista de riesgo (Average Precision) y en dar porcentajes de riesgo calibrados, que la regla de aprobación no ofrece. No está en cuántos desertores encuentra al llamar al 10 % de mayor riesgo: ahí la tasa de aprobación del primer semestre ya concentra casi toda la señal.
+
+**Pendiente.** Cómo se reporta la ventaja frente a la regla de aprobación se define con la directora (pregunta 2 de la agenda del documento de decisiones de diseño).
+
 ### Métricas acordadas
 
 - Área bajo la curva de precisión y exhaustividad (métrica principal, por el desbalance), comparada contra la tasa base.
@@ -231,6 +259,7 @@ El paso 7 es descriptivo: explica el modelo evaluado en el paso 6 y revisa su eq
 - Exhaustividad (recall) y precisión al señalar al 5 % y al 10 % de estudiantes con mayor riesgo (sección 5.2, decisión 5).
 - Todas con intervalos de confianza y reportadas en total y por periodo. El periodo 2 es la cifra más cercana a la alerta temprana real.
 - Desde la asesoría del 3 de noviembre de 2026: precisión, exhaustividad y F1 por clase (desertores y no desertores), llamando al 10 % de mayor riesgo, en entrenamiento, validación y prueba (sección 5.7).
+- *Actualización (11 de noviembre de 2026):* desde la asesoría del 7 de noviembre, el Recall al 10 % de los desertores es la métrica de presentación y la primera que se muestra. El área bajo la curva de precisión y exhaustividad (Average Precision) sigue siendo la métrica de selección (sección 5.8).
 
 ## 6. Experimento secundario (si hay tiempo)
 
