@@ -242,6 +242,39 @@ Sin apariciones: `2_exploracion_inicial.ipynb`, `3_2_analisis_bivariable.ipynb`,
     - Todas las columnas que ya existían en los archivos de `data/07_model_output` son idénticas a la referencia; solo aparecen columnas nuevas.
     - Las columnas nuevas de Recall coinciden con los desertores encontrados divididos por el total de desertores en la estimación puntual.
 
+**Resultado (Issue F, cerrada el 11 de noviembre de 2026).** Los notebooks 5.1 a 5.4 presentan primero el Recall al 10 % de los desertores, con su intervalo o su error estándar, y Average Precision sigue siendo la métrica de selección. El ganador y los finalistas no cambiaron. Las únicas columnas nuevas en `data/07_model_output` son las del Recall en los dos remuestreos de la prueba, y `data/referencia_revision/` se actualizó con ellas.
+
+| Commit | Qué cambia |
+| --- | --- |
+| `b7a806e` | 5.2 c15: `all_statistics` agrega al final `exhaustividad_10%_modelo_A` y `exhaustividad_10%_tasa_aprobacion` (casos al 10 % entre los desertores del periodo 2), guardadas en `uci_prueba_remuestreo.parquet` |
+| `bc84d2e` | 5.4 c15: `statistics` agrega al final `exhaustividad_10%__{finalista}` para los cinco finalistas, guardadas en `uci_prueba_finalistas_remuestreo.parquet` |
+| `7cf3e6a` | Presentación en 5.2: c19 muestra primero el Recall del escenario A y de la tasa de aprobación, y su diferencia con intervalo; c1, c14, c18, c20 y c37 empiezan por el Recall; c8 acorta la explicación de Average Precision |
+| `4b16144` | Presentación en 5.4: c19 muestra primero el Recall de los finalistas y su diferencia frente al ganador; la tabla de desertores (c29) pone el Recall primero; c1, c14, c18, c28, c36 y c37 |
+| `ab3ad00` | Presentación en 5.1: Recall con error estándar corregido en c15, c17 y c25, con la regla de aprobación y una comparación en pares descriptiva; c1, c16, c18, c24, c26 y c30 |
+| `75cb6ad` | Presentación en 5.3: `summarize` pone primero el Recall y su error estándar; c25 mide la regla de aprobación en los mismos 30 grupos y la compara con el modelo de 5.1 y 5.2; c1, c3, c24, c32, c39 y c40 |
+| `29d8324` | Sección 5.8 del plan de acción y notas en "Métricas acordadas" y en el estado; nota en la pregunta 2 de la agenda y fechas de revisión en el documento de decisiones |
+
+**Decisiones.**
+
+- El Recall al 10 % se mide en el periodo 2, como Average Precision, y solo al 10 %.
+- Hay columnas nuevas solo en los remuestreos de 5.2 y 5.4, al final, para no mover las existentes. Las diferencias del Recall y su error estándar en la validación cruzada se calculan al presentar, con las columnas ya guardadas, y no se guardan.
+- Las celdas de decisión siguen con Average Precision: las comparaciones en pares de 5.1 y 5.2, la regla del error estándar, el ganador y los finalistas. `metrica_principal` se aclara como Average Precision, sin renombrarla.
+- Las comparaciones del Recall son descriptivas. En 5.3 se comparan con el modelo vigente de 5.1 y 5.2, porque la tabla resumen (c25) va antes de la regla (c27).
+- 6.1 no cambia: ya presenta el Recall por sexo con intervalo.
+
+**Resultados.** Con el Recall al 10 %, el modelo y la regla de aprobación no muestran una diferencia clara: 0,670 frente a 0,635 en la validación cruzada de 5 grupos, 0,663 frente a 0,637 con 10 grupos y 25 de 39 desertores cada uno en la prueba. La ventaja del modelo está en Average Precision (+0,09 en la validación cruzada, ganando en el 92 % de los grupos; en la prueba, +0,093, no alcanzó a confirmarse) y en sus porcentajes de riesgo calibrados. El detalle está en la sección 5.8 de `docs/plan_accion_experimento_a.md`.
+
+**Verificación.** Hubo un commit por notebook, cada uno con una propuesta revisada antes de editar.
+
+- Un comparador de columnas para parquet y JSON, fuera del repositorio, que se probó antes de usarlo: da idéntico contra la referencia, pasa con un caso con una columna nueva y la lista, y falla con un caso con un valor y una clave cambiados y los señala. Después de cada paso solo aparecieron las columnas nuevas, y las existentes quedaron idénticas en valores, tipo y orden de filas.
+- Los JSON del ganador y de los finalistas y los `.joblib` siguieron idénticos byte a byte.
+- La secuencia aleatoria es la misma: todos los intervalos que ya existían en 5.2 y 5.4 salieron idénticos, y el remuestreo de 5.4 coincide con el de 5.2 en `tasa_real` y en el Recall del ganador.
+- El Recall se recalculó de forma independiente desde las predicciones guardadas: en la prueba son los casos al 10 % entre 39 desertores (25 de 39 y, para el stacking, 27 de 39). En 5.3, la regla de aprobación da el mismo 0,637 que guardó 5.4.
+- Cada notebook pasó por el verificador de texto y pre-commit, y se ejecutó hacia una carpeta temporal para compararlo con una línea base nueva sobre `4198270`. El manifiesto de `data/` quedó igual antes y después de cada ejecución de presentación.
+- Referencia: se hizo un respaldo completo en `data/referencia_revision_antes_issue_f/`, idéntico a la referencia anterior (237 archivos), y se copiaron solo los dos remuestreos. El manifiesto y el comparador dan 237 de 237, y `uv run pytest` pasa con 244 pruebas.
+
+**Pendiente.** Cómo se reporta la ventaja frente a la regla de aprobación se define con la directora (pregunta 2 de la agenda de `docs/decisiones_diseno_experimento_a.md`).
+
 ### Pruebas que faltan (con datos sintéticos, para que corran en la integración continua)
 
 | Módulo | Prueba |
