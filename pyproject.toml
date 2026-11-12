@@ -1,9 +1,9 @@
 [project]
 name = "template-data-science-container"
 version = "0.1.0"
-description = "Template for data science and AI Projects with the last stable version of python and devcontainer"
+description = "Predicción de la deserción estudiantil universitaria con aprendizaje automático (tesis de la Maestría en Ciencia de Datos, UPB)"
 authors = [
-    { name = "Jose R. Zapata" },
+    { name = "Mateo Soto" },
 ]
 requires-python = ">=3.12"
 readme = "README.md"
@@ -21,8 +21,7 @@ dependencies = [
 ]
 
 [project.urls]
-documentation = "https://.github.io/template-data-science-container"
-repository = "https://github.com//template-data-science-container"
+repository = "https://github.com/Mateoso/Desercion_Estudiantil_MCD"
 
 
 [dependency-groups]
@@ -38,13 +37,10 @@ dev = [
     "detect-secrets>=1.5.0",
 ]
 
-#
-
 [tool.uv]
 package = true
 default-groups = [
     "dev",
-#
 ]
 
 [build-system]

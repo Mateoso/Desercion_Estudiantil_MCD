@@ -229,6 +229,20 @@ Sin apariciones: `2_exploracion_inicial.ipynb`, `3_2_analisis_bivariable.ipynb`,
 - **markdownlint:** decidir si se adopta markdownlint en pre-commit para todo `docs/`, con una configuración común. Hoy solo lo aplica la extensión de VS Code, y los documentos existentes pueden tener advertencias parecidas a las que se corrigieron en este informe.
 - **Cómo se verifica:** pre-commit, mypy y pytest pasan. Si cambia `target-version`, `ruff check` sin `--fix` debe dar cero hallazgos; si da alguno, se revisa antes de corregirlo. Si `pyproject.toml` cambia, se aplica el mismo control de `uv.lock` de la Issue A. No se ejecuta ningún notebook porque no cambia ningún cálculo.
 
+**Resultado (Issue E, cerrada el 11 de noviembre de 2026).** El repositorio ya no muestra los restos visibles de la plantilla.
+
+| Commit | Qué cambia |
+| --- | --- |
+| `40cffba` | `pyproject.toml`: descripción, autor y dirección del repositorio propios, sin la dirección de documentación de la plantilla ni las líneas `#` sueltas. Se quitan `src/tmp_mock.py` y `tests/test_mock.py`. `README.md`, `notebooks/README.md` y `src/README.md` describen el proyecto y su estructura real |
+
+**Alcance simplificado.**
+
+- El nombre del proyecto en `pyproject.toml` (`template-data-science-container`) queda pendiente. Cambiarlo modifica la entrada del proyecto en `uv.lock` y requiere su propia verificación.
+- Quedan fuera `target-version` de ruff, markdownlint en pre-commit, las carpetas y subpaquetes vacíos de la plantilla y `.cruft.json`, que se conserva como registro de origen.
+- No se agrega licencia.
+
+**Verificación.** `uv lock --check` pasa y `uv.lock` es idéntico byte a byte al anterior; `import desercion` funciona; pytest pasa con 243 pruebas (una menos, la de `test_mock.py`), y pre-commit pasa en todos los archivos. Ningún notebook ni archivo de `data/` cambió.
+
 ### Issue F. Recall al 10 % como métrica principal de presentación
 
 **Contexto.** En la asesoría del 7 de noviembre de 2026, la directora pidió presentar como métrica principal el Recall de los desertores al llamar al 10 % de mayor riesgo, y dejar Average Precision como propuesta metodológica del estudio. **La selección del modelo no cambia:** se hizo con Average Precision, según la regla fijada antes de correr, y así se declara.

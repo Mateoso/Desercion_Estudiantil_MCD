@@ -1,25 +1,22 @@
-# Feature/Training/Inference Pipelines
+# Código fuente
 
-File Structure based on:
+El código que comparten los notebooks está en el paquete `desercion`, que `uv sync` instala en modo editable (`import desercion`).
 
-<https://www.hopsworks.ai/post/mlops-to-ml-systems-with-fti-pipelines>
+```text
+src/
+├── desercion/
+│   └── experimento_a/        # Experimento A (datos de la UCI)
+│       ├── constantes.py     # semilla, momentos, fracciones de llamadas y candidatos
+│       ├── datos.py          # rutas, grupos de variables y carga de datos
+│       ├── validacion.py     # grupos de la validación cruzada repetida, por estudiante
+│       ├── modelos.py        # preprocesador, algoritmos y búsqueda de perillas
+│       ├── balanceo.py       # SMOTENC por momento y corrección de probabilidades
+│       ├── stacking.py       # stacking: seis modelos base y un modelo jefe
+│       ├── metricas.py       # llamadas al % de mayor riesgo, métricas por clase y calibración
+│       └── remuestreo.py     # remuestreo de estudiantes e intervalos por percentiles
+└── data/, model/, inference/, pipelines/   # carpetas de la plantilla, vacías; no se usan
+```
 
-## Folder Structure
-
-- src: source code
-    - data: data extraction, data validation, data processing, data transformation, data save and export, etc.
-    - model: model training, model evaluation, model validation, model save and export, etc.
-    - inference: model prediction, model serving, model monitoring, etc.
-    - pipelines:
-        - feature_pipeline: takes as input raw data that it transforms into features (and labels)
-        - training_pipeline: takes as input features and labels that it transforms into a model
-        - inference_pipeline: takes new feature data and a trained model and makes predictions.
-
-you could have multiple pipelines, for example:
-
-- 3 feature pipelines that extract raw data from different sources and transform them into features and save it into a feature store.
-- 2 training pipelines that take the features from the feature store and train different models.
-- 3 inference pipeline that creates a model serving endpoint for each of the trained models and 1 batch
-  inference pipeline that takes the features from the feature store and makes predictions in batch mode.
-
-Finally is recommended to have a script that orchestrates the execution of the pipelines. This script should could be run in a cron job or a workflow orchestrator like Airflow, Prefect, Dagster, etc.
+- Los notebooks 3.4, 4.2 y 5.1 a 6.1 importan estos módulos.
+- La mayoría de las funciones cita en su docstring, en el de su clase o en un comentario la decisión de `docs/plan_accion_experimento_a.md` que implementa. La relación de las funciones con su decisión está en las tablas de las Issues B y C de `docs/revision_codigo_experimento_a.md`.
+- Pruebas: `tests/test_experimento_a.py`, con datos sintéticos, que corre en la integración continua, y `tests/test_reproducibilidad.py`, que compara los resultados guardados con `data/referencia_revision/` y se salta si no hay `data/`.
