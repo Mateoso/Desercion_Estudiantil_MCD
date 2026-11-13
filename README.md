@@ -64,6 +64,13 @@ Para agregar una dependencia: `uv add <paquete>`, o `uv add --group dev <paquete
 2. Ejecutar los notebooks del Experimento A en este orden: 1, 2, 3.1 a 3.3, 4.1, 4.2, 3.4, 5.1, 5.2, 5.3, 5.4 y 6.1. El 3.4 va después de 4.2 porque lee sus variables.
 3. **4.1 se ejecuta una sola vez:** hace la partición en entrenamiento y prueba, y todo el experimento depende de ella.
 4. 5.1, 5.3 y 5.4 guardan sus resultados en `data/07_model_output/`. Si ya existen, los cargan en lugar de volver a entrenar; la primera corrida de 5.3 tarda horas.
+5. Demostración (paso 8), después de 4.2, 5.2 y 6.1:
+
+   ```bash
+   uv run streamlit run notebooks/7-deploy/experimento_a_uci/app.py --browser.gatherUsageStats false
+   ```
+
+   Muestra la lista de riesgo y la ficha de cada estudiante del conjunto de prueba. Solo lee los archivos guardados; no carga el modelo ni escribe en `data/`. Corre en el computador local.
 
 ## Pruebas y calidad del código
 
@@ -72,7 +79,7 @@ make test                     # uv run pytest --cov
 make check                    # uv run pre-commit run -a
 ```
 
-`tests/test_experimento_a.py` usa datos sintéticos y corre en la integración continua. `tests/test_reproducibilidad.py` compara los resultados guardados con `data/referencia_revision/` y se salta si no hay `data/`.
+`tests/test_experimento_a.py` usa datos sintéticos y corre en la integración continua. `tests/test_reproducibilidad.py` compara los resultados guardados con `data/referencia_revision/` y se salta si no hay `data/`. `tests/test_demostracion_datos.py` comprueba la tabla de la demostración con los archivos guardados y se salta si faltan.
 
 ## Créditos
 
