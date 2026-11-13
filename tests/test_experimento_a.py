@@ -12,7 +12,29 @@ from sklearn.pipeline import Pipeline
 from desercion.experimento_a import stacking
 from desercion.experimento_a.balanceo import PeriodSMOTENC, correct_probability
 from desercion.experimento_a.constantes import BALANCE_RATIO, PERIOD_1, PERIOD_2, PERIOD_FLAG
-from desercion.experimento_a.datos import BOOLEAN_FIRST_SEMESTER, FeatureSets, names_in
+from desercion.experimento_a.datos import (
+    BOOLEAN_FIRST_SEMESTER,
+    FeatureSets,
+    load_feature_sets,
+    names_in,
+    read_features_config,
+)
+from desercion.experimento_a.demostracion import (
+    CATEGORY_LABELS,
+    REST_ROW,
+    VARIABLE_LABELS,
+    WEIGHT_BAR_WIDTH,
+    WEIGHT_BLOCK,
+    build_demo_table,
+    dropout_rate,
+    effects_sentence,
+    format_value,
+    list_summary,
+    risk_list,
+    score_to_risk,
+    student_pieces,
+    weight_bars,
+)
 from desercion.experimento_a.metricas import corrected_variance, top_ranked
 from desercion.experimento_a.modelos import PARAMETER_GRIDS, build_model, build_preprocessor
 
@@ -164,3 +186,254 @@ def test_stacking_aprende_con_estudiantes_que_los_modelos_base_no_vieron(
     probability = model.predict_proba(data)
     assert probability.shape == (len(data), 2)
     assert np.allclose(probability.sum(axis=1), 1)
+
+
+def synthetic_demo_inputs(
+    period_flag_piece: float = 0.0,
+) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame]:
+    """Predicciones, variables y piezas SHAP de 20 estudiantes sintéticos, en distinto orden."""
+    rng = np.random.default_rng(1)
+    n_students = 20
+    features = pd.concat(
+        [
+            pd.DataFrame(
+                {
+                    "student_id": np.arange(n_students),
+                    "periodo": period,
+                    "desercion": rng.integers(0, 2, n_students),
+                    "edad": rng.normal(20, 2, n_students),
+                    "programa": rng.choice(["A", "B"], n_students),
+                    PERIOD_FLAG: float(period == PERIOD_2),
+                }
+            )
+            for period in (PERIOD_1, PERIOD_2)
+        ],
+        ignore_index=True,
+    )
+    shap = features[["student_id", "periodo", "desercion"]].copy()
+    shap["puntaje_base"] = -2.0
+    shap["edad"] = rng.normal(0, 1, len(shap))
+    shap["programa"] = rng.normal(0, 1, len(shap))
+    shap[PERIOD_FLAG] = np.where(features["periodo"] == PERIOD_2, period_flag_piece, 0.3)
+    shap["puntaje"] = shap["puntaje_base"] + shap[["edad", "programa", PERIOD_FLAG]].sum(axis=1)
+    shap["probabilidad"] = 1 / (1 + np.exp(-shap["puntaje"]))
+    predictions = shap[["student_id", "periodo", "desercion"]].assign(modelo_A=shap["probabilidad"])
+    return predictions, features.sample(frac=1, random_state=2), shap.sample(frac=1, random_state=3)
+
+
+def test_build_demo_table_une_por_estudiante_y_periodo() -> None:
+    """Une por student_id y periodo aunque las tablas lleguen en distinto orden (paso 8)."""
+    predictions, features, shap = synthetic_demo_inputs()
+    table = build_demo_table(predictions, features, shap)
+
+    assert list(table.columns) == [
+        "student_id",
+        "periodo",
+        "riesgo",
+        "puntaje_base",
+        "puntaje",
+        "valor__edad",
+        "valor__programa",
+        "pieza__edad",
+        "pieza__programa",
+        "desercion",
+    ]  # sin es_periodo_2
+    assert len(table) == (features["periodo"] == PERIOD_2).sum()
+    assert (table["periodo"] == PERIOD_2).all()
+    by_student = table.set_index("student_id")
+    for source, prefix in ((features, "valor__"), (shap, "pieza__")):
+        expected = source.loc[source["periodo"] == PERIOD_2].set_index("student_id")
+        for variable in ("edad", "programa"):
+            assert by_student[prefix + variable].equals(
+                expected.loc[by_student.index, variable].rename(prefix + variable)
+            )
+
+
+def test_build_demo_table_se_detiene_si_algo_no_cuadra() -> None:
+    """ValueError ante estudiantes repetidos o faltantes y ante sumas que no cuadran."""
+
+    def first_period_2(frame: pd.DataFrame) -> int:
+        return int(frame.index[frame["periodo"] == PERIOD_2][0])
+
+    predictions, features, shap = synthetic_demo_inputs()
+    cases: list[tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, str]] = []
+
+    other = shap.copy()
+    other.loc[first_period_2(other), "probabilidad"] += 1e-6
+    cases.append((predictions, features, other, "probabilidad de SHAP"))
+
+    other = shap.copy()
+    other.loc[first_period_2(other), "puntaje"] += 1e-3
+    cases.append((predictions, features, other, "no corresponde al puntaje"))
+
+    other = shap.copy()
+    other.loc[first_period_2(other), "edad"] += 1e-3
+    cases.append((predictions, features, other, "puntaje base más las piezas"))
+
+    repeated = pd.concat([shap, shap.loc[[first_period_2(shap)]]])
+    cases.append((predictions, features, repeated, "one-to-one"))
+
+    missing = features.drop(index=first_period_2(features))
+    cases.append((predictions, missing, shap, "no coinciden"))
+
+    flagged = synthetic_demo_inputs(period_flag_piece=0.01)
+    cases.append((*flagged, "es_periodo_2 no vale cero"))
+
+    for case_predictions, case_features, case_shap, message in cases:
+        with pytest.raises(ValueError, match=message):
+            build_demo_table(case_predictions, case_features, case_shap)
+
+
+def test_risk_list_ordena_y_marca_el_10_por_ciento() -> None:
+    """Puesto de mayor a menor riesgo; los llamados son los mismos de top_ranked (5.2)."""
+    table = build_demo_table(*synthetic_demo_inputs())
+    ranked = risk_list(table)
+
+    assert ranked.index.equals(pd.RangeIndex(len(ranked)))  # la app resalta por etiqueta
+    assert ranked["puesto"].is_monotonic_increasing
+    assert ranked["puesto"].tolist() == list(range(1, len(table) + 1))
+    assert ranked["riesgo"].is_monotonic_decreasing
+    assert ranked["llamado"].sum() == round(len(table) * 0.10)  # 2 de 20
+    expected = set(table["student_id"].iloc[top_ranked(table["riesgo"].to_numpy(), 0.10)])
+    assert set(ranked.loc[ranked["llamado"], "student_id"]) == expected
+
+
+def test_list_summary_cuenta_aciertos_y_desertores_fuera_de_la_lista() -> None:
+    """Conteos del recuadro "Qué esperar de esta lista"; None sin resultado real."""
+    ranked = pd.DataFrame(
+        {
+            "llamado": [True] * 3 + [False] * 7,
+            "desercion": [1, 0, 1, 0, 1, 0, 0, 0, 0, 0],
+        }
+    )
+    assert list_summary(ranked) == {
+        "llamadas": 3,
+        "desertores_llamados": 2,
+        "desertores": 3,
+        "desertores_fuera": 1,
+    }
+    assert list_summary(ranked.drop(columns="desercion")) is None
+
+
+def test_student_pieces_suman_el_puntaje() -> None:
+    """Las más grandes en tamaño, el resto como efecto neto y la suma igual al puntaje."""
+    pieces = {"a": 0.5, "b": -0.8, "c": 0.1, "d": -0.05}
+    row = pd.Series(
+        {
+            "puntaje_base": -2.0,
+            "puntaje": -2.0 + sum(pieces.values()),
+            **{f"valor__{name}": index for index, name in enumerate(pieces)},
+            **{f"pieza__{name}": piece for name, piece in pieces.items()},
+        }
+    )
+    result = student_pieces(row, top=2)
+
+    assert result["variable"].tolist() == ["b", "a", REST_ROW]
+    assert result["nombre"].iloc[2] == "efecto neto de las otras 2 variables"
+    assert result["pieza"].iloc[2] == pytest.approx(0.1 - 0.05)
+    assert row["puntaje_base"] + result["pieza"].sum() == pytest.approx(row["puntaje"])
+    assert result["direccion"].tolist() == ["baja el riesgo", "sube el riesgo", "sube el riesgo"]
+    assert result["valor"].tolist()[:2] == [1, 0]
+
+
+MODEL_VARIABLES_WITHOUT_FLAG = 24  # 25 variables del modelo sin financieras, menos es_periodo_2
+
+
+def test_todas_las_variables_del_modelo_tienen_nombre_legible() -> None:
+    """Las 24 variables del modelo sin financieras (sin es_periodo_2) tienen nombre legible."""
+    features = load_feature_sets()
+    model_variables = (
+        features.numeric_entry
+        + features.numeric_first_semester
+        + features.boolean
+        + features.categorical
+    )
+    expected = {variable for variable in model_variables if variable != PERIOD_FLAG}
+    assert len(expected) == MODEL_VARIABLES_WITHOUT_FLAG
+    assert set(VARIABLE_LABELS) == expected
+
+
+def test_format_value_muestra_valores_legibles() -> None:
+    """Formato de la ficha: sí/no, sexo, porcentaje, nota cero, nota estimada, códigos y vacíos."""
+    row = pd.Series(
+        {
+            "valor__es_hombre": 0.0,
+            "valor__Displaced": 1.0,
+            "valor__tasa_aprobacion_1er_sem": 0.538,
+            "valor__Curricular units 1st sem (grade)": 0.0,
+            "valor__Previous qualification (grade)": 133.1,
+            "valor__nota_previa_posible_relleno": 1.0,
+            "valor__Course": "9500",
+            "valor__via_ingreso": "mayor_23",
+            "valor__Age at enrollment": 28.0,
+            "valor__GDP": -0.92,
+            "valor__Admission grade": np.nan,
+        }
+    )
+    expected = {
+        "es_hombre": "mujer",
+        "Displaced": "sí",
+        "tasa_aprobacion_1er_sem": "54 %",
+        "Curricular units 1st sem (grade)": "sin nota (no aprobó ninguna materia)",
+        "Previous qualification (grade)": "133,1 (posible valor estimado)",
+        "Course": "Enfermería (9500)",
+        "via_ingreso": "Mayores de 23 años",
+        "Age at enrollment": "28",
+        "GDP": "-0,92",
+        "Admission grade": "—",
+    }
+    for variable, text in expected.items():
+        assert format_value(row, variable) == text, variable
+
+
+def test_score_to_risk_y_dropout_rate() -> None:
+    """Puntaje 0 es riesgo de 0,5; la tasa es la proporción de desertores, o None sin ella."""
+    assert score_to_risk(0.0) == pytest.approx(0.5)
+    assert score_to_risk(np.log(1 / 3)) == pytest.approx(0.25)
+    table = pd.DataFrame({"desercion": [1, 0, 0, 0]})
+    assert dropout_rate(table) == pytest.approx(0.25)
+    assert dropout_rate(table.drop(columns="desercion")) is None
+
+
+def test_weight_bars_son_proporcionales_y_sin_numeros() -> None:
+    """La pieza más grande llena la barra; las demás en proporción; solo bloques, sin números."""
+    bars = weight_bars(pd.Series([-2.0, 1.0, 0.01, 0.0]))
+    assert bars[0] == WEIGHT_BLOCK * WEIGHT_BAR_WIDTH  # el tamaño cuenta, no el signo
+    assert bars[1] == WEIGHT_BLOCK * (WEIGHT_BAR_WIDTH // 2)
+    assert bars[2] == WEIGHT_BLOCK  # pequeña pero distinta de cero: al menos un bloque
+    assert bars[3] == ""
+    assert all(set(bar) <= {WEIGHT_BLOCK} for bar in bars)
+    assert weight_bars(pd.Series([0.0, 0.0])) == ["", ""]
+
+
+def test_effects_sentence_usa_las_piezas_mostradas_sin_el_resto() -> None:
+    """Nombra la mayor pieza positiva y la mayor negativa; omite la mitad que no existe."""
+    pieces = pd.DataFrame(
+        {
+            "variable": ["a", "b", "c", REST_ROW],
+            "nombre": ["Edad", "Programa", "Nota", "resto"],
+            "valor_mostrado": ["35", "Enfermería (9500)", "12,0", "—"],
+            "pieza": [0.4, -0.2, 0.9, 5.0],  # el resto es el más grande, pero no cuenta
+        }
+    )
+    assert effects_sentence(pieces) == (
+        "Lo que más lo subió: Nota: 12,0. Lo que más lo bajó: Programa: Enfermería (9500)."
+    )
+    only_up = pieces.loc[pieces["pieza"] > 0]
+    assert effects_sentence(only_up) == "Lo que más lo subió: Nota: 12,0."
+    only_down = pieces.loc[pieces["pieza"] < 0]
+    assert effects_sentence(only_down) == "Lo que más lo bajó: Programa: Enfermería (9500)."
+
+
+def test_category_labels_tienen_los_grupos_de_la_configuracion() -> None:
+    """Un texto por grupo de cada variable agrupada en el 4.2, sin los fusionados por tamaño."""
+    config = read_features_config()
+    grouped = [variable for variable in config["categoricas"] if "agrupacion" in variable]
+    assert set(CATEGORY_LABELS) == {variable["nombre"] for variable in grouped}
+    for variable in grouped:
+        grouping = config["agrupaciones"][variable["agrupacion"]]
+        groups = set(grouping["grupos"])
+        if "por_defecto" in grouping:
+            groups.add(grouping["por_defecto"])
+        merged = set(config["fusiones_por_tamano"].get(variable["nombre"], {}))
+        assert set(CATEGORY_LABELS[variable["nombre"]]) == groups - merged, variable["nombre"]
