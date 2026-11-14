@@ -1,17 +1,25 @@
 """Pruebas clave del paquete del Experimento A (sin datos: corren en la integración continua)."""
 
+import math
 from typing import ClassVar
 
 import numpy as np
 import pandas as pd
 import pytest
 from imblearn.pipeline import Pipeline as ImbalancedPipeline
+from scipy.stats import t as student_t
 from sklearn.base import clone
 from sklearn.pipeline import Pipeline
 
 from desercion.experimento_a import stacking
 from desercion.experimento_a.balanceo import PeriodSMOTENC, correct_probability
-from desercion.experimento_a.constantes import BALANCE_RATIO, PERIOD_1, PERIOD_2, PERIOD_FLAG
+from desercion.experimento_a.constantes import (
+    BALANCE_RATIO,
+    CONFIDENCE,
+    PERIOD_1,
+    PERIOD_2,
+    PERIOD_FLAG,
+)
 from desercion.experimento_a.datos import (
     BOOLEAN_FIRST_SEMESTER,
     FeatureSets,
@@ -35,8 +43,14 @@ from desercion.experimento_a.demostracion import (
     student_pieces,
     weight_bars,
 )
-from desercion.experimento_a.metricas import corrected_variance, top_ranked
+from desercion.experimento_a.metricas import (
+    corrected_p_value,
+    corrected_variance,
+    format_p_value,
+    top_ranked,
+)
 from desercion.experimento_a.modelos import PARAMETER_GRIDS, build_model, build_preprocessor
+from desercion.experimento_a.remuestreo import bootstrap_p_value
 
 
 def test_top_ranked_llama_al_10_por_ciento_con_desempate_fijo() -> None:
@@ -61,6 +75,35 @@ def test_corrected_variance_coincide_con_la_formula_escrita_a_mano() -> None:
     expected = (1 / n + 1 / (n_folds - 1)) * sample_variance
     assert corrected_variance(np.array(values), n_folds) == pytest.approx(expected, rel=1e-12)
     assert corrected_variance(pd.Series(values), n_folds) == pytest.approx(expected, rel=1e-12)
+
+
+def test_corrected_p_value_coincide_con_el_intervalo_corregido() -> None:
+    """Misma t y grados de libertad que el intervalo: p < 0,05 si y solo si excluye el cero."""
+    n_folds = 10
+    noise = np.random.default_rng(0).normal(0, 0.05, 30)
+    noise -= noise.mean()
+    critical = student_t.ppf((1 + CONFIDENCE) / 2, len(noise) - 1)
+    margin = critical * math.sqrt(corrected_variance(noise, n_folds))  # no cambia al desplazar
+    on_the_limit = corrected_p_value(noise + margin, n_folds)  # límite inferior justo en cero
+    assert on_the_limit == pytest.approx(1 - CONFIDENCE, rel=1e-9)
+    for shift in np.linspace(-2 * margin, 2 * margin, 40):  # 40 puntos: ninguno en ±margin
+        differences = noise + shift
+        excludes_zero = abs(differences.mean()) > margin
+        assert (corrected_p_value(differences, n_folds) < 1 - CONFIDENCE) == excludes_zero
+    assert corrected_p_value(pd.Series(noise + margin), n_folds) == pytest.approx(on_the_limit)
+    assert corrected_p_value(np.zeros(30), n_folds) == 1.0
+
+
+def test_bootstrap_p_value_cuenta_las_dos_colas_con_los_ceros() -> None:
+    """Fórmula de la sección 5.8 a mano; los empates en cero cuentan a los dos lados."""
+    differences = np.array([-1, 0, 0, 1, 2, 3, 4, 5, 6])  # ≤ 0: 3 + 1; ≥ 0: 8 + 1; B = 9
+    assert bootstrap_p_value(differences) == pytest.approx(2 * 4 / 10)
+    assert bootstrap_p_value(-differences) == bootstrap_p_value(differences)  # simétrica
+    assert bootstrap_p_value(np.zeros(9)) == 1.0  # todo empate: sin evidencia
+    assert bootstrap_p_value(np.arange(1, 2000)) == pytest.approx(2 * 1 / 2000)  # el mínimo
+    assert format_p_value(bootstrap_p_value(np.arange(1, 2001))) == "< 0.001"  # 2/2.001
+    assert format_p_value(0.001) == "0.001"
+    assert format_p_value(0.09504) == "0.095"
 
 
 def test_booleanas_del_primer_semestre_en_la_configuracion() -> None:

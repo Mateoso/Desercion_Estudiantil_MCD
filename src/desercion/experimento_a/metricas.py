@@ -7,6 +7,7 @@ import math
 
 import numpy as np
 import pandas as pd
+from scipy.stats import t as student_t
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import precision_recall_fscore_support
 
@@ -96,6 +97,30 @@ def corrected_variance(values: np.ndarray | pd.Series, n_folds: int) -> float:
     pandas en 5.3) para no cambiar ningún decimal de los resultados guardados.
     """
     return float((1 / len(values) + 1 / (n_folds - 1)) * values.var(ddof=1))
+
+
+def corrected_p_value(differences: np.ndarray | pd.Series, n_folds: int) -> float:
+    """Valor p bilateral de la prueba t corregida de Nadeau y Bengio (2003).
+
+    t = promedio / √(varianza corregida) y p = 2 · (1 - F(|t|)), con F la t de Student de n - 1
+    grados de libertad: la misma del intervalo corregido de 5.1 y 5.3, así que p < 0,05 si y
+    solo si ese intervalo del 95 % excluye el cero. Si todas las diferencias son cero, p = 1
+    (sección 5.8, Issue 62).
+    """
+    mean = float(differences.mean())
+    variance = corrected_variance(differences, n_folds)
+    if variance == 0:
+        return 1.0 if mean == 0 else 0.0
+    t_statistic = mean / math.sqrt(variance)
+    return float(2 * student_t.sf(abs(t_statistic), len(differences) - 1))
+
+
+P_VALUE_FLOOR = 0.001  # por debajo se muestra "< 0.001" (sección 5.8, Issue 62)
+
+
+def format_p_value(p_value: float) -> str:
+    """Valor p con 3 decimales, o "< 0.001" si es menor (sección 5.8, Issue 62)."""
+    return f"< {P_VALUE_FLOOR}" if p_value < P_VALUE_FLOOR else f"{p_value:.3f}"
 
 
 def riley_max_parameters(

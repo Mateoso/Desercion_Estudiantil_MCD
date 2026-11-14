@@ -24,6 +24,10 @@ MAIN_METRIC: Final = "area_precision_exhaustividad"
 # Sección 5.2, decisión 5: llamar al 5 % y al 10 % de estudiantes con mayor riesgo.
 TOP_FRACTIONS: Final = (0.05, 0.10)
 
+# Sección 5.8 (Issue 62): Recall al llamar al 20 % y al 30 %, análisis de sensibilidad solo en
+# la prueba (notebook 5.2). Aparte de TOP_FRACTIONS para no cambiar las columnas ya guardadas.
+SENSITIVITY_FRACTIONS: Final = (0.20, 0.30)
+
 # Sección 5.7, decisión 3: métricas por clase llamando al 10 % de mayor riesgo
 # (también la lista de bienestar de la equidad, sección 5.4, decisión 4).
 CLASS_FRACTION: Final = 0.10
