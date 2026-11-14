@@ -118,7 +118,7 @@ Se presentaron la comparación ampliada (notebook 5.3), la evaluación de finali
 
 **Evidencia.** Verificada.
 
-- Notebook 2, sección "Ceros en las variables del 2do semestre": la nota cero coincide exactamente con cero materias aprobadas en los 4.424 registros, porque la nota promedio solo considera materias aprobadas.
+- Notebook 2, sección "Ceros en las variables del 2do semestre": en los 4.424 registros, la nota es cero exactamente cuando no hay materias aprobadas (notebook 2). Esto es compatible con que la nota promedio solo considere materias aprobadas, pero el diccionario de datos no lo confirma.
 - Notebook 2, sección "Nota 0: comparación entre el 1er y el 2do semestre": 194 estudiantes aprobaron algo en el primer semestre y nada en el segundo; 181 terminan como desertores, 13 siguen matriculados y ninguno se gradúa.
 - Notebook 3.3, sección "El cero del 2do semestre": entre quienes aprobaron algo en el primer semestre, la nota cero en el segundo eleva la deserción oficial de 19,1 % a 93,3 %.
 

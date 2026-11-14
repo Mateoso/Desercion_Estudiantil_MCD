@@ -12,7 +12,7 @@
 | Decisión | Detalle | Evidencia |
 | --- | --- | --- |
 | Excluir el programa 171 (Animación y Diseño Multimedia) | 180 de sus 215 estudiantes tienen cero materias inscritas en ambos semestres y 75 de ellos figuran como graduados: es un error de registro, no deserción | Notebook 2, celda "Registros sin unidades curriculares inscritas" |
-| Definir deserción como "nota promedio igual a cero" | La nota promedio solo considera materias aprobadas: incluye a quien no se presentó y a quien reprobó todo | Notebook 2, celda "Ceros en las variables del 2do semestre" (nota = 0 equivale a aprobadas = 0 en los 4.424 registros) |
+| Definir deserción como "nota promedio igual a cero" | En los 4.424 registros, la nota es cero exactamente cuando no hay materias aprobadas (notebook 2). Esto es compatible con que la nota promedio solo considere materias aprobadas, pero el diccionario de datos no lo confirma. La nota cero incluye a quien no se presentó y a quien reprobó todo | Notebook 2, celda "Ceros en las variables del 2do semestre" (nota = 0 equivale a aprobadas = 0 en los 4.424 registros) |
 | No usar la variable objetivo original del conjunto de datos en el experimento principal | No registra cuándo ocurrió la deserción | Realinho y colaboradores (2022) |
 | No usar variables del segundo semestre como predictoras | Solo aportan la etiqueta del periodo 2 | Notebook 3.3, decisión de excluir el bloque del 2do semestre |
 | Diseño de un registro por estudiante y semestre | Predice el riesgo de dejar de aprobar en el semestre siguiente | Este plan, sección 2 |
@@ -252,6 +252,57 @@ En Average Precision, en cambio, la ventaja sobre la regla de aprobación es cla
 
 **Pendiente.** Cómo se reporta la ventaja frente a la regla de aprobación se define con la directora (pregunta 2 de la agenda del documento de decisiones de diseño).
 
+**Ampliación de la asesoría del 13 de noviembre de 2026 (Issue 62; fijada el 14 de noviembre, antes de calcular).** La directora pidió ver el Recall de los desertores al llamar al 20 % y al 30 % de mayor riesgo, para saber si con más capacidad el modelo supera a la regla de aprobación, e incluir pruebas de significancia para comparar modelos. La significancia ya estaba en los intervalos: un intervalo del 95 % que excluye el cero equivale a una diferencia significativa al 5 %. Los valores p la hacen explícita, con el método fijado aquí antes de calcularlos. Se muestran con 3 decimales, y como "< 0,001" cuando son menores.
+
+| Tema | Qué se hace |
+| --- | --- |
+| Métricas | Sin cambios. Average Precision sigue como métrica de selección y el Recall al 10 % como métrica de presentación (asesoría del 7 de noviembre, Issue F). El corte del 10 % se fijó antes de ver resultados (sección 5.2, decisión 5). El 20 % y el 30 % son solo un análisis de sensibilidad. El ganador, los finalistas y el modelo final no cambian, y no se reentrena ningún modelo |
+| Sensibilidad al 20 % y al 30 % | Solo en la prueba (notebook 5.2): modelo del escenario A frente a la regla de aprobación, llamando a 147 y a 220 de los 734 estudiantes del segundo semestre, con la misma regla de llamadas y el mismo desempate al azar con semilla fija de la decisión 5 de la sección 5.2. Columnas nuevas al final de `uci_prueba_remuestreo.parquet`: `exhaustividad_20%_modelo_A`, `exhaustividad_20%_tasa_aprobacion`, `exhaustividad_30%_modelo_A` y `exhaustividad_30%_tasa_aprobacion`. Intervalo del 95 % por percentiles; la diferencia se calcula al presentar y no se guarda. **Se reportan siempre, salga lo que salga:** el corte lo decide la capacidad de la oficina de bienestar, no cuál favorece al modelo |
+| Valor p en la validación cruzada (notebooks 5.1 y 5.3) | **Prueba t corregida de Nadeau y Bengio (2003)**, la misma de los intervalos. Con las n diferencias por grupo d (n = 50 y k = 5 en 5.1 (n = 10 en la calibración, una pendiente por repetición); n = 30 y k = 10 en 5.3): t = promedio(d) / √[(1/n + 1/(k − 1)) · varianza muestral(d)] y p = 2 · (1 − F(\|t\|)), donde F es la distribución t de Student con n − 1 grados de libertad. Usa la misma distribución y los mismos grados de libertad que el intervalo, así que p < 0,05 si y solo si el intervalo excluye el cero; se verifica en cada comparación. Si todas las diferencias son iguales a cero, p = 1. Se agrega a todas las comparaciones en pares existentes: en 5.1, las de la forma de entrenar, el algoritmo y, cuando se calcula (solo si hay empate en Average Precision), la calibración, las cinco de la tabla de escenarios y referencias, y la del Recall al 10 % frente a la regla de aprobación; en 5.3, la del Recall al 10 % frente a la regla de aprobación |
+| Valor p en la prueba (notebook 5.2) | **Remuestreo en pares**, sobre las mismas 2.000 pruebas alternativas de los intervalos. Con las diferencias remuestreadas d\*: p = mín(1; 2 · mín(#{d\* ≤ 0} + 1; #{d\* ≥ 0} + 1) / (2.000 + 1)), bilateral (Davison y Hinkley, 1997). Las diferencias exactamente iguales a cero cuentan en las dos colas, lo que hace la prueba conservadora con un Recall que solo toma valores discretos. Se aplica a la diferencia en Recall al 10 %, al 20 % y al 30 % y a las tres comparaciones de la decisión 3 de la sección 5.3. Por el + 1 y la interpolación de los percentiles, p < 0,05 y "el intervalo excluye el cero" pueden no coincidir en casos límite; si ocurre, se reporta |
+| Prueba de Friedman (notebook 5.3) | **Descriptiva.** Los 12 candidatos en los 30 grupos de medición (10 grupos × 3 repeticiones), con `scipy.stats.friedmanchisquare`, en Average Precision y en Recall al 10 %, con las columnas ya guardadas en `uci_cv_ampliada_10_grupos_metricas.parquet` (Friedman, 1937). Pregunta si los candidatos difieren en algo; no dice cuál. **Advertencia:** la prueba supone grupos independientes, y no lo son: comparten estudiantes en el entrenamiento y entre repeticiones, así que su valor p sale más pequeño de lo que debería. No hay una corrección equivalente a la de Nadeau y Bengio. Sin pruebas posteriores. No cambia la regla del error estándar ni el ganador |
+| Coincidencia de las listas al 10 % | En la prueba (notebook 5.2), descriptiva y sin guardar: cuántos de los 73 estudiantes llamados coinciden entre el modelo y la regla de aprobación, cuántos desertores encuentran los dos y cuántos solo uno. La regla tiene empates en el corte, que se desempatan al azar con semilla fija; se informa cuántos estudiantes empatados hay en el corte |
+| Qué no se hace | No se reentrena ningún modelo. El notebook 5.3 se ejecuta cargando sus resultados guardados. El notebook 5.4 queda fuera. Los valores p se calculan al presentar y no se guardan |
+| Verificación | Ninguna columna existente cambia: `comparar_columnas.py` contra una línea base de 5.1, 5.2 y 5.3 ejecutada sobre main (huellas de `data/` idénticas antes y después de esa ejecución). Respaldo de `data/06_models` y `data/07_model_output` fuera del repositorio |
+
+#### Resultado (Issue 62)
+
+Notebooks 5.1, 5.2 y 5.3, el 14 de noviembre de 2026. No se reentrenó ningún modelo y el ganador no cambió.
+
+**Recall del escenario A frente a la regla de aprobación, en la prueba** (notebook 5.2; 734 estudiantes del segundo semestre y 39 desertores):
+
+| Corte | Llamadas | Modelo | Regla de aprobación | Diferencia (intervalo del 95 %) | Valor p |
+| --- | --- | --- | --- | --- | --- |
+| 10 % (presentación) | 73 | 0,641 (25 de 39) | 0,641 (25 de 39) | 0,000 (de −0,111 a +0,100) | 1,000 |
+| 20 % (sensibilidad) | 147 | 0,821 (32 de 39) | 0,769 (30 de 39) | +0,051 (de −0,062 a +0,139) | 0,660 |
+| 30 % (sensibilidad) | 220 | 0,872 (34 de 39) | 0,897 (35 de 39) | −0,026 (de −0,111 a +0,027) | 0,595 |
+
+En ningún corte hay diferencia clara en el Recall entre el escenario A y la regla de aprobación: con más capacidad de llamadas, el modelo no pasa a encontrar claramente más desertores. El 10 % se mantiene como corte de presentación, porque se fijó antes de ver resultados (sección 5.2, decisión 5).
+
+**Coincidencia de las listas al 10 %** (notebook 5.2). Las dos listas de 73 llamadas comparten 54 estudiantes. De los 25 desertores que encuentra cada una, 24 están en las dos (1 solo en la del modelo y 1 solo en la de la regla), y 13 de los 39 desertores no los encuentra ninguna. En el corte de la regla hay 20 estudiantes empatados con 50 % de aprobación, de los que 13 entran a la lista; se desempatan al azar con semilla fija.
+
+**Valores p y controles.** En cada comparación, "p < 0,05" coincide con "el intervalo excluye el cero". Los valores p no cambian ninguna decisión: las reglas se aplicaron con los intervalos, y los valores p solo hacen explícito lo que ya decían.
+
+- **Notebook 5.1** (prueba t corregida): coinciden 9 de 9. Forma de entrenar, 0,706; calibración, 0,431; Gradient Boosting frente a regresión logística, 0,031; escenario A frente a la tasa de aprobación, 0,004; escenario B frente a la tasa, 0,002; escenario B frente a la regla H1, < 0,001; variables financieras, 0,833; contexto económico, 0,611; Recall al 10 % frente a la tasa, 0,311.
+- **Notebook 5.2** (remuestreo en pares): coinciden 6 de 6. Además de los tres cortes de la tabla: escenario A frente a la tasa en Average Precision, 0,095; escenario B frente a A, 0,526; escenario B frente a la regla H1, < 0,001.
+- **Notebook 5.3** (prueba t corregida): coincide 1 de 1. Recall al 10 % del ganador frente a la regla de aprobación, 0,399.
+
+**Prueba de Friedman** (notebook 5.3, descriptiva). En Average Precision, estadístico de 132,28 con 11 grados de libertad; en Recall al 10 %, 49,44 con 11 grados de libertad; valor p < 0,001 en las dos. Los rangos promedio (1 = mejor) se ordenan por familias: boosting arriba (de 3,90 a 4,30 en Average Precision y de 4,90 a 5,42 en Recall al 10 %); regresión logística y Random Forest en el medio (de 6,10 a 6,47 y de 5,65 a 7,77); red neuronal y árboles de decisión abajo (de 7,70 a 10,50 y de 7,37 a 8,08). En Recall al 10 % los dos escalones de abajo se superponen. Como los 30 grupos no son independientes, el valor p sale más pequeño de lo que debería: un resultado significativo, como estos, se lee con cautela. No cambia el ganador ni la regla del error estándar, y no hay pruebas posteriores.
+
+**Por qué el Gradient Boosting sin balanceo.** La regla del error estándar, fijada antes de ver resultados, lo eligió. La evidencia muestra además que es el candidato más consistente de la familia de boosting y el más simple de ella (más simple que XGBoost y que las versiones con balanceo):
+
+| Evidencia | Gradient Boosting sin balanceo |
+| --- | --- |
+| Rango promedio de Friedman (notebook 5.3) | 3,97 en Average Precision (segundo; el primero, 3,90) y 4,97 en Recall al 10 % (segundo; el primero, 4,90): el único segundo en las dos |
+| Average Precision frente al mejor de boosting (notebook 5.3) | 0,516 frente a 0,521: 0,005 de diferencia, menos que un error estándar corregido del mejor candidato (0,044), el mismo que usa la regla del error estándar |
+| Recall al 10 % | 0,670 (notebook 5.1), 0,663 (notebook 5.3) y 0,641 en la prueba (notebook 5.2) |
+| Average Precision | 0,502 (notebook 5.1) y 0,484 en la prueba (notebook 5.2) |
+| Pendiente de calibración | 0,982 (notebook 5.1), 0,992 (notebook 5.3) y 1,144 en la prueba (de 0,941 a 1,423; notebook 5.2); el intervalo de la prueba incluye 1, la calibración perfecta |
+| Riesgo promedio predicho en la prueba | 4,9 % frente a 5,3 % de deserción real (notebook 5.2) |
+| Frente a la regresión logística (notebook 5.1) | +0,054 en Average Precision (de +0,005 a +0,103), valor p de 0,031 |
+
+**Average Precision como medida de estratificación del riesgo.** Average Precision mide qué tan bien ordena el modelo toda la lista de riesgo, y premia los aciertos en los primeros lugares. En la prueba (notebook 5.2), en las primeras 5 llamadas el modelo encuentra 5 desertores y la regla de aprobación 2; en las primeras 10, 8 frente a 6. La regla tiene muchos empates que no sabe ordenar: 351 estudiantes con 100 % de aprobación y 23 con exactamente 40 %. El modelo concentra el riesgo: el 20 % de estudiantes con mayor riesgo reúne 32 de los 39 desertores (82 %). Average Precision castiga un poco a una lista con empates: si los empates de la regla se ordenan al azar, su Average Precision sube de 0,391 a 0,409, y la ventaja del modelo pasa de +0,093 a +0,075. La ventaja en Average Precision es clara en la validación cruzada (+0,09, valor p de 0,004, notebook 5.1) y va en la misma dirección en la prueba (+0,093, o +0,075 descontando los empates), sin alcanzar a confirmarse (valor p de 0,095), en buena parte porque la prueba tiene solo 39 desertores. Por eso la ventaja del modelo se ve en Average Precision y no en el Recall a un corte fijo: está en el orden de los primeros lugares. A eso se suma un aporte que ninguna de las dos métricas mide: porcentajes de riesgo calibrados.
+
 ### Métricas acordadas
 
 - Área bajo la curva de precisión y exhaustividad (métrica principal, por el desbalance), comparada contra la tasa base.
@@ -282,6 +333,8 @@ En Average Precision, en cambio, la ventaja sobre la regla de aprobación es cla
 - Singer, J. D., & Willett, J. B. (1993). It's about time: Using discrete-time survival analysis to study duration and the timing of events. *Journal of Educational Statistics, 18*(2), 155–195.
 - Riley, R. D., et al. (2020). Calculating the sample size required for developing a clinical prediction model. *BMJ, 368*, m441.
 - Kaufman, S., Rosset, S., Perlich, C., & Stitelman, O. (2012). Leakage in data mining: Formulation, detection, and avoidance. *ACM Transactions on Knowledge Discovery from Data, 6*(4).
+- Davison, A. C., & Hinkley, D. V. (1997). *Bootstrap methods and their application*. Cambridge University Press.
+- Friedman, M. (1937). The use of ranks to avoid the assumption of normality implicit in the analysis of variance. *Journal of the American Statistical Association, 32*(200), 675–701.
 - Kohavi, R. (1995). A study of cross-validation and bootstrap for accuracy estimation and model selection. *Proceedings of the 14th International Joint Conference on Artificial Intelligence*, 1137–1143.
 - Efron, B., & Tibshirani, R. J. (1993). *An introduction to the bootstrap*. Chapman & Hall.
 - Nadeau, C., & Bengio, Y. (2003). Inference for the generalization error. *Machine Learning, 52*(3), 239–281.

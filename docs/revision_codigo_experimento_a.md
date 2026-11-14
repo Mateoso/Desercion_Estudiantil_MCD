@@ -289,6 +289,43 @@ Sin apariciones: `2_exploracion_inicial.ipynb`, `3_2_analisis_bivariable.ipynb`,
 
 **Pendiente.** Cómo se reporta la ventaja frente a la regla de aprobación se define con la directora (pregunta 2 de la agenda de `docs/decisiones_diseno_experimento_a.md`).
 
+### Issue 62. Sensibilidad del Recall al 20 % y 30 % y valores p
+
+**Contexto.** En la asesoría del 13 de noviembre de 2026, la directora pidió ver el Recall de los desertores al llamar al 20 % y al 30 % de mayor riesgo, e incluir pruebas de significancia para comparar modelos. Las reglas se fijaron el 14 de noviembre, antes de calcular, en la sección 5.8 de `docs/plan_accion_experimento_a.md`. Las métricas no cambian: Average Precision sigue como métrica de selección y el Recall al 10 % como métrica de presentación.
+
+**Resultado (Issue 62, cerrada el 14 de noviembre de 2026).** El notebook 5.2 reporta el Recall al 20 % y al 30 % como análisis de sensibilidad y la coincidencia de las listas al 10 %. Los notebooks 5.1, 5.2 y 5.3 muestran el valor p junto a cada intervalo, y el 5.3 agrega una prueba de Friedman descriptiva. No se reentrenó ningún modelo y el ganador no cambió. La única novedad en `data/07_model_output` son cuatro columnas al final de `uci_prueba_remuestreo.parquet`, y `data/referencia_revision/` se actualizó con ellas.
+
+| Archivo | Qué cambia |
+| --- | --- |
+| `src/desercion/experimento_a/constantes.py` | `SENSITIVITY_FRACTIONS = (0.20, 0.30)`, aparte de `TOP_FRACTIONS` para no mover columnas guardadas |
+| `src/desercion/experimento_a/metricas.py` | `corrected_p_value` (prueba t corregida de Nadeau y Bengio, con la misma t y los mismos grados de libertad que el intervalo) y `format_p_value` (3 decimales, o "< 0.001") |
+| `src/desercion/experimento_a/remuestreo.py` | `bootstrap_p_value` (remuestreo en pares, bilateral, con + 1; los empates en cero cuentan en las dos colas) |
+| `tests/test_experimento_a.py` | Una prueba que compara el valor p corregido con el intervalo corregido y otra del valor p por remuestreo y su formato |
+| Notebook 5.2 | `all_statistics` agrega al final `exhaustividad_{20%,30%}_{modelo_A,tasa_aprobacion}`; `print_recall` y `summary_table` muestran el valor p; celdas nuevas de sensibilidad, de control y de coincidencia de listas; lecturas |
+| Notebook 5.1 | `corrected_interval` agrega el valor p y lo anota para una celda de control; `describe` y la tabla de comparaciones lo muestran; lecturas |
+| Notebook 5.3 | Valor p y control en la comparación del Recall frente a la regla; celdas nuevas de la prueba de Friedman y su lectura; lecturas |
+| `docs/plan_accion_experimento_a.md` | Ampliación y resultado de la Issue 62 en la sección 5.8; corrección de la frase sobre la nota promedio |
+| `docs/decisiones_diseno_experimento_a.md` | Corrección de la frase sobre la nota promedio: es compatible con que solo considere materias aprobadas, pero el diccionario de datos no lo confirma |
+
+**Decisiones.**
+
+- El Recall al 20 % y al 30 % es un análisis de sensibilidad, solo en la prueba, del escenario A frente a la regla de aprobación, y se reporta salga lo que salga. El 10 % sigue como corte de presentación.
+- Los valores p se definieron antes de calcularlos y se calculan al presentar, sin guardarse. No cambian ninguna decisión.
+- Friedman se reporta como descriptiva, en Average Precision y en Recall al 10 %, con la advertencia de que los grupos no son independientes. No hay pruebas posteriores.
+- El notebook 5.3 se ejecutó cargando sus resultados guardados, sin reentrenar. El 5.4 queda fuera.
+
+**Resultados.** En ningún corte hay diferencia clara en el Recall entre el escenario A y la regla de aprobación: 25 frente a 25 desertores al 10 % (valor p de 1,000), 32 frente a 30 al 20 % (0,660) y 34 frente a 35 al 30 % (0,595). Las listas al 10 % comparten 54 de 73 estudiantes y 24 de los 25 desertores encontrados. Friedman da valor p < 0,001 en las dos métricas, con los candidatos ordenados por familias, y el ganador queda segundo en las dos. El detalle y el porqué del ganador están en la sección 5.8 de `docs/plan_accion_experimento_a.md`.
+
+**Verificación.**
+
+- Línea base nueva sobre main (`f261931`) de 5.1, 5.2 y 5.3, con huellas de `data/` idénticas antes y después de esa ejecución, y respaldo completo fuera del repositorio.
+- El comparador de columnas dio, después de cada notebook, solo las cuatro columnas nuevas; las 25 existentes del remuestreo y los otros 236 archivos quedaron idénticos, incluidos los JSON del ganador y de los finalistas y los `.joblib`.
+- En cada notebook, las salidas solo cambiaron en las celdas editadas.
+- Controles del valor p frente al intervalo: 9 de 9 en el 5.1, 6 de 6 en el 5.2 y 1 de 1 en el 5.3.
+- Referencia: respaldo completo en `data/referencia_revision_antes_issue_62/` (237 archivos idénticos) y copia solo del remuestreo de la prueba. `uv run pytest` pasa con 258 pruebas y pre-commit pasa.
+
+**Pendiente.** Cómo se reporta la ventaja frente a la regla de aprobación se define con la directora (pregunta 2 de la agenda de `docs/decisiones_diseno_experimento_a.md`).
+
 ### Pruebas que faltan (con datos sintéticos, para que corran en la integración continua)
 
 | Módulo | Prueba |
