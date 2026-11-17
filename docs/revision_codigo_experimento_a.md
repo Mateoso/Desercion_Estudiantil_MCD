@@ -326,6 +326,37 @@ Sin apariciones: `2_exploracion_inicial.ipynb`, `3_2_analisis_bivariable.ipynb`,
 
 **Pendiente.** Cómo se reporta la ventaja frente a la regla de aprobación se define con la directora (pregunta 2 de la agenda de `docs/decisiones_diseno_experimento_a.md`).
 
+### Issue 64. Estudiantes nuevos: preparación e inferencia (fase 2)
+
+**Contexto.** Se simula cómo una oficina de bienestar cargaría estudiantes nuevos y obtendría su riesgo del segundo semestre, para mostrar que el modelo resiste un flujo de datos. No es un sistema de producción: se usa el modelo A guardado, sin balancear los datos nuevos ni reentrenar. El detalle está en la sección 5.9 de `docs/plan_accion_experimento_a.md`.
+
+**Resultado (Issue 64, 16 de noviembre de 2026).** Una tabla con las columnas originales de la UCI, tomada de una plantilla de Excel, pasa por validación, preparación, riesgo y SHAP, y sale en el formato de la tabla de la demostración, junto con la tabla de rechazados. Por primera vez se usan carpetas de la plantilla: `src/pipelines/feature_pipeline` y `src/pipelines/inference_pipeline`.
+
+| Archivo | Qué cambia |
+| --- | --- |
+| `src/pipelines/feature_pipeline/preparacion.py` | `validate` (columnas, `student_id` repetido, celdas vacías, valores no numéricos, códigos, reglas C5 del notebook 2, materias inscritas mayores que 0 y nota 0) y `prepare_period_2`. Las funciones del notebook 4.2 (celdas 6 y 10) están copiadas sin cambios |
+| `src/pipelines/feature_pipeline/plantilla.py` | `write_template` (a una ruta o a un buffer en memoria, nunca dentro de `data/`) y `read_template`. Hojas de instrucciones, estudiantes y códigos (protegida); 14 filas de ejemplo inventadas |
+| `src/pipelines/inference_pipeline/inferencia.py` | `score_new_students`: valida, prepara, predice y explica. `explain` y `original_variable` del notebook 6.1 (celda 8) están copiadas sin cambios. Si no se acepta ninguna fila, el modelo no se carga y la tabla sale vacía |
+| `conf/data_preparation/codigos_uci.json` | Códigos de 10 columnas, con su significado en español y el texto original de la UCI (conjunto 697, `fetch_ucirepo(id=697).variables`, 16 de noviembre de 2026). Las traducciones se hicieron para esta tesis |
+| `src/desercion/experimento_a/demostracion.py` | En `build_demo_table`, `desercion` pasa a ser opcional |
+| `tests/test_preparacion_estudiantes_nuevos.py` | Prueba que cada fila inválida de ejemplo se rechaza con su motivo, que las válidas salen con 25 variables sin vacíos y que preparar a un estudiante solo da lo mismo que en el lote. También la ida y vuelta del Excel, las listas de códigos y un archivo sin filas válidas. Corre en la integración continua; solo la prueba contra el CSV se salta sin `data/` |
+| `tests/test_equivalencia_estudiantes_nuevos.py` | Los estudiantes de prueba por el flujo completo, contra los archivos guardados de 4.2, 5.2 y 6.1; se salta si faltan |
+| `src/README.md`, `docs/plan_accion_experimento_a.md` | Estructura de `src/` y sección 5.9 |
+
+**Decisiones.**
+
+- Las funciones del 4.2 y del 6.1 se copian sin cambios y los notebooks no se tocan. Si los notebooks las importaran, habría que volver a ejecutar el 4.2, que escribe en `data/`. La prueba de equivalencia demuestra que las copias dan lo mismo.
+- `explain` copia la columna `desercion`: con estudiantes nuevos se le pasa vacía y se quita enseguida.
+- La nota 0 en el primer semestre se rechaza porque el diseño la trata como deserción del periodo 1. Las 0 materias inscritas se rechazan porque sin ellas no existe la tasa de aprobación.
+- `training_pipeline/`, `src/data`, `src/inference` y `src/model` quedan vacías: no se reentrena, y el entrenamiento está en los notebooks 5.x.
+
+**Verificación.**
+
+- Los 842 estudiantes de prueba, tomados del CSV original sin el segundo semestre ni `Target`, dan 734 aceptados y 108 rechazados por nota 0. Las variables, el riesgo y las piezas SHAP coinciden con los guardados sin ninguna diferencia, y la tabla coincide con la de la demostración, sin `desercion`.
+- `tests/test_demostracion_datos.py` pasa sin cambios.
+- `uv run pytest` pasa con 273 pruebas y pre-commit pasa.
+- Las huellas sha256 de los 969 archivos de `data/` son idénticas antes y después. No se ejecutó ningún notebook.
+
 ### Pruebas que faltan (con datos sintéticos, para que corran en la integración continua)
 
 | Módulo | Prueba |

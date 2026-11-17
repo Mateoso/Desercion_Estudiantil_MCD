@@ -303,6 +303,30 @@ En ningún corte hay diferencia clara en el Recall entre el escenario A y la reg
 
 **Average Precision como medida de estratificación del riesgo.** Average Precision mide qué tan bien ordena el modelo toda la lista de riesgo, y premia los aciertos en los primeros lugares. En la prueba (notebook 5.2), en las primeras 5 llamadas el modelo encuentra 5 desertores y la regla de aprobación 2; en las primeras 10, 8 frente a 6. La regla tiene muchos empates que no sabe ordenar: 351 estudiantes con 100 % de aprobación y 23 con exactamente 40 %. El modelo concentra el riesgo: el 20 % de estudiantes con mayor riesgo reúne 32 de los 39 desertores (82 %). Average Precision castiga un poco a una lista con empates: si los empates de la regla se ordenan al azar, su Average Precision sube de 0,391 a 0,409, y la ventaja del modelo pasa de +0,093 a +0,075. La ventaja en Average Precision es clara en la validación cruzada (+0,09, valor p de 0,004, notebook 5.1) y va en la misma dirección en la prueba (+0,093, o +0,075 descontando los empates), sin alcanzar a confirmarse (valor p de 0,095), en buena parte porque la prueba tiene solo 39 desertores. Por eso la ventaja del modelo se ve en Average Precision y no en el Recall a un corte fijo: está en el orden de los primeros lugares. A eso se suma un aporte que ninguna de las dos métricas mide: porcentajes de riesgo calibrados.
 
+### 5.9 Estudiantes nuevos: preparación e inferencia (Issue 64, fase 2)
+
+**Contexto.** Se simula cómo una oficina de bienestar cargaría estudiantes nuevos al cerrar el primer semestre y obtendría su riesgo de desertar en el segundo, para mostrar que el modelo resiste un flujo de datos. **No es un sistema de producción.** Se usa el modelo del escenario A guardado por el notebook 5.2: los datos nuevos no se balancean y no se reentrena nada.
+
+| Tema | Qué se hace |
+| --- | --- |
+| Entrada | Plantilla de Excel generada por código: instrucciones; hoja de estudiantes con `student_id` y las 23 columnas originales de la UCI que se conocen al cerrar el primer semestre; hoja de códigos, protegida, con el significado de cada código. Los menús y las reglas numéricas de Excel solo ayudan a llenarla. Trae 14 filas de ejemplo inventadas: 8 válidas y 6 inválidas |
+| Validación | Se detiene si falta una columna o si hay un `student_id` repetido. Rechaza la fila, con un solo motivo y en este orden, si tiene una celda vacía, un valor no numérico, un código fuera de su lista, una falla en una regla de consistencia del notebook 2, sección C5 (aprobadas no más que inscritas ni que evaluaciones; nota del primer semestre de 0 a 20; nota de admisión y previa de 0 a 200), 0 materias inscritas o nota 0 en el primer semestre. Esta última queda fuera del alcance porque el diseño la trata como deserción del periodo 1 (sección 2) |
+| Preparación | El registro del periodo 2 se arma como en el notebook 4.1 (celda 12), con las funciones del 4.2 (celdas 6 y 10) copiadas sin cambios |
+| Inferencia | Riesgo con el modelo A y piezas SHAP con `explain` del notebook 6.1 (celda 8), copiada sin cambios. Usa `TreeExplainer` sin datos de fondo, así que cada estudiante se explica sin depender de los demás. La salida tiene el formato de la tabla de la demostración (paso 8), sin el resultado real, y viene con la tabla de rechazados |
+| Códigos | `conf/data_preparation/codigos_uci.json`, con la tabla de variables oficial de la UCI (conjunto 697, `ucimlrepo.fetch_ucirepo(id=697).variables`, descargada el 16 de noviembre de 2026) y traducciones al español hechas para esta tesis. Programas: los 16 del experimento. Cada lista cubre todos los códigos del CSV original, y cada código tiene grupo en la configuración de variables |
+| Qué no se hace | No se balancea, no se reentrena, no se escribe en `data/` y no se cambian los notebooks |
+
+#### Resultado (Issue 64)
+
+Prueba de equivalencia, el 16 de noviembre de 2026. Los 842 estudiantes de prueba, tomados del CSV original sin las columnas del segundo semestre ni `Target`, pasan por el flujo. Su `student_id` es la posición de la fila, como en el 4.1. El flujo acepta a 734 y rechaza a 108, todos por nota 0 en el primer semestre. Sin ninguna diferencia:
+
+- las 25 variables coinciden con las del notebook 4.2;
+- el riesgo coincide con el del modelo A del notebook 5.2;
+- el puntaje base, el puntaje y las piezas SHAP coinciden con los del notebook 6.1;
+- la tabla coincide con la de la demostración, sin el resultado real.
+
+Preparar a un estudiante solo da lo mismo que prepararlo en el lote. Las huellas sha256 de los 969 archivos de `data/` son idénticas antes y después.
+
 ### Métricas acordadas
 
 - Área bajo la curva de precisión y exhaustividad (métrica principal, por el desbalance), comparada contra la tasa base.

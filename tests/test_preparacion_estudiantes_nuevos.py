@@ -1,0 +1,113 @@
+"""Pruebas de la preparación de estudiantes nuevos y de su plantilla de Excel (Issue 64).
+
+Usan las filas de ejemplo inventadas de la plantilla y las listas oficiales de códigos: corren
+en la integración continua. Solo la prueba contra el CSV original se salta si falta ``data/``.
+"""
+
+import io
+
+import pandas as pd
+import pytest
+
+from desercion.experimento_a.datos import DATA_DIR
+from desercion.experimento_a.demostracion import COURSE_LABELS, VARIABLE_LABELS, demo_variables
+from pipelines.feature_pipeline.plantilla import EXAMPLE_ROWS, read_template, write_template
+from pipelines.feature_pipeline.preparacion import (
+    ID,
+    NO_ENROLLMENT_REASON,
+    ZERO_GRADE_REASON,
+    code_lists,
+    prepare_period_2,
+    read_official_codes,
+    validate,
+)
+from pipelines.inference_pipeline.inferencia import score_new_students
+
+RAW_FILE = DATA_DIR / "01_raw/uci_dropout_academic_success.csv"
+EXCLUDED_COURSE = "171"  # excluido del experimento en el notebook 4.1 (decisión 3)
+N_CODED_COLUMNS = 10  # 8 columnas con códigos más Gender y Displaced
+
+N_MODEL_FEATURES = 25  # variables del modelo A, con es_periodo_2
+EXPECTED_REJECTIONS = {
+    900009: "celda vacía en Admission grade",
+    900010: "valor no numérico en Age at enrollment",
+    900011: "código fuera de la lista en Course",
+    900012: "Curricular units 1st sem (approved) mayor que Curricular units 1st sem (enrolled)",
+    900013: ZERO_GRADE_REASON,
+    900014: NO_ENROLLMENT_REASON,
+}
+
+
+@pytest.fixture
+def examples() -> pd.DataFrame:
+    """Filas de ejemplo de la plantilla como tabla."""
+    return pd.DataFrame(EXAMPLE_ROWS)
+
+
+def test_cada_fila_invalida_se_rechaza_con_su_motivo(examples: pd.DataFrame) -> None:
+    accepted, rejected = validate(examples)
+    assert dict(zip(rejected[ID], rejected["motivo"], strict=True)) == EXPECTED_REJECTIONS
+    assert set(accepted[ID]) == set(examples[ID]) - set(EXPECTED_REJECTIONS)
+
+
+def test_un_student_id_repetido_detiene_la_validacion(examples: pd.DataFrame) -> None:
+    with pytest.raises(ValueError, match="900001"):
+        validate(pd.concat([examples, examples.head(1)]))
+
+
+def test_las_filas_validas_salen_con_las_25_variables_sin_vacios(examples: pd.DataFrame) -> None:
+    features = prepare_period_2(validate(examples)[0])
+    assert list(features.columns[:2]) == [ID, "periodo"]
+    assert features.shape[1] - 2 == N_MODEL_FEATURES
+    assert not features.isna().any().any()
+
+
+def test_preparar_cada_estudiante_solo_da_lo_mismo_que_en_el_lote(examples: pd.DataFrame) -> None:
+    accepted = validate(examples)[0]
+    one_by_one = pd.concat(
+        [prepare_period_2(accepted.iloc[[i]]) for i in range(len(accepted))], ignore_index=True
+    )
+    pd.testing.assert_frame_equal(one_by_one, prepare_period_2(accepted), check_exact=True)
+
+
+def test_escribir_y_leer_el_excel_devuelve_las_mismas_filas(examples: pd.DataFrame) -> None:
+    buffer = io.BytesIO()
+    write_template(buffer)
+    buffer.seek(0)
+    pd.testing.assert_frame_equal(read_template(buffer), examples, check_dtype=False)
+
+
+def test_un_archivo_sin_filas_validas_da_la_tabla_vacia_sin_usar_el_modelo(
+    examples: pd.DataFrame,
+) -> None:
+    invalid = examples.loc[examples[ID].isin(EXPECTED_REJECTIONS)]
+    table, rejected = score_new_students(invalid)  # sin data/: no debe cargar el modelo
+    assert table.empty
+    assert len(rejected) == len(EXPECTED_REJECTIONS)
+    assert set(demo_variables(table.columns)) == set(VARIABLE_LABELS)
+
+
+def test_la_plantilla_no_se_escribe_dentro_de_data() -> None:
+    with pytest.raises(ValueError, match="data/"):
+        write_template(DATA_DIR / "plantilla.xlsx")
+
+
+def test_cada_codigo_de_las_listas_tiene_significado() -> None:
+    official = read_official_codes()
+    assert len(code_lists()) == N_CODED_COLUMNS  # code_lists también revisa los grupos
+    for column, entries in official.items():
+        for entry in entries:
+            assert entry["significado"].strip(), f"{column} {entry['codigo']}: sin significado"
+            assert entry["original"].strip(), f"{column} {entry['codigo']}: sin texto original"
+    courses = {entry["codigo"]: entry["significado"] for entry in official["Course"]}
+    assert courses == COURSE_LABELS  # mismos 16 programas y nombres que la demostración
+
+
+@pytest.mark.skipif(not RAW_FILE.is_file(), reason="No está el CSV original de la UCI")
+def test_cada_codigo_del_csv_original_esta_en_su_lista_oficial() -> None:
+    raw = pd.read_csv(RAW_FILE, sep=";", encoding="utf-8-sig")
+    raw.columns = [column.strip() for column in raw.columns]
+    raw = raw.loc[raw["Course"].astype(str) != EXCLUDED_COURSE]
+    for column, codes in code_lists().items():
+        outside = set(raw[column].astype(str)) - set(codes)
+        assert not outside, f"{column}: códigos del CSV fuera de la lista oficial {outside}"

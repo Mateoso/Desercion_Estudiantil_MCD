@@ -321,7 +321,8 @@ def build_demo_table(
     def period_2(frame: pd.DataFrame, columns: list[str]) -> pd.DataFrame:
         return frame.loc[frame["periodo"] == PERIOD_2, [*KEYS, *columns]]
 
-    scores = period_2(predictions, ["desercion", MODEL_SCORE])
+    outcome = ["desercion"] if "desercion" in predictions.columns else []  # solo en prueba
+    scores = period_2(predictions, [*outcome, MODEL_SCORE])
     values = period_2(features, variables).rename(columns=lambda c: rename(c, VALUE_PREFIX))
     pieces = period_2(shap, ["puntaje_base", *variables, "puntaje", "probabilidad"]).rename(
         columns=lambda c: rename(c, PIECE_PREFIX, keep=("puntaje_base", "puntaje", "probabilidad"))
@@ -368,7 +369,7 @@ def build_demo_table(
         "puntaje",
         *[VALUE_PREFIX + variable for variable in kept],
         *[PIECE_PREFIX + variable for variable in kept],
-        "desercion",
+        *outcome,
     ]
     return merged.rename(columns={MODEL_SCORE: "riesgo"})[columns].reset_index(drop=True)
 

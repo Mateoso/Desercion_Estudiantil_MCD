@@ -1,0 +1,1041 @@
+{
+  "descripcion": "Códigos válidos de las columnas codificadas que recibe la preparación de estudiantes nuevos (src/pipelines/feature_pipeline/preparacion.py), con su significado en español y el texto original de la UCI. Programas: los 16 del experimento, sin el 171 (excluido en el notebook 4.1, decisión 3). Los nombres de los programas son los de COURSE_LABELS (demostracion.py).",
+  "procedencia": {
+    "fuente": "UCI Machine Learning Repository, conjunto 697 (Predict Students' Dropout and Academic Success); campo 'original': descripción oficial de cada código, sin cambios",
+    "obtencion": "ucimlrepo.fetch_ucirepo(id=697).variables",
+    "fecha_descarga": "2026-11-16",
+    "traducciones": "Las traducciones al español (campo 'significado') se hicieron para esta tesis; los nombres de los programas son los de COURSE_LABELS (demostracion.py)"
+  },
+  "columnas": {
+    "Marital status": [
+      {
+        "codigo": "1",
+        "significado": "Soltero/a",
+        "original": "single"
+      },
+      {
+        "codigo": "2",
+        "significado": "Casado/a",
+        "original": "married"
+      },
+      {
+        "codigo": "3",
+        "significado": "Viudo/a",
+        "original": "widower"
+      },
+      {
+        "codigo": "4",
+        "significado": "Divorciado/a",
+        "original": "divorced"
+      },
+      {
+        "codigo": "5",
+        "significado": "Unión de hecho",
+        "original": "facto union"
+      },
+      {
+        "codigo": "6",
+        "significado": "Separado/a legalmente",
+        "original": "legally separated"
+      }
+    ],
+    "Application mode": [
+      {
+        "codigo": "1",
+        "significado": "1.ª fase, contingente general",
+        "original": "1st phase - general contingent"
+      },
+      {
+        "codigo": "2",
+        "significado": "Ordenanza n.º 612/93",
+        "original": "Ordinance No. 612/93"
+      },
+      {
+        "codigo": "5",
+        "significado": "1.ª fase, contingente especial (isla de Azores)",
+        "original": "1st phase - special contingent (Azores Island)"
+      },
+      {
+        "codigo": "7",
+        "significado": "Titulados de otros cursos superiores",
+        "original": "Holders of other higher courses"
+      },
+      {
+        "codigo": "10",
+        "significado": "Ordenanza n.º 854-B/99",
+        "original": "Ordinance No. 854-B/99"
+      },
+      {
+        "codigo": "15",
+        "significado": "Estudiante internacional (pregrado)",
+        "original": "International student (bachelor)"
+      },
+      {
+        "codigo": "16",
+        "significado": "1.ª fase, contingente especial (isla de Madeira)",
+        "original": "1st phase - special contingent (Madeira Island)"
+      },
+      {
+        "codigo": "17",
+        "significado": "2.ª fase, contingente general",
+        "original": "2nd phase - general contingent"
+      },
+      {
+        "codigo": "18",
+        "significado": "3.ª fase, contingente general",
+        "original": "3rd phase - general contingent"
+      },
+      {
+        "codigo": "26",
+        "significado": "Ordenanza n.º 533-A/99, punto b2 (plan diferente)",
+        "original": "Ordinance No. 533-A/99, item b2) (Different Plan)"
+      },
+      {
+        "codigo": "27",
+        "significado": "Ordenanza n.º 533-A/99, punto b3 (otra institución)",
+        "original": "Ordinance No. 533-A/99, item b3 (Other Institution)"
+      },
+      {
+        "codigo": "39",
+        "significado": "Mayores de 23 años",
+        "original": "Over 23 years old"
+      },
+      {
+        "codigo": "42",
+        "significado": "Transferencia",
+        "original": "Transfer"
+      },
+      {
+        "codigo": "43",
+        "significado": "Cambio de programa",
+        "original": "Change of course"
+      },
+      {
+        "codigo": "44",
+        "significado": "Titulados de especialización tecnológica",
+        "original": "Technological specialization diploma holders"
+      },
+      {
+        "codigo": "51",
+        "significado": "Cambio de institución o de programa",
+        "original": "Change of institution/course"
+      },
+      {
+        "codigo": "53",
+        "significado": "Titulados de ciclo corto",
+        "original": "Short cycle diploma holders"
+      },
+      {
+        "codigo": "57",
+        "significado": "Cambio de institución o de programa (internacional)",
+        "original": "Change of institution/course (International)"
+      }
+    ],
+    "Course": [
+      {
+        "codigo": "33",
+        "significado": "Tecnologías de Producción de Biocombustibles",
+        "original": "Biofuel Production Technologies"
+      },
+      {
+        "codigo": "8014",
+        "significado": "Servicio Social (nocturno)",
+        "original": "Social Service (evening attendance)"
+      },
+      {
+        "codigo": "9003",
+        "significado": "Agronomía",
+        "original": "Agronomy"
+      },
+      {
+        "codigo": "9070",
+        "significado": "Diseño de Comunicación",
+        "original": "Communication Design"
+      },
+      {
+        "codigo": "9085",
+        "significado": "Enfermería Veterinaria",
+        "original": "Veterinary Nursing"
+      },
+      {
+        "codigo": "9119",
+        "significado": "Ingeniería Informática",
+        "original": "Informatics Engineering"
+      },
+      {
+        "codigo": "9130",
+        "significado": "Equinicultura",
+        "original": "Equinculture"
+      },
+      {
+        "codigo": "9147",
+        "significado": "Gestión",
+        "original": "Management"
+      },
+      {
+        "codigo": "9238",
+        "significado": "Servicio Social",
+        "original": "Social Service"
+      },
+      {
+        "codigo": "9254",
+        "significado": "Turismo",
+        "original": "Tourism"
+      },
+      {
+        "codigo": "9500",
+        "significado": "Enfermería",
+        "original": "Nursing"
+      },
+      {
+        "codigo": "9556",
+        "significado": "Higiene Oral",
+        "original": "Oral Hygiene"
+      },
+      {
+        "codigo": "9670",
+        "significado": "Publicidad y Marketing",
+        "original": "Advertising and Marketing Management"
+      },
+      {
+        "codigo": "9773",
+        "significado": "Periodismo y Comunicación",
+        "original": "Journalism and Communication"
+      },
+      {
+        "codigo": "9853",
+        "significado": "Educación Básica",
+        "original": "Basic Education"
+      },
+      {
+        "codigo": "9991",
+        "significado": "Gestión (nocturno)",
+        "original": "Management (evening attendance)"
+      }
+    ],
+    "Previous qualification": [
+      {
+        "codigo": "1",
+        "significado": "Educación secundaria (12.º año) o equivalente",
+        "original": "Secondary education"
+      },
+      {
+        "codigo": "2",
+        "significado": "Educación superior: título universitario corto (bacharelato)",
+        "original": "Higher education - bachelor's degree"
+      },
+      {
+        "codigo": "3",
+        "significado": "Educación superior: pregrado (licenciatura)",
+        "original": "Higher education - degree"
+      },
+      {
+        "codigo": "4",
+        "significado": "Educación superior: maestría",
+        "original": "Higher education - master's"
+      },
+      {
+        "codigo": "5",
+        "significado": "Educación superior: doctorado",
+        "original": "Higher education - doctorate"
+      },
+      {
+        "codigo": "6",
+        "significado": "Cursó educación superior sin terminarla",
+        "original": "Frequency of higher education"
+      },
+      {
+        "codigo": "9",
+        "significado": "12.º año de escolaridad, sin terminar",
+        "original": "12th year of schooling - not completed"
+      },
+      {
+        "codigo": "10",
+        "significado": "11.º año de escolaridad, sin terminar",
+        "original": "11th year of schooling - not completed"
+      },
+      {
+        "codigo": "12",
+        "significado": "Otro: 11.º año de escolaridad",
+        "original": "Other - 11th year of schooling"
+      },
+      {
+        "codigo": "14",
+        "significado": "10.º año de escolaridad",
+        "original": "10th year of schooling"
+      },
+      {
+        "codigo": "15",
+        "significado": "10.º año de escolaridad, sin terminar",
+        "original": "10th year of schooling - not completed"
+      },
+      {
+        "codigo": "19",
+        "significado": "Educación básica, 3.er ciclo (9.º a 11.º año) o equivalente",
+        "original": "Basic education 3rd cycle (9th/10th/11th year) or equiv."
+      },
+      {
+        "codigo": "38",
+        "significado": "Educación básica, 2.º ciclo (6.º a 8.º año) o equivalente",
+        "original": "Basic education 2nd cycle (6th/7th/8th year) or equiv."
+      },
+      {
+        "codigo": "39",
+        "significado": "Curso de especialización tecnológica",
+        "original": "Technological specialization course"
+      },
+      {
+        "codigo": "40",
+        "significado": "Educación superior: pregrado (licenciatura, 1.er ciclo)",
+        "original": "Higher education - degree (1st cycle)"
+      },
+      {
+        "codigo": "42",
+        "significado": "Curso técnico superior profesional",
+        "original": "Professional higher technical course"
+      },
+      {
+        "codigo": "43",
+        "significado": "Educación superior: maestría (2.º ciclo)",
+        "original": "Higher education - master (2nd cycle)"
+      }
+    ],
+    "Mother's qualification": [
+      {
+        "codigo": "1",
+        "significado": "Educación secundaria (12.º año) o equivalente",
+        "original": "Secondary Education - 12th Year of Schooling or Eq."
+      },
+      {
+        "codigo": "2",
+        "significado": "Educación superior: título universitario corto (bacharelato)",
+        "original": "Higher Education - Bachelor's Degree"
+      },
+      {
+        "codigo": "3",
+        "significado": "Educación superior: pregrado (licenciatura)",
+        "original": "Higher Education - Degree"
+      },
+      {
+        "codigo": "4",
+        "significado": "Educación superior: maestría",
+        "original": "Higher Education - Master's"
+      },
+      {
+        "codigo": "5",
+        "significado": "Educación superior: doctorado",
+        "original": "Higher Education - Doctorate"
+      },
+      {
+        "codigo": "6",
+        "significado": "Cursó educación superior sin terminarla",
+        "original": "Frequency of Higher Education"
+      },
+      {
+        "codigo": "9",
+        "significado": "12.º año de escolaridad, sin terminar",
+        "original": "12th Year of Schooling - Not Completed"
+      },
+      {
+        "codigo": "10",
+        "significado": "11.º año de escolaridad, sin terminar",
+        "original": "11th Year of Schooling - Not Completed"
+      },
+      {
+        "codigo": "11",
+        "significado": "7.º año (sistema antiguo)",
+        "original": "7th Year (Old)"
+      },
+      {
+        "codigo": "12",
+        "significado": "Otro: 11.º año de escolaridad",
+        "original": "Other - 11th Year of Schooling"
+      },
+      {
+        "codigo": "14",
+        "significado": "10.º año de escolaridad",
+        "original": "10th Year of Schooling"
+      },
+      {
+        "codigo": "18",
+        "significado": "Curso general de comercio",
+        "original": "General commerce course"
+      },
+      {
+        "codigo": "19",
+        "significado": "Educación básica, 3.er ciclo (9.º a 11.º año) o equivalente",
+        "original": "Basic Education 3rd Cycle (9th/10th/11th Year) or Equiv."
+      },
+      {
+        "codigo": "22",
+        "significado": "Curso técnico-profesional",
+        "original": "Technical-professional course"
+      },
+      {
+        "codigo": "26",
+        "significado": "7.º año de escolaridad",
+        "original": "7th year of schooling"
+      },
+      {
+        "codigo": "27",
+        "significado": "2.º ciclo del curso general de secundaria",
+        "original": "2nd cycle of the general high school course"
+      },
+      {
+        "codigo": "29",
+        "significado": "9.º año de escolaridad, sin terminar",
+        "original": "9th Year of Schooling - Not Completed"
+      },
+      {
+        "codigo": "30",
+        "significado": "8.º año de escolaridad",
+        "original": "8th year of schooling"
+      },
+      {
+        "codigo": "34",
+        "significado": "Desconocido",
+        "original": "Unknown"
+      },
+      {
+        "codigo": "35",
+        "significado": "No sabe leer ni escribir",
+        "original": "Can't read or write"
+      },
+      {
+        "codigo": "36",
+        "significado": "Sabe leer sin haber completado el 4.º año",
+        "original": "Can read without having a 4th year of schooling"
+      },
+      {
+        "codigo": "37",
+        "significado": "Educación básica, 1.er ciclo (4.º o 5.º año) o equivalente",
+        "original": "Basic education 1st cycle (4th/5th year) or equiv."
+      },
+      {
+        "codigo": "38",
+        "significado": "Educación básica, 2.º ciclo (6.º a 8.º año) o equivalente",
+        "original": "Basic Education 2nd Cycle (6th/7th/8th Year) or Equiv."
+      },
+      {
+        "codigo": "39",
+        "significado": "Curso de especialización tecnológica",
+        "original": "Technological specialization course"
+      },
+      {
+        "codigo": "40",
+        "significado": "Educación superior: pregrado (licenciatura, 1.er ciclo)",
+        "original": "Higher education - degree (1st cycle)"
+      },
+      {
+        "codigo": "41",
+        "significado": "Curso de estudios superiores especializados",
+        "original": "Specialized higher studies course"
+      },
+      {
+        "codigo": "42",
+        "significado": "Curso técnico superior profesional",
+        "original": "Professional higher technical course"
+      },
+      {
+        "codigo": "43",
+        "significado": "Educación superior: maestría (2.º ciclo)",
+        "original": "Higher Education - Master (2nd cycle)"
+      },
+      {
+        "codigo": "44",
+        "significado": "Educación superior: doctorado (3.er ciclo)",
+        "original": "Higher Education - Doctorate (3rd cycle)"
+      }
+    ],
+    "Father's qualification": [
+      {
+        "codigo": "1",
+        "significado": "Educación secundaria (12.º año) o equivalente",
+        "original": "Secondary Education - 12th Year of Schooling or Eq."
+      },
+      {
+        "codigo": "2",
+        "significado": "Educación superior: título universitario corto (bacharelato)",
+        "original": "Higher Education - Bachelor's Degree"
+      },
+      {
+        "codigo": "3",
+        "significado": "Educación superior: pregrado (licenciatura)",
+        "original": "Higher Education - Degree"
+      },
+      {
+        "codigo": "4",
+        "significado": "Educación superior: maestría",
+        "original": "Higher Education - Master's"
+      },
+      {
+        "codigo": "5",
+        "significado": "Educación superior: doctorado",
+        "original": "Higher Education - Doctorate"
+      },
+      {
+        "codigo": "6",
+        "significado": "Cursó educación superior sin terminarla",
+        "original": "Frequency of Higher Education"
+      },
+      {
+        "codigo": "9",
+        "significado": "12.º año de escolaridad, sin terminar",
+        "original": "12th Year of Schooling - Not Completed"
+      },
+      {
+        "codigo": "10",
+        "significado": "11.º año de escolaridad, sin terminar",
+        "original": "11th Year of Schooling - Not Completed"
+      },
+      {
+        "codigo": "11",
+        "significado": "7.º año (sistema antiguo)",
+        "original": "7th Year (Old)"
+      },
+      {
+        "codigo": "12",
+        "significado": "Otro: 11.º año de escolaridad",
+        "original": "Other - 11th Year of Schooling"
+      },
+      {
+        "codigo": "13",
+        "significado": "2.º año del curso complementario de secundaria",
+        "original": "2nd year complementary high school course"
+      },
+      {
+        "codigo": "14",
+        "significado": "10.º año de escolaridad",
+        "original": "10th Year of Schooling"
+      },
+      {
+        "codigo": "18",
+        "significado": "Curso general de comercio",
+        "original": "General commerce course"
+      },
+      {
+        "codigo": "19",
+        "significado": "Educación básica, 3.er ciclo (9.º a 11.º año) o equivalente",
+        "original": "Basic Education 3rd Cycle (9th/10th/11th Year) or Equiv."
+      },
+      {
+        "codigo": "20",
+        "significado": "Curso complementario de secundaria",
+        "original": "Complementary High School Course"
+      },
+      {
+        "codigo": "22",
+        "significado": "Curso técnico-profesional",
+        "original": "Technical-professional course"
+      },
+      {
+        "codigo": "25",
+        "significado": "Curso complementario de secundaria, sin terminar",
+        "original": "Complementary High School Course - not concluded"
+      },
+      {
+        "codigo": "26",
+        "significado": "7.º año de escolaridad",
+        "original": "7th year of schooling"
+      },
+      {
+        "codigo": "27",
+        "significado": "2.º ciclo del curso general de secundaria",
+        "original": "2nd cycle of the general high school course"
+      },
+      {
+        "codigo": "29",
+        "significado": "9.º año de escolaridad, sin terminar",
+        "original": "9th Year of Schooling - Not Completed"
+      },
+      {
+        "codigo": "30",
+        "significado": "8.º año de escolaridad",
+        "original": "8th year of schooling"
+      },
+      {
+        "codigo": "31",
+        "significado": "Curso general de administración y comercio",
+        "original": "General Course of Administration and Commerce"
+      },
+      {
+        "codigo": "33",
+        "significado": "Curso complementario de contabilidad y administración",
+        "original": "Supplementary Accounting and Administration"
+      },
+      {
+        "codigo": "34",
+        "significado": "Desconocido",
+        "original": "Unknown"
+      },
+      {
+        "codigo": "35",
+        "significado": "No sabe leer ni escribir",
+        "original": "Can't read or write"
+      },
+      {
+        "codigo": "36",
+        "significado": "Sabe leer sin haber completado el 4.º año",
+        "original": "Can read without having a 4th year of schooling"
+      },
+      {
+        "codigo": "37",
+        "significado": "Educación básica, 1.er ciclo (4.º o 5.º año) o equivalente",
+        "original": "Basic education 1st cycle (4th/5th year) or equiv."
+      },
+      {
+        "codigo": "38",
+        "significado": "Educación básica, 2.º ciclo (6.º a 8.º año) o equivalente",
+        "original": "Basic Education 2nd Cycle (6th/7th/8th Year) or Equiv."
+      },
+      {
+        "codigo": "39",
+        "significado": "Curso de especialización tecnológica",
+        "original": "Technological specialization course"
+      },
+      {
+        "codigo": "40",
+        "significado": "Educación superior: pregrado (licenciatura, 1.er ciclo)",
+        "original": "Higher education - degree (1st cycle)"
+      },
+      {
+        "codigo": "41",
+        "significado": "Curso de estudios superiores especializados",
+        "original": "Specialized higher studies course"
+      },
+      {
+        "codigo": "42",
+        "significado": "Curso técnico superior profesional",
+        "original": "Professional higher technical course"
+      },
+      {
+        "codigo": "43",
+        "significado": "Educación superior: maestría (2.º ciclo)",
+        "original": "Higher Education - Master (2nd cycle)"
+      },
+      {
+        "codigo": "44",
+        "significado": "Educación superior: doctorado (3.er ciclo)",
+        "original": "Higher Education - Doctorate (3rd cycle)"
+      }
+    ],
+    "Mother's occupation": [
+      {
+        "codigo": "0",
+        "significado": "Estudiante",
+        "original": "Student"
+      },
+      {
+        "codigo": "1",
+        "significado": "Representantes del poder legislativo y de órganos ejecutivos, directores y gerentes",
+        "original": "Representatives of the Legislative Power and Executive Bodies, Directors, Directors and Executive Managers"
+      },
+      {
+        "codigo": "2",
+        "significado": "Especialistas en actividades intelectuales y científicas",
+        "original": "Specialists in Intellectual and Scientific Activities"
+      },
+      {
+        "codigo": "3",
+        "significado": "Técnicos y profesionales de nivel intermedio",
+        "original": "Intermediate Level Technicians and Professions"
+      },
+      {
+        "codigo": "4",
+        "significado": "Personal administrativo",
+        "original": "Administrative staff"
+      },
+      {
+        "codigo": "5",
+        "significado": "Trabajadores de servicios personales, de protección y seguridad, y vendedores",
+        "original": "Personal Services, Security and Safety Workers and Sellers"
+      },
+      {
+        "codigo": "6",
+        "significado": "Agricultores y trabajadores calificados de la agricultura, la pesca y la silvicultura",
+        "original": "Farmers and Skilled Workers in Agriculture, Fisheries and Forestry"
+      },
+      {
+        "codigo": "7",
+        "significado": "Trabajadores calificados de la industria, la construcción y artesanos",
+        "original": "Skilled Workers in Industry, Construction and Craftsmen"
+      },
+      {
+        "codigo": "8",
+        "significado": "Operadores de instalaciones y máquinas, y trabajadores de montaje",
+        "original": "Installation and Machine Operators and Assembly Workers"
+      },
+      {
+        "codigo": "9",
+        "significado": "Trabajadores no calificados",
+        "original": "Unskilled Workers"
+      },
+      {
+        "codigo": "10",
+        "significado": "Profesiones de las Fuerzas Armadas",
+        "original": "Armed Forces Professions"
+      },
+      {
+        "codigo": "90",
+        "significado": "Otra situación",
+        "original": "Other Situation"
+      },
+      {
+        "codigo": "99",
+        "significado": "Sin dato (en blanco)",
+        "original": "(blank)"
+      },
+      {
+        "codigo": "122",
+        "significado": "Profesionales de la salud",
+        "original": "Health professionals"
+      },
+      {
+        "codigo": "123",
+        "significado": "Docentes",
+        "original": "teachers"
+      },
+      {
+        "codigo": "125",
+        "significado": "Especialistas en tecnologías de la información y la comunicación (TIC)",
+        "original": "Specialists in information and communication technologies (ICT)"
+      },
+      {
+        "codigo": "131",
+        "significado": "Técnicos y profesionales de nivel intermedio de ciencias e ingeniería",
+        "original": "Intermediate level science and engineering technicians and professions"
+      },
+      {
+        "codigo": "132",
+        "significado": "Técnicos y profesionales de nivel intermedio de la salud",
+        "original": "Technicians and professionals, of intermediate level of health"
+      },
+      {
+        "codigo": "134",
+        "significado": "Técnicos de nivel intermedio de servicios jurídicos, sociales, deportivos, culturales y similares",
+        "original": "Intermediate level technicians from legal, social, sports, cultural and similar services"
+      },
+      {
+        "codigo": "141",
+        "significado": "Oficinistas, secretarios en general y operadores de procesamiento de datos",
+        "original": "Office workers, secretaries in general and data processing operators"
+      },
+      {
+        "codigo": "143",
+        "significado": "Operadores de datos, contabilidad, estadística, servicios financieros y registros",
+        "original": "Data, accounting, statistical, financial services and registry-related operators"
+      },
+      {
+        "codigo": "144",
+        "significado": "Otro personal de apoyo administrativo",
+        "original": "Other administrative support staff"
+      },
+      {
+        "codigo": "151",
+        "significado": "Trabajadores de servicios personales",
+        "original": "personal service workers"
+      },
+      {
+        "codigo": "152",
+        "significado": "Vendedores",
+        "original": "sellers"
+      },
+      {
+        "codigo": "153",
+        "significado": "Trabajadores de cuidados personales y similares",
+        "original": "Personal care workers and the like"
+      },
+      {
+        "codigo": "171",
+        "significado": "Trabajadores calificados de la construcción y similares, excepto electricistas",
+        "original": "Skilled construction workers and the like, except electricians"
+      },
+      {
+        "codigo": "173",
+        "significado": "Trabajadores calificados de artes gráficas e instrumentos de precisión, joyeros, artesanos y similares",
+        "original": "Skilled workers in printing, precision instrument manufacturing, jewelers, artisans and the like"
+      },
+      {
+        "codigo": "175",
+        "significado": "Trabajadores del procesamiento de alimentos, la madera, la confección y otras industrias y oficios",
+        "original": "Workers in food processing, woodworking, clothing and other industries and crafts"
+      },
+      {
+        "codigo": "191",
+        "significado": "Trabajadores de limpieza",
+        "original": "cleaning workers"
+      },
+      {
+        "codigo": "192",
+        "significado": "Trabajadores no calificados de la agricultura, la producción animal, la pesca y la silvicultura",
+        "original": "Unskilled workers in agriculture, animal production, fisheries and forestry"
+      },
+      {
+        "codigo": "193",
+        "significado": "Trabajadores no calificados de la industria extractiva, la construcción, la manufactura y el transporte",
+        "original": "Unskilled workers in extractive industry, construction, manufacturing and transport"
+      },
+      {
+        "codigo": "194",
+        "significado": "Ayudantes de preparación de comidas",
+        "original": "Meal preparation assistants"
+      }
+    ],
+    "Father's occupation": [
+      {
+        "codigo": "0",
+        "significado": "Estudiante",
+        "original": "Student"
+      },
+      {
+        "codigo": "1",
+        "significado": "Representantes del poder legislativo y de órganos ejecutivos, directores y gerentes",
+        "original": "Representatives of the Legislative Power and Executive Bodies, Directors, Directors and Executive Managers"
+      },
+      {
+        "codigo": "2",
+        "significado": "Especialistas en actividades intelectuales y científicas",
+        "original": "Specialists in Intellectual and Scientific Activities"
+      },
+      {
+        "codigo": "3",
+        "significado": "Técnicos y profesionales de nivel intermedio",
+        "original": "Intermediate Level Technicians and Professions"
+      },
+      {
+        "codigo": "4",
+        "significado": "Personal administrativo",
+        "original": "Administrative staff"
+      },
+      {
+        "codigo": "5",
+        "significado": "Trabajadores de servicios personales, de protección y seguridad, y vendedores",
+        "original": "Personal Services, Security and Safety Workers and Sellers"
+      },
+      {
+        "codigo": "6",
+        "significado": "Agricultores y trabajadores calificados de la agricultura, la pesca y la silvicultura",
+        "original": "Farmers and Skilled Workers in Agriculture, Fisheries and Forestry"
+      },
+      {
+        "codigo": "7",
+        "significado": "Trabajadores calificados de la industria, la construcción y artesanos",
+        "original": "Skilled Workers in Industry, Construction and Craftsmen"
+      },
+      {
+        "codigo": "8",
+        "significado": "Operadores de instalaciones y máquinas, y trabajadores de montaje",
+        "original": "Installation and Machine Operators and Assembly Workers"
+      },
+      {
+        "codigo": "9",
+        "significado": "Trabajadores no calificados",
+        "original": "Unskilled Workers"
+      },
+      {
+        "codigo": "10",
+        "significado": "Profesiones de las Fuerzas Armadas",
+        "original": "Armed Forces Professions"
+      },
+      {
+        "codigo": "90",
+        "significado": "Otra situación",
+        "original": "Other Situation"
+      },
+      {
+        "codigo": "99",
+        "significado": "Sin dato (en blanco)",
+        "original": "(blank)"
+      },
+      {
+        "codigo": "101",
+        "significado": "Oficiales de las Fuerzas Armadas",
+        "original": "Armed Forces Officers"
+      },
+      {
+        "codigo": "102",
+        "significado": "Sargentos de las Fuerzas Armadas",
+        "original": "Armed Forces Sergeants"
+      },
+      {
+        "codigo": "103",
+        "significado": "Otro personal de las Fuerzas Armadas",
+        "original": "Other Armed Forces personnel"
+      },
+      {
+        "codigo": "112",
+        "significado": "Directores de servicios administrativos y comerciales",
+        "original": "Directors of administrative and commercial services"
+      },
+      {
+        "codigo": "114",
+        "significado": "Directores de hotelería, restauración, comercio y otros servicios",
+        "original": "Hotel, catering, trade and other services directors"
+      },
+      {
+        "codigo": "121",
+        "significado": "Especialistas en ciencias físicas, matemáticas, ingeniería y técnicas afines",
+        "original": "Specialists in the physical sciences, mathematics, engineering and related techniques"
+      },
+      {
+        "codigo": "122",
+        "significado": "Profesionales de la salud",
+        "original": "Health professionals"
+      },
+      {
+        "codigo": "123",
+        "significado": "Docentes",
+        "original": "teachers"
+      },
+      {
+        "codigo": "124",
+        "significado": "Especialistas en finanzas, contabilidad, organización administrativa y relaciones públicas y comerciales",
+        "original": "Specialists in finance, accounting, administrative organization, public and commercial relations"
+      },
+      {
+        "codigo": "131",
+        "significado": "Técnicos y profesionales de nivel intermedio de ciencias e ingeniería",
+        "original": "Intermediate level science and engineering technicians and professions"
+      },
+      {
+        "codigo": "132",
+        "significado": "Técnicos y profesionales de nivel intermedio de la salud",
+        "original": "Technicians and professionals, of intermediate level of health"
+      },
+      {
+        "codigo": "134",
+        "significado": "Técnicos de nivel intermedio de servicios jurídicos, sociales, deportivos, culturales y similares",
+        "original": "Intermediate level technicians from legal, social, sports, cultural and similar services"
+      },
+      {
+        "codigo": "135",
+        "significado": "Técnicos de tecnologías de la información y la comunicación",
+        "original": "Information and communication technology technicians"
+      },
+      {
+        "codigo": "141",
+        "significado": "Oficinistas, secretarios en general y operadores de procesamiento de datos",
+        "original": "Office workers, secretaries in general and data processing operators"
+      },
+      {
+        "codigo": "143",
+        "significado": "Operadores de datos, contabilidad, estadística, servicios financieros y registros",
+        "original": "Data, accounting, statistical, financial services and registry-related operators"
+      },
+      {
+        "codigo": "144",
+        "significado": "Otro personal de apoyo administrativo",
+        "original": "Other administrative support staff"
+      },
+      {
+        "codigo": "151",
+        "significado": "Trabajadores de servicios personales",
+        "original": "personal service workers"
+      },
+      {
+        "codigo": "152",
+        "significado": "Vendedores",
+        "original": "sellers"
+      },
+      {
+        "codigo": "153",
+        "significado": "Trabajadores de cuidados personales y similares",
+        "original": "Personal care workers and the like"
+      },
+      {
+        "codigo": "154",
+        "significado": "Personal de servicios de protección y seguridad",
+        "original": "Protection and security services personnel"
+      },
+      {
+        "codigo": "161",
+        "significado": "Agricultores y trabajadores calificados agrícolas y pecuarios orientados al mercado",
+        "original": "Market-oriented farmers and skilled agricultural and animal production workers"
+      },
+      {
+        "codigo": "163",
+        "significado": "Agricultores, ganaderos, pescadores, cazadores y recolectores de subsistencia",
+        "original": "Farmers, livestock keepers, fishermen, hunters and gatherers, subsistence"
+      },
+      {
+        "codigo": "171",
+        "significado": "Trabajadores calificados de la construcción y similares, excepto electricistas",
+        "original": "Skilled construction workers and the like, except electricians"
+      },
+      {
+        "codigo": "172",
+        "significado": "Trabajadores calificados de la metalurgia, la metalmecánica y similares",
+        "original": "Skilled workers in metallurgy, metalworking and similar"
+      },
+      {
+        "codigo": "174",
+        "significado": "Trabajadores calificados de electricidad y electrónica",
+        "original": "Skilled workers in electricity and electronics"
+      },
+      {
+        "codigo": "175",
+        "significado": "Trabajadores del procesamiento de alimentos, la madera, la confección y otras industrias y oficios",
+        "original": "Workers in food processing, woodworking, clothing and other industries and crafts"
+      },
+      {
+        "codigo": "181",
+        "significado": "Operadores de instalaciones fijas y máquinas",
+        "original": "Fixed plant and machine operators"
+      },
+      {
+        "codigo": "182",
+        "significado": "Trabajadores de montaje",
+        "original": "assembly workers"
+      },
+      {
+        "codigo": "183",
+        "significado": "Conductores de vehículos y operadores de equipos móviles",
+        "original": "Vehicle drivers and mobile equipment operators"
+      },
+      {
+        "codigo": "192",
+        "significado": "Trabajadores no calificados de la agricultura, la producción animal, la pesca y la silvicultura",
+        "original": "Unskilled workers in agriculture, animal production, fisheries and forestry"
+      },
+      {
+        "codigo": "193",
+        "significado": "Trabajadores no calificados de la industria extractiva, la construcción, la manufactura y el transporte",
+        "original": "Unskilled workers in extractive industry, construction, manufacturing and transport"
+      },
+      {
+        "codigo": "194",
+        "significado": "Ayudantes de preparación de comidas",
+        "original": "Meal preparation assistants"
+      },
+      {
+        "codigo": "195",
+        "significado": "Vendedores ambulantes (excepto de comida) y prestadores de servicios en la calle",
+        "original": "Street vendors (except food) and street service providers"
+      }
+    ],
+    "Displaced": [
+      {
+        "codigo": "0",
+        "significado": "No",
+        "original": "no"
+      },
+      {
+        "codigo": "1",
+        "significado": "Sí: estudia lejos de su hogar familiar",
+        "original": "yes"
+      }
+    ],
+    "Gender": [
+      {
+        "codigo": "0",
+        "significado": "Mujer",
+        "original": "female"
+      },
+      {
+        "codigo": "1",
+        "significado": "Hombre",
+        "original": "male"
+      }
+    ]
+  }
+}
