@@ -1,7 +1,7 @@
 # Plan de acción — Experimento A (conjunto de datos UCI, Portugal)
 
 **Fecha:** 21 de octubre de 2026
-**Estado:** decisiones de diseño aprobadas con la directora; pasos 0 a 6 completos. Por sugerencia de la directora (asesoría del 30 de octubre de 2026), comparación ampliada de algoritmos y balanceo, stacking y evaluación descriptiva de finalistas ejecutados (secciones 5.5 y 5.6, notebooks 5.3 y 5.4). El modelo final sigue siendo el aumento de gradiente sin balanceo de los notebooks 5.1 y 5.2 (resultados en la decisión 10). Siguiente: paso 7, interpretación (decisiones en la sección 5.4). *Actualización (10 de noviembre de 2026): el paso 7 ya está hecho (notebook 6.1), y la comparación ampliada se repitió con 10 grupos (sección 5.7) sin cambiar el modelo final.* *Actualización (11 de noviembre de 2026): desde la asesoría del 7 de noviembre, el Recall al 10 % es la métrica de presentación y Average Precision sigue siendo la de selección (sección 5.8).*
+**Estado:** decisiones de diseño aprobadas con la directora; pasos 0 a 6 completos. Por sugerencia de la directora (asesoría del 30 de octubre de 2026), comparación ampliada de algoritmos y balanceo, stacking y evaluación descriptiva de finalistas ejecutados (secciones 5.5 y 5.6, notebooks 5.3 y 5.4). El modelo final sigue siendo el aumento de gradiente sin balanceo de los notebooks 5.1 y 5.2 (resultados en la decisión 10). Siguiente: paso 7, interpretación (decisiones en la sección 5.4). *Actualización (10 de noviembre de 2026): el paso 7 ya está hecho (notebook 6.1), y la comparación ampliada se repitió con 10 grupos (sección 5.7) sin cambiar el modelo final.* *Actualización (11 de noviembre de 2026): desde la asesoría del 7 de noviembre, el Recall al 10 % es la métrica de presentación y Average Precision sigue siendo la de selección (sección 5.8).* *Actualización (17 de noviembre de 2026): versión 2 de la demostración, con aviso de error, nota SHAP visible, "Riesgo alto" con umbral fijo y carga de estudiantes nuevos (sección 5.10, Issue 66).*
 
 **Nota sobre los nombres (10 de noviembre de 2026).** Los notebooks usan desde la Issue D el glosario de `docs/revision_codigo_experimento_a.md`: Gradient Boosting (aquí "aumento de gradiente" o "potenciación de gradiente"), Random Forest ("bosque aleatorio"), Average Precision ("métrica principal" o "área bajo la curva de precisión y exhaustividad"), ROC AUC ("área ROC" o "área bajo la curva ROC"), Precision ("precisión"), Recall ("exhaustividad") y F1-score ("F1"). Este documento conserva los nombres originales como registro histórico. Los identificadores del código, como `aumento_gradiente` o `exhaustividad_10%`, no cambian.
 
@@ -78,7 +78,7 @@ Cada paso sigue el flujo de trabajo acordado: Issue → rama → notebook → Pu
 | 5 (ampliación) | Comparación ampliada de algoritmos y balanceo | `5-models/experimento_a_uci/5_3_comparacion_ampliada.ipynb` | 12 candidatos (6 algoritmos, sin balanceo y con balanceo), 25 mediciones por candidato (30 desde la sección 5.7: 10 grupos × 3 repeticiones); ganador por la regla del error estándar. Decisiones de ejecución en la sección 5.5 | 6 |
 | 6 (segunda evaluación) | Evaluación descriptiva de los finalistas en el conjunto de prueba | `5-models/experimento_a_uci/5_4_evaluacion_finalistas.ipynb` | Los candidatos empatados por la regla del error estándar, evaluados con estudiantes que nadie usó; el conjunto de prueba no elige al ganador. Decisiones de ejecución en las secciones 5.5 y 5.6 | 5 (ampliación) |
 | 7 | Interpretación | `6-interpretation/experimento_a_uci/6_1_interpretacion.ipynb` | Importancia de variables por periodo (SHAP); desempeño del modelo por separado para hombres y mujeres y discusión de equidad; 5 a 10 casos de prueba explicados. Decisiones de ejecución en la sección 5.4 | 6 (segunda evaluación) |
-| 8 | Demostración | `7-deploy/` | Aplicación de Streamlit con casos del conjunto de prueba | 7 |
+| 8 | Demostración | `7-deploy/` | Aplicación de Streamlit con casos del conjunto de prueba. *Actualización (17 de noviembre de 2026): versión 2, con carga de estudiantes nuevos (sección 5.10, Issue 66)* | 7 |
 | 9 | Informe | `8-reports/` y PLANTILLA_INFORME_FINAL | Sección del Experimento A en el informe final | 6–7 |
 | 10 | Experimento secundario (si hay tiempo) | `5-models/experimento_a_uci/5_5_objetivo_original.ipynb` | Ver sección 6 | 5 |
 
@@ -326,6 +326,28 @@ Prueba de equivalencia, el 16 de noviembre de 2026. Los 842 estudiantes de prueb
 - la tabla coincide con la de la demostración, sin el resultado real.
 
 Preparar a un estudiante solo da lo mismo que prepararlo en el lote. Las huellas sha256 de los 969 archivos de `data/` son idénticas antes y después.
+
+### 5.10 Demostración, versión 2 (Issue 66)
+
+**Contexto.** La aplicación del paso 8 (`notebooks/7-deploy/experimento_a_uci/app.py`) se ajusta para presentarla a un equipo de bienestar y se le agrega la carga de estudiantes nuevos de la sección 5.9. **Es una simulación, no un sistema de producción**, y se mantiene lo más simple posible.
+
+| Tema | Qué se hace |
+| --- | --- |
+| Posibilidad de error | Recuadro en la lista con el Recall y la Precision al 10 % y el porcentaje de desertores no detectados. Se calcula siempre con el conjunto de prueba, el único donde se sabe quién desertó, y se ve con las dos fuentes de estudiantes |
+| Explicación SHAP | Nota siempre visible en la ficha: los valores SHAP muestran lo que miró el modelo, no las causas de la deserción. El puntaje en log-odds pasa al detalle técnico |
+| Riesgo alto | Umbral fijo: el riesgo del último de los 73 llamados en la prueba (sección 5.2, decisión 5), calculado desde los datos. Se marca a todo estudiante con riesgo igual o mayor, también a los cargados, porque es más grave dejar sin marcar a un estudiante de riesgo alto que marcar una falsa alarma. Se descartó marcar el 10 % de cada lote: con lotes pequeños marca a uno o a nadie, y la marca de un estudiante dependería de los demás |
+| Carga de estudiantes nuevos | Pantalla nueva: descargar la plantilla, subirla llena y calificarla con `score_new_students` (sección 5.9). Muestra aceptados, "N de M con riesgo alto" y rechazados con su motivo. Distingue tres errores: archivo que no se puede leer, `validate` (en español, tal cual) y error interno del cálculo. Un selector en la barra lateral elige la fuente de la lista y la ficha; el resultado real solo se ofrece con la prueba |
+| Qué no se hace | No se escribe en disco ni en `data/`: la plantilla se descarga desde memoria y el archivo subido se lee en memoria. No se reentrena. `score_new_students` no cambia (sin `model=None` por ahora): el modelo se carga una vez por archivo subido |
+
+#### Resultado (Issue 66)
+
+Verificación del 17 de noviembre de 2026, con el conjunto de prueba (734 estudiantes, 39 desertores):
+
+- Posibilidad de error: Recall al 10 % de 64 % (25 de 39), Precision al 10 % de 34 % (25 de 73) y 36 % de desertores no detectados (14 de 39).
+- Riesgo alto: el umbral es 11,0 % y marca exactamente a los mismos 73 llamados, sin empates (el puesto 74 tiene 10,4 %).
+- La plantilla de ejemplo da 8 aceptados y 6 rechazados, y la lista y la ficha los muestran sin errores.
+
+Las huellas sha256 de los 969 archivos de `data/` son idénticas antes y después.
 
 ### Métricas acordadas
 
