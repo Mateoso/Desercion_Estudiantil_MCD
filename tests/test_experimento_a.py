@@ -35,8 +35,11 @@ from desercion.experimento_a.demostracion import (
     WEIGHT_BLOCK,
     build_demo_table,
     dropout_rate,
-    effects_sentence,
+    effects_lines,
+    error_notice,
     format_value,
+    high_risk_line,
+    high_risk_threshold,
     list_summary,
     risk_list,
     score_to_risk,
@@ -341,8 +344,35 @@ def test_risk_list_ordena_y_marca_el_10_por_ciento() -> None:
     assert set(ranked.loc[ranked["llamado"], "student_id"]) == expected
 
 
+def test_el_umbral_es_el_riesgo_del_ultimo_llamado_y_marca_los_empates() -> None:
+    """Sin empates marca a los mismos llamados; con empate en el umbral, también al empatado."""
+    table = build_demo_table(*synthetic_demo_inputs())
+    by_fraction = risk_list(table)
+    by_threshold = risk_list(table, threshold=high_risk_threshold(table))
+    assert by_threshold["llamado"].tolist() == by_fraction["llamado"].tolist()
+
+    tie = 0.7
+    risks = [0.1, tie, 0.05, 0.9, 0.2, tie, 0.1, 0.01, 0.05, 0.3]
+    tied = pd.DataFrame({"student_id": range(10), "riesgo": risks})
+    threshold = high_risk_threshold(tied, fraction=0.2)  # llama a 2: 0,9 y uno de los 0,7
+    assert threshold == tie
+    marked = risk_list(tied, threshold=threshold)["llamado"].sum()
+    assert marked == risks.count(0.9) + risks.count(tie)  # 3: también el otro 0,7
+
+
+def test_high_risk_line_cuenta_los_de_riesgo_alto_o_dice_que_ninguno() -> None:
+    """La línea da "N de M" con el umbral en porcentaje; si nadie lo supera, lo dice."""
+    ranked = pd.DataFrame({"llamado": [True, True, False, False, False]})
+    assert high_risk_line(ranked, 0.1096) == (
+        "2 de 5 estudiantes con riesgo alto (riesgo de 11,0 % o más)."
+    )
+    assert high_risk_line(ranked.assign(llamado=False), 0.1096) == (
+        "Ninguno de los 5 estudiantes tiene riesgo alto (riesgo de 11,0 % o más)."
+    )
+
+
 def test_list_summary_cuenta_aciertos_y_desertores_fuera_de_la_lista() -> None:
-    """Conteos del recuadro "Qué esperar de esta lista"; None sin resultado real."""
+    """Conteos del aviso "Posibilidad de error"; None sin resultado real."""
     ranked = pd.DataFrame(
         {
             "llamado": [True] * 3 + [False] * 7,
@@ -350,12 +380,43 @@ def test_list_summary_cuenta_aciertos_y_desertores_fuera_de_la_lista() -> None:
         }
     )
     assert list_summary(ranked) == {
+        "estudiantes": 10,
         "llamadas": 3,
         "desertores_llamados": 2,
         "desertores": 3,
         "desertores_fuera": 1,
     }
     assert list_summary(ranked.drop(columns="desercion")) is None
+
+
+def test_error_notice_calcula_detectados_aciertos_y_no_detectados() -> None:
+    """Recall, Precision y no detectados desde los conteos; sin desertores, "—" y otra frase."""
+    ranked = pd.DataFrame(
+        {
+            "llamado": [True] * 73 + [False] * 661,
+            "desercion": [1] * 25 + [0] * 48 + [1] * 14 + [0] * 647,
+        }
+    )
+    notice = error_notice(list_summary(ranked))
+    assert notice == {
+        "contactados": (
+            "En los datos de prueba se resalta a las 73 personas de mayor riesgo, el 10 % de la "
+            "muestra."
+        ),
+        "detectados": "64 %",
+        "detectados_conteo": "25 de 39",
+        "aciertos": "34 %",
+        "aciertos_conteo": "25 de 73",
+        "no_detectados": (
+            "Es decir, el 36 % de los desertores (14 de 39) no estaba entre los estudiantes "
+            "marcados como de riesgo alto: el modelo no pudo detectarlos."
+        ),
+    }
+    no_dropouts = error_notice(list_summary(ranked.assign(desercion=0)))
+    assert no_dropouts["detectados"] == "—"
+    assert no_dropouts["detectados_conteo"] == "0 de 0"
+    assert no_dropouts["aciertos"] == "0 %"
+    assert no_dropouts["no_detectados"] == "En los datos de prueba no hubo desertores."
 
 
 def test_student_pieces_suman_el_puntaje() -> None:
@@ -449,7 +510,7 @@ def test_weight_bars_son_proporcionales_y_sin_numeros() -> None:
     assert weight_bars(pd.Series([0.0, 0.0])) == ["", ""]
 
 
-def test_effects_sentence_usa_las_piezas_mostradas_sin_el_resto() -> None:
+def test_effects_lines_usa_las_piezas_mostradas_sin_el_resto() -> None:
     """Nombra la mayor pieza positiva y la mayor negativa; omite la mitad que no existe."""
     pieces = pd.DataFrame(
         {
@@ -459,13 +520,14 @@ def test_effects_sentence_usa_las_piezas_mostradas_sin_el_resto() -> None:
             "pieza": [0.4, -0.2, 0.9, 5.0],  # el resto es el más grande, pero no cuenta
         }
     )
-    assert effects_sentence(pieces) == (
-        "Lo que más lo subió: Nota: 12,0. Lo que más lo bajó: Programa: Enfermería (9500)."
-    )
+    assert effects_lines(pieces) == [
+        "Lo que más lo subió: Nota: 12,0.",
+        "Lo que más lo bajó: Programa: Enfermería (9500).",
+    ]
     only_up = pieces.loc[pieces["pieza"] > 0]
-    assert effects_sentence(only_up) == "Lo que más lo subió: Nota: 12,0."
+    assert effects_lines(only_up) == ["Lo que más lo subió: Nota: 12,0."]
     only_down = pieces.loc[pieces["pieza"] < 0]
-    assert effects_sentence(only_down) == "Lo que más lo bajó: Programa: Enfermería (9500)."
+    assert effects_lines(only_down) == ["Lo que más lo bajó: Programa: Enfermería (9500)."]
 
 
 def test_category_labels_tienen_los_grupos_de_la_configuracion() -> None:

@@ -357,6 +357,36 @@ Sin apariciones: `2_exploracion_inicial.ipynb`, `3_2_analisis_bivariable.ipynb`,
 - `uv run pytest` pasa con 273 pruebas y pre-commit pasa.
 - Las huellas sha256 de los 969 archivos de `data/` son idénticas antes y después. No se ejecutó ningún notebook.
 
+### Issue 66. Demostración, versión 2
+
+**Contexto.** La demostración del paso 8 se ajusta para un equipo de bienestar y suma la carga de estudiantes nuevos de la Issue 64. Es una simulación, no un sistema de producción. El detalle está en la sección 5.10 de `docs/plan_accion_experimento_a.md`.
+
+**Resultado (Issue 66, 17 de noviembre de 2026).** La aplicación tiene tres pantallas (lista, ficha y carga) y dos fuentes de estudiantes (prueba y cargados). Muestra el aviso "Posibilidad de error", la nota SHAP visible y la marca "Riesgo alto" con un umbral fijo. La lógica nueva vive en `src/` con pruebas que no necesitan Streamlit ni `data/`, y la aplicación solo presenta.
+
+| Archivo | Qué cambia |
+| --- | --- |
+| `notebooks/7-deploy/experimento_a_uci/app.py` | Textos revisados; recuadro "Posibilidad de error"; lista de prueba que empieza por los 73 de riesgo alto, con interruptor para verla completa; ficha por `student_id`, con efectos en viñetas, nota SHAP visible y el puntaje en el detalle técnico; pantalla de carga (`score_upload`); selector de fuente en la barra lateral |
+| `src/desercion/experimento_a/demostracion.py` | `list_summary` cuenta también el total de estudiantes; nuevas `error_notice` (textos del aviso), `high_risk_threshold` y `high_risk_line`; `risk_list` acepta un umbral; `effects_lines` reemplaza a `effects_sentence` |
+| `tests/test_experimento_a.py` | Pruebas del aviso (también sin desertores), del umbral (también con empates), de la línea "N de M" y de las viñetas |
+| `tests/test_demostracion_datos.py` | Con los datos de prueba, el umbral marca exactamente a los mismos 73 llamados; se salta sin `data/` |
+| `tests/test_app_demostracion.py` | Prueba de humo con `streamlit.testing` (`AppTest`); se salta sin `data/` ni el modelo |
+| `docs/plan_accion_experimento_a.md` | Sección 5.10 y notas de actualización en el encabezado y en el paso 8 |
+
+**Decisiones.**
+
+- "Riesgo alto" es un umbral fijo: el riesgo del último de los 73 llamados en la prueba, calculado desde los datos, nunca escrito a mano. Se aplica igual a los estudiantes cargados porque es más grave dejar sin marcar a un estudiante de riesgo alto que marcar una falsa alarma. Si hay empates en el umbral, se marca a todos los empatados.
+- El aviso de error se calcula siempre con la prueba, aun cuando se ven los estudiantes cargados, que no tienen resultado real.
+- Los errores del archivo se separan en tres: no se puede leer como la plantilla (mensaje con una pista), `validate` lo detiene (columnas faltantes o `student_id` repetido, en español tal cual) o falla una comprobación interna como `check_gap` (error interno, no del archivo). Para separarlos, `validate` se llama antes de `score_new_students`.
+- Cada archivo se califica una sola vez y su resultado, o su error, queda en el estado de sesión. Un archivo con error reemplaza al anterior.
+- `score_new_students` no cambia: `model=None`, para cargar el modelo una sola vez por sesión, queda como mejora opcional.
+
+**Verificación.**
+
+- `uv run pytest` pasa con 280 pruebas y pre-commit pasa.
+- Con los datos de prueba, el umbral es 11,0 % y marca exactamente a los mismos 73 llamados, sin empates. El aviso da 64 % (25 de 39), 34 % (25 de 73) y 36 % de no detectados (14 de 39).
+- Prueba de humo: la aplicación abre con la fuente de prueba; la plantilla de ejemplo subida da 8 aceptados y 6 rechazados, y la lista y la ficha de los cargados abren sin errores; un archivo que no es Excel y uno con `student_id` repetido dan su mensaje. Límite: `AppTest` no cambia entre pantallas de `st.navigation` hechas con funciones, así que cada pantalla se abre por separado (`AppTest.from_function`) con el estado de sesión puesto a mano. No prueba el menú de navegación ni el error interno.
+- Las huellas sha256 de los 969 archivos de `data/` son idénticas antes y después. No se ejecutó ningún notebook.
+
 ### Pruebas que faltan (con datos sintéticos, para que corran en la integración continua)
 
 | Módulo | Prueba |

@@ -16,12 +16,14 @@ from desercion.experimento_a.demostracion import (
     SHAP_FILE,
     VARIABLE_LABELS,
     demo_variables,
+    high_risk_threshold,
     list_summary,
     load_test_demo_table,
     risk_list,
 )
 
 PERIOD_2_TEST_STUDENTS = 734  # estudiantes de prueba en el segundo semestre (notebook 5.2)
+CALLED_TEST_STUDENTS = 73  # llamados al 10 % en la prueba (notebook 5.2)
 
 missing_files = [
     str(path) for path in (PREDICTIONS_FILE, SHAP_FILE, FEATURES_FILE) if not path.is_file()
@@ -41,11 +43,21 @@ def test_la_demostracion_reproduce_las_llamadas_del_notebook_5_2() -> None:
 
     summary = list_summary(risk_list(table))
     assert summary == {
+        "estudiantes": PERIOD_2_TEST_STUDENTS,
         "llamadas": 73,
         "desertores_llamados": 25,
         "desertores": 39,
         "desertores_fuera": 14,
     }
+
+
+def test_el_umbral_de_riesgo_alto_marca_a_los_73_llamados() -> None:
+    """Con el umbral (riesgo del llamado 73), se marca exactamente a los 73 llamados del 5.2."""
+    table = load_test_demo_table()
+    by_threshold = risk_list(table, threshold=high_risk_threshold(table))
+    by_fraction = risk_list(table)
+    assert by_threshold["llamado"].sum() == CALLED_TEST_STUDENTS
+    assert by_threshold["llamado"].tolist() == by_fraction["llamado"].tolist()
 
 
 def test_los_textos_cubren_los_programas_y_categorias_de_la_prueba() -> None:

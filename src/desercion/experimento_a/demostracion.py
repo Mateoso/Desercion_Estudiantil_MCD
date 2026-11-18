@@ -278,22 +278,22 @@ def weight_bars(pieces: pd.Series, width: int = WEIGHT_BAR_WIDTH) -> list[str]:
     return [WEIGHT_BLOCK * (max(1, round(s / largest * width)) if s > 0 else 0) for s in sizes]
 
 
-def effects_sentence(pieces: pd.DataFrame) -> str:
-    """Frase con lo que más subió y lo que más bajó el riesgo, sin la fila del resto.
+def effects_lines(pieces: pd.DataFrame) -> list[str]:
+    """Lo que más subió y lo que más bajó el riesgo, una línea por viñeta, sin la fila del resto.
 
-    Recibe la tabla de ``student_pieces``. Omite la mitad que no tenga piezas en ese sentido.
+    Recibe la tabla de ``student_pieces``. Omite la línea que no tenga piezas en ese sentido.
     """
     shown = pieces.loc[pieces["variable"] != REST_ROW]
-    parts = []
+    lines = []
     up = shown.loc[shown["pieza"] > 0]
     if len(up):
         top = up.loc[up["pieza"].idxmax()]
-        parts.append(f"Lo que más lo subió: {top['nombre']}: {top['valor_mostrado']}.")
+        lines.append(f"Lo que más lo subió: {top['nombre']}: {top['valor_mostrado']}.")
     down = shown.loc[shown["pieza"] < 0]
     if len(down):
         bottom = down.loc[down["pieza"].idxmin()]
-        parts.append(f"Lo que más lo bajó: {bottom['nombre']}: {bottom['valor_mostrado']}.")
-    return " ".join(parts)
+        lines.append(f"Lo que más lo bajó: {bottom['nombre']}: {bottom['valor_mostrado']}.")
+    return lines
 
 
 def check_gap(gap: float, message: str) -> None:
@@ -397,30 +397,90 @@ def demo_variables(columns: pd.Index) -> list[str]:
     return [str(c).removeprefix(PIECE_PREFIX) for c in columns if str(c).startswith(PIECE_PREFIX)]
 
 
-def risk_list(table: pd.DataFrame, fraction: float = CLASS_FRACTION) -> pd.DataFrame:
-    """Estudiantes ordenados de mayor a menor riesgo, con su puesto y si serían llamados.
+def risk_list(
+    table: pd.DataFrame, fraction: float = CLASS_FRACTION, threshold: float | None = None
+) -> pd.DataFrame:
+    """Estudiantes ordenados de mayor a menor riesgo, con su puesto y si tienen riesgo alto.
 
-    Usa el mismo orden y desempate de ``top_ranked`` (sección 5.2, decisión 5): los primeros
-    ``round(n · fracción)`` son exactamente los llamados del notebook 5.2.
+    Usa el mismo orden y desempate de ``top_ranked`` (sección 5.2, decisión 5). Sin
+    ``threshold``, la columna ``llamado`` marca a los primeros ``round(n · fracción)``: los
+    llamados del notebook 5.2. Con ``threshold`` (``high_risk_threshold`` de la prueba), marca a
+    todo estudiante con riesgo igual o mayor, también a los nuevos.
     """
     order = top_ranked(table["riesgo"].to_numpy(), 1.0)
     ranked = table.iloc[order].reset_index(drop=True)
     ranked.insert(0, "puesto", np.arange(1, len(ranked) + 1))
-    ranked.insert(1, "llamado", ranked["puesto"] <= round(len(ranked) * fraction))
+    if threshold is None:
+        marked = ranked["puesto"] <= round(len(ranked) * fraction)
+    else:
+        marked = ranked["riesgo"] >= threshold
+    ranked.insert(1, "llamado", marked)
     return ranked
 
 
+def high_risk_threshold(table: pd.DataFrame, fraction: float = CLASS_FRACTION) -> float:
+    """Umbral de "Riesgo alto": el riesgo del último llamado de ``risk_list``.
+
+    Se calcula con la tabla de prueba (allí, el estudiante 73) y se aplica también a los nuevos.
+    """
+    ranked = risk_list(table, fraction)
+    return float(ranked.loc[ranked["llamado"], "riesgo"].iloc[-1])
+
+
+def high_risk_line(ranked: pd.DataFrame, threshold: float) -> str:
+    """Cuántos estudiantes de la lista tienen riesgo alto ("N de M"), o que ninguno lo tiene."""
+    marked, total = int(ranked["llamado"].sum()), len(ranked)
+    level = format_percent(threshold)
+    detail = f"(riesgo de {level} o más)"
+    if marked == 0:
+        return f"Ninguno de los {total} estudiantes tiene riesgo alto {detail}."
+    return f"{marked} de {total} estudiantes con riesgo alto {detail}."
+
+
 def list_summary(ranked: pd.DataFrame) -> dict[str, int] | None:
-    """Conteos del recuadro "Qué esperar de esta lista"; ``None`` si no hay resultado real."""
+    """Conteos del aviso de error de la lista; ``None`` si no hay resultado real."""
     if "desercion" not in ranked.columns:
         return None
     called = ranked["llamado"].to_numpy(dtype=bool)
     dropped = ranked["desercion"].to_numpy() == 1
     return {
+        "estudiantes": len(ranked),
         "llamadas": int(called.sum()),
         "desertores_llamados": int((called & dropped).sum()),
         "desertores": int(dropped.sum()),
         "desertores_fuera": int((~called & dropped).sum()),
+    }
+
+
+def error_notice(summary: dict[str, int]) -> dict[str, str]:
+    """Textos del aviso "Posibilidad de error", con los conteos de ``list_summary`` en la prueba.
+
+    "detectados" es el Recall y "aciertos", la Precision de los marcados como riesgo alto. Un
+    porcentaje que no se puede calcular (sin desertores o sin marcados) sale como "—".
+    """
+    hits, called = summary["desertores_llamados"], summary["llamadas"]
+    dropped, missed = summary["desertores"], summary["desertores_fuera"]
+
+    def share(part: int, whole: int) -> str:
+        return format_percent(part / whole, decimals=0) if whole else NO_VALUE
+
+    not_detected = "En los datos de prueba no hubo desertores."
+    if dropped:
+        not_detected = (
+            f"Es decir, el {share(missed, dropped)} de los desertores ({missed} de {dropped}) no "
+            "estaba entre los estudiantes marcados como de riesgo alto: el modelo no pudo "
+            "detectarlos."
+        )
+    return {
+        "contactados": (
+            f"En los datos de prueba se resalta a las {called} personas de mayor riesgo, el "
+            f"{share(called, summary['estudiantes'])} de la muestra."
+        ),
+        "detectados": share(hits, dropped),
+        "detectados_conteo": f"{hits} de {dropped}",
+        "aciertos": share(hits, called),
+        "aciertos_conteo": f"{hits} de {called}",
+        "no_detectados": not_detected,
     }
 
 
