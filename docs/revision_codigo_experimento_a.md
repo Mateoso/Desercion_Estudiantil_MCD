@@ -387,6 +387,30 @@ Sin apariciones: `2_exploracion_inicial.ipynb`, `3_2_analisis_bivariable.ipynb`,
 - Prueba de humo: la aplicación abre con la fuente de prueba; la plantilla de ejemplo subida da 8 aceptados y 6 rechazados, y la lista y la ficha de los cargados abren sin errores; un archivo que no es Excel y uno con `student_id` repetido dan su mensaje. Límite: `AppTest` no cambia entre pantallas de `st.navigation` hechas con funciones, así que cada pantalla se abre por separado (`AppTest.from_function`) con el estado de sesión puesto a mano. No prueba el menú de navegación ni el error interno.
 - Las huellas sha256 de los 969 archivos de `data/` son idénticas antes y después. No se ejecutó ningún notebook.
 
+### Issue 78. Análisis de varianza y valores p entre los cinco finalistas
+
+**Contexto.** En la asesoría del 13 de noviembre de 2026, la directora pidió un análisis de varianza o una prueba de significancia para responder si hay diferencia real entre los mejores modelos, o si se puede elegir el más sencillo. El notebook 5.3 tenía una prueba de Friedman con los 12 candidatos, sin el stacking, y el 5.4, intervalos de cada finalista frente al elegido en la prueba, sin valor p. Las reglas se fijaron en la Issue 78 antes de calcular.
+
+**Resultado (Issue 78, 21 de noviembre de 2026).** Un notebook nuevo, el 5.5, que solo lee archivos guardados de los notebooks 5.3 y 5.4: no reentrena ni escribe en `data/`. Entre los cinco finalistas no hay diferencia significativa, ni en la prueba de Friedman (valores p de 0,701 en Average Precision y 0,809 en Recall al 10 %) ni en las 16 comparaciones de a dos frente al elegido (validación cruzada y prueba, en las dos métricas). El modelo final no cambia. El detalle está en la sección 5.8 de `docs/plan_accion_experimento_a.md`.
+
+| Archivo | Qué cambia |
+| --- | --- |
+| `notebooks/5-models/experimento_a_uci/5_5_significancia_finalistas.ipynb` | Nuevo. Datos con aserciones; mediciones por grupo; prueba de Friedman con los 5 finalistas (Tabla 1); comparaciones de a dos en la validación cruzada, con prueba t corregida y Holm (Tabla 2); comparaciones en la prueba, con remuestreo en pares, Holm y control de coherencia con el 5.4 (Tabla 3); relevancia práctica (Tabla 4); advertencias y resumen |
+| `docs/plan_accion_experimento_a.md` | Resultado de la Issue 78 en la sección 5.8, con una nota sobre los valores p aproximados que registró la Issue |
+
+**Decisiones.**
+
+- La corrección de Holm usa `statsmodels.stats.multitest.multipletests(method="holm")`, que ya estaba instalado y declarado en `pyproject.toml`. No se escribieron funciones nuevas en `src/` ni cambió `uv.lock`: el notebook usa `corrected_p_value`, `corrected_variance`, `bootstrap_p_value`, `percentile_interval`, `format_p_value` y `top_ranked` del paquete.
+- El valor puntual de la prueba se calcula como en el notebook 5.4, con `uci_finalistas_prueba.json` y `uci_prueba_modelos_predicciones.parquet`, porque el archivo de remuestreo no lo guarda. Una aserción verifica que las 8 diferencias e intervalos reproducen los del 5.4 a 3 decimales.
+- En la validación cruzada, que el valor p sea menor que 0,05 exactamente cuando el intervalo excluye el cero se exige con una aserción, porque coinciden por construcción. En la prueba (intervalo por percentiles y valor p con empates en las dos colas) no está garantizado: se reporta en la columna `coinciden` y no detiene el notebook. Coincidieron las 8.
+- Los números fijos de las aserciones tienen nombre (`TEST_STUDENTS = 734`, `TEST_DROPOUTS = 39`, `CLASS_FRACTION` y `N_FOLDS * N_REPEATS`), porque ruff marca los números sueltos en comparaciones con la regla PLR2004.
+
+**Verificación.**
+
+- Las huellas sha256 de los 969 archivos de `data/` son idénticas antes y después.
+- El notebook corre de principio a fin sobre una copia fuera del repositorio, con todas las aserciones en verde, y se guarda sin salidas.
+- `uv run pytest` pasa con 285 pruebas y pre-commit pasa, con `--all-files` y con `--files` sobre el notebook nuevo.
+
 ### Pruebas que faltan (con datos sintéticos, para que corran en la integración continua)
 
 | Módulo | Prueba |
