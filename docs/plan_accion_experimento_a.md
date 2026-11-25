@@ -80,7 +80,7 @@ Cada paso sigue el flujo de trabajo acordado: Issue → rama → notebook → Pu
 | 7 | Interpretación | `6-interpretation/experimento_a_uci/6_1_interpretacion.ipynb` | Importancia de variables por periodo (SHAP); desempeño del modelo por separado para hombres y mujeres y discusión de equidad; 5 a 10 casos de prueba explicados. Decisiones de ejecución en la sección 5.4 | 6 (segunda evaluación) |
 | 8 | Demostración | `7-deploy/` | Aplicación de Streamlit con casos del conjunto de prueba. *Actualización (17 de noviembre de 2026): versión 2, con carga de estudiantes nuevos (sección 5.10, Issue 66)* | 7 |
 | 9 | Informe | `8-reports/` y PLANTILLA_INFORME_FINAL | Sección del Experimento A en el informe final | 6–7 |
-| 10 | Experimento secundario (si hay tiempo) | `5-models/experimento_a_uci/5_5_objetivo_original.ipynb` | Ver sección 6 | 5 |
+| 10 | Experimento secundario (si hay tiempo) | Experimento secundario no ejecutado; el número 5.5 se usó para la significancia entre finalistas | Ver sección 6 | 5 |
 
 ### 5.1 Por qué se alinea la exploración (paso 4)
 
