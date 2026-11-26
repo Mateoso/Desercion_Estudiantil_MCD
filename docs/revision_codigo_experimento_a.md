@@ -447,6 +447,35 @@ Sin apariciones: `2_exploracion_inicial.ipynb`, `3_2_analisis_bivariable.ipynb`,
 - pre-commit pasa con `--all-files`, dos veces, y con `--files` sobre cada notebook modificado.
 - Las huellas sha256 de los 969 archivos de `data/` son idénticas antes y después.
 
+### Issue 86. Sensibilidad a los empates de la regla
+
+**Contexto.** La revisión como jurado del 25 de noviembre de 2026 encontró que, en la prueba, la regla de aprobación tiene 20 estudiantes empatados en el corte del 10 % y solo caben 13. Según cómo se desempaten, encuentra entre 23 y 26 de los 39 casos; con la semilla 42 encuentra 25, igual que el modelo, así que la comparación del Recall al 10 % dependía de esa semilla. Las reglas se fijaron en la Issue 86 antes de calcular. El modelo sin la variable sexo, que la revisión también planteó, quedó fuera de la Issue como limitación y trabajo futuro.
+
+**Resultado (Issue 86, 25 de noviembre de 2026).** La comparación entre el modelo y la regla en el Recall al 10 % no depende de la semilla: sin diferencia clara en la prueba y en la validación cruzada. El detalle está en la sección 5.8 de `docs/plan_accion_experimento_a.md`. Ningún resultado guardado cambia.
+
+| Archivo | Qué cambia |
+| --- | --- |
+| `src/desercion/experimento_a/metricas.py` | Función nueva `tied_hits_distribution`: distribución exacta de los casos encontrados al llamar a k = round(n · fracción), sobre todos los desempates posibles en el corte. Los estudiantes por encima del corte se llaman siempre, y los casos que entran entre los empatados siguen una hipergeométrica (`scipy.stats.hypergeom`). Sin semillas |
+| `tests/test_experimento_a.py` | Prueba nueva, `test_tied_hits_distribution_coincide_con_la_simulacion_de_top_ranked`: la distribución suma 1, coincide con 4.000 desempates al azar de `top_ranked` (diferencia menor que 0,03 en cada valor y que 0,05 en la media) y, sin empates, da un solo valor, el de `top_ranked`. Corre sin `data/` |
+| `notebooks/5-models/experimento_a_uci/5_6_sensibilidad.ipynb` | Nuevo, de solo lectura. Datos y grupos con aserciones; cómo se cuentan los empates, con la coherencia de la semilla 42; la regla en la prueba al 10 %, 20 % y 30 % (tablas 1a, 1b y 2); la regla en los 30 grupos de la validación cruzada (tablas 3 y 4); resumen (tabla 5) y lecturas |
+| `docs/plan_accion_experimento_a.md` | Resultado de la Issue 86 en la sección 5.8, con la nota de trabajo futuro sobre el modelo sin la variable sexo |
+
+**Decisiones.**
+
+- La función devuelve la distribución; el valor esperado, el mínimo y el máximo salen de ella. Se usa la misma función para la regla y para el modelo, con las predicciones ya guardadas de los notebooks 5.2 y 5.3: solo se cuentan otra vez, y la prueba no elige nada.
+- El modelo no tiene empates en ningún corte (prueba al 10 %, 20 % y 30 %, y los 30 grupos), y el notebook lo comprueba con una aserción. Aun así, la probabilidad de que la regla encuentre más, igual o menos casos combina las dos distribuciones, sin suponerlo.
+- En la validación cruzada, la regla se reconstruye en cada grupo como `approval_rule_recall` del 5.3: los registros del segundo semestre del grupo, en el orden del entrenamiento, con menos la tasa de aprobación como puntaje. Una aserción comprueba que los grupos coinciden con los de las predicciones guardadas del 5.3.
+- Las cifras de coherencia (25 casos del 5.2; 0,637 y +0,026 de −0,036 a +0,087 del 5.3) son controles de regresión copiados de esas salidas.
+- El notebook se armó con un script que copia los metadatos del kernel del notebook 5.5 y guarda las celdas como lista de líneas, igual que los demás.
+
+**Verificación.**
+
+- Coherencia con la semilla 42: la regla reproduce los 25 casos del 5.2 y el Recall promedio de 0,637 del 5.3, y la comparación del modelo frente a la regla reproduce la del 5.3.
+- El notebook corre de principio a fin sobre una copia fuera del repositorio, sin errores, y se guarda sin salidas.
+- `uv run pytest` pasa con 287 pruebas (una más que en la Issue 84: la nueva).
+- pre-commit pasa con `--all-files`, dos veces, y con `--files` sobre el notebook nuevo.
+- Las huellas sha256 de los 969 archivos de `data/` son idénticas antes y después.
+
 ### Pruebas que faltan (con datos sintéticos, para que corran en la integración continua)
 
 | Módulo | Prueba |

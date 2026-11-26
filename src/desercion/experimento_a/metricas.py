@@ -7,6 +7,7 @@ import math
 
 import numpy as np
 import pandas as pd
+from scipy.stats import hypergeom
 from scipy.stats import t as student_t
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import precision_recall_fscore_support
@@ -53,6 +54,31 @@ def top_k_metrics(
     if include_f1:
         metrics[f"f1_{label}"] = 2 * precision * recall / (precision + recall) if hits else 0.0
     return metrics
+
+
+def tied_hits_distribution(target: np.ndarray, score: np.ndarray, fraction: float) -> pd.Series:
+    """Distribución exacta de los casos encontrados al llamar a k = round(n · fracción).
+
+    Issue 86. Los estudiantes estrictamente por encima del corte (el puntaje del lugar k) se llaman
+    siempre. Entre los empatados en el corte, los cupos que quedan se reparten al azar, como hace
+    ``top_ranked`` con cualquier semilla, así que los casos que entran siguen una hipergeométrica
+    (N empatados, K casos entre ellos, m cupos). Devuelve la probabilidad de cada número total de
+    casos encontrados (el índice), sin semillas. El valor esperado es la suma del índice por su
+    probabilidad, y el mínimo y el máximo son los extremos del índice.
+    """
+    target, score = np.asarray(target), np.asarray(score, dtype=float)
+    if np.isnan(score).any():
+        raise ValueError("Hay puntajes vacíos")
+    k = round(len(score) * fraction)
+    if k == 0:
+        return pd.Series([1.0], index=[0], name="probabilidad")
+    cut = np.sort(score)[::-1][k - 1]
+    above, tied = score > cut, score == cut
+    hits_above = int(target[above].sum())
+    n_tied, cases_tied, slots = int(tied.sum()), int(target[tied].sum()), k - int(above.sum())
+    support = np.arange(max(0, slots - (n_tied - cases_tied)), min(cases_tied, slots) + 1)
+    probability = hypergeom(M=n_tied, n=cases_tied, N=slots).pmf(support)
+    return pd.Series(probability, index=hits_above + support, name="probabilidad")
 
 
 def class_metrics(
