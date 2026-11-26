@@ -24,6 +24,10 @@ from desercion.experimento_a.demostracion import (
     VALUE_PREFIX,
     load_test_demo_table,
 )
+from pipelines.feature_pipeline.perfiles_ejemplo import (
+    EXAMPLE_PROFILES_FILE,
+    build_example_profiles,
+)
 from pipelines.feature_pipeline.plantilla import EXAMPLE_ROWS, read_template, write_template
 from pipelines.feature_pipeline.preparacion import ID, ZERO_GRADE_REASON, prepare_period_2, validate
 from pipelines.inference_pipeline.inferencia import (
@@ -134,6 +138,16 @@ def test_la_tabla_es_la_de_la_demostracion_sin_desercion(
     pd.testing.assert_frame_equal(
         course_as_text(table, course),
         course_as_text(saved, course),
+        check_dtype=False,
+        check_exact=True,
+    )
+
+
+def test_los_perfiles_de_ejemplo_se_reproducen_desde_data() -> None:
+    """Issue 89: build_example_profiles, con data/, da exactamente el archivo versionado."""
+    pd.testing.assert_frame_equal(
+        build_example_profiles(),
+        pd.read_csv(EXAMPLE_PROFILES_FILE),
         check_dtype=False,
         check_exact=True,
     )

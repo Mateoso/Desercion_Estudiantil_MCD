@@ -455,6 +455,97 @@ def high_risk_threshold(table: pd.DataFrame, fraction: float = CLASS_FRACTION) -
     return float(ranked.loc[ranked["llamado"], "riesgo"].iloc[-1])
 
 
+# Página «Resumen del grupo» (Issue 89): describe al grupo cargado, sin el resultado real.
+COMPARISON_VARIABLES: Final = (
+    APPROVAL_RATE,
+    FIRST_SEMESTER_GRADE,
+    "Age at enrollment",
+)
+HISTOGRAM_STEP_POINTS: Final = 1  # tramos de 1 punto porcentual
+HISTOGRAM_CAP_POINTS: Final = 20  # el último tramo junta a los de 20 % o más
+
+
+def group_summary(total: int, ranked: pd.DataFrame, rejected: int) -> dict[str, float | None]:
+    """Cifras del grupo cargado: filas del archivo, aceptados, rechazados y riesgo alto.
+
+    Recibe el total de filas del archivo, la tabla de ``risk_list`` de los aceptados y el
+    número de rechazados. La proporción de riesgo alto es sobre los aceptados (``None`` si no hay).
+    """
+    accepted = len(ranked)
+    high = int(ranked["llamado"].sum()) if accepted else 0
+    return {
+        "estudiantes": total,
+        "aceptados": accepted,
+        "rechazados": rejected,
+        "riesgo_alto": high,
+        "proporcion_riesgo_alto": high / accepted if accepted else None,
+    }
+
+
+def risk_histogram(
+    ranked: pd.DataFrame,
+    step_points: int = HISTOGRAM_STEP_POINTS,
+    cap_points: int = HISTOGRAM_CAP_POINTS,
+) -> pd.DataFrame:
+    """Estudiantes por tramo de riesgo, en puntos porcentuales, con todos los tramos.
+
+    Tramos de ``step_points`` desde 0 hasta ``cap_points``; el último junta a los de
+    ``cap_points`` o más, para que unos pocos riesgos altos no aplasten al resto del gráfico.
+    Columnas: ``desde`` y ``hasta`` (puntos; el último tramo se dibuja con el mismo ancho),
+    ``estudiantes``, ``tramo`` (texto) y ``abierto`` (``True`` solo en el último, el de
+    ``cap_points`` o más). Con 0 aceptados, todos los tramos valen cero.
+    """
+    n_bins = cap_points // step_points
+    points = np.round(ranked["riesgo"].to_numpy(dtype=float) * 100, 9)  # sin errores de redondeo
+    index = np.minimum(np.floor(points / step_points), n_bins).astype(int)
+    counts = np.bincount(index, minlength=n_bins + 1)
+    starts = np.arange(n_bins + 1) * step_points
+    labels = [f"{start} % a {start + step_points} %" for start in starts[:-1]]
+    return pd.DataFrame(
+        {
+            "desde": starts,
+            "hasta": starts + step_points,
+            "estudiantes": counts,
+            "tramo": [*labels, f"{cap_points} % o más"],
+            "abierto": np.arange(n_bins + 1) == n_bins,
+        }
+    )
+
+
+def group_comparison(
+    ranked: pd.DataFrame, variables: tuple[str, ...] = COMPARISON_VARIABLES
+) -> pd.DataFrame:
+    """Medianas de algunas variables en los de riesgo alto y en el resto del grupo cargado.
+
+    Una fila por variable, con su nombre legible. Si un grupo no tiene estudiantes, su mediana
+    queda vacía (``NaN``). Describe al grupo: no usa el resultado real.
+    """
+    high = ranked["llamado"].to_numpy(dtype=bool) if len(ranked) else np.array([], dtype=bool)
+    rows = []
+    for variable in variables:
+        values = ranked[VALUE_PREFIX + variable].astype(float)
+        rows.append(
+            {
+                "variable": variable,
+                "nombre": VARIABLE_LABELS[variable],
+                "riesgo_alto": values[high].median() if high.any() else np.nan,
+                "resto": values[~high].median() if (~high).any() else np.nan,
+            }
+        )
+    return pd.DataFrame(rows)
+
+
+def format_median(variable: str, value: float) -> str:
+    """Texto de una mediana del resumen: porcentaje, nota con 1 decimal o edad; "—" si no hay."""
+    if pd.isna(value):
+        return NO_VALUE
+    if variable == APPROVAL_RATE:
+        return format_percent(value, decimals=0)
+    if variable == FIRST_SEMESTER_GRADE:
+        return format_number(value, 1)
+    return format_number(value, 0 if float(value).is_integer() else 1)
+
+
 RESULTS_SHEET: Final = "resultados"
 
 

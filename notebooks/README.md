@@ -31,7 +31,9 @@ notebooks/
 ├── 6-interpretation/experimento_a_uci/
 │   └── 6_1_interpretacion.ipynb
 ├── 7-deploy/experimento_a_uci/
-│   └── app.py                               # demostración en Streamlit (paso 8)
+│   ├── app.py                               # demostración en Streamlit (paso 8): navegación
+│   ├── comun.py                             # piezas comunes de las páginas
+│   └── paginas/                             # inicio.py, predecir.py y resumen.py
 ├── 8-reports/                               # vacía
 └── notebook_template.ipynb                  # plantilla para notebooks nuevos
 ```
@@ -42,6 +44,6 @@ notebooks/
 - 4.1 hace la partición en entrenamiento y prueba. Se ejecuta una sola vez: todo el experimento depende de ella.
 - Los notebooks 3.4, 4.2 y 5.1 a 6.1 usan el paquete `desercion.experimento_a` (ver `src/README.md`).
 - Los resultados se guardan en `data/06_models` y `data/07_model_output`. Si ya existen, 5.1, 5.3 y 5.4 los cargan en lugar de volver a entrenar.
-- `7-deploy/experimento_a_uci/app.py` es la demostración en Streamlit (paso 8, versión 3): una página Inicio y una página «Predecir mis estudiantes», en `paginas/`, con las piezas comunes en `comun.py`. Lee el modelo del 5.2 y los archivos guardados de la prueba (variables de 4.2, predicciones de 5.2 y SHAP de 6.1, con `desercion.experimento_a.demostracion`); no escribe en `data/`. El comando está en la sección Ejecución de `README.md`.
+- `7-deploy/experimento_a_uci/app.py` es la demostración en Streamlit (paso 8, versión 3): tres páginas en `paginas/` (Inicio, «Predecir mis estudiantes» y «Resumen del grupo»), con las piezas comunes en `comun.py`. Lee el modelo del 5.2 y los archivos guardados de la prueba (variables de 4.2, predicciones de 5.2 y SHAP de 6.1, con `desercion.experimento_a.demostracion`); no escribe en `data/`. El comando está en la sección Ejecución de `README.md`.
 - Las decisiones de diseño están en `docs/plan_accion_experimento_a.md` y `docs/decisiones_diseno_experimento_a.md`.
 - nbstripout borra las salidas al hacer commit. Para ejecutar un notebook sin modificar el repositorio: `uv run jupyter nbconvert --to notebook --execute --output-dir <carpeta> <notebook>`.

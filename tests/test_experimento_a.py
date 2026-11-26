@@ -39,11 +39,15 @@ from desercion.experimento_a.demostracion import (
     effects_lines,
     error_notice,
     format_integer,
+    format_median,
     format_value,
+    group_comparison,
+    group_summary,
     high_risk_line,
     high_risk_threshold,
     list_summary,
     results_excel,
+    risk_histogram,
     risk_list,
     score_to_risk,
     student_pieces,
@@ -531,6 +535,76 @@ def test_results_excel_tiene_una_fila_por_estudiante_en_el_orden_de_la_lista() -
         (13, 12.0, "Sí", 2),
         (11, 5.0, "No", 3),
     ]
+
+
+def synthetic_group(risks: list[float], high: list[bool]) -> pd.DataFrame:
+    """Grupo cargado inventado, con las columnas que usa la página «Resumen del grupo»."""
+    n = len(risks)
+    return pd.DataFrame(
+        {
+            "riesgo": risks,
+            "llamado": high,
+            "valor__tasa_aprobacion_1er_sem": [0.4, 0.5, 0.9, 1.0][:n],
+            "valor__Curricular units 1st sem (grade)": [10.0, 11.25, 12.5, 14.0][:n],
+            "valor__Age at enrollment": [22, 25, 19, 20][:n],
+        }
+    )
+
+
+def test_group_summary_cuenta_el_grupo_y_su_riesgo_alto() -> None:
+    """Issue 89: filas, aceptados, rechazados y riesgo alto; sin aceptados, sin proporción."""
+    group = synthetic_group([0.3, 0.12, 0.02, 0.01], [True, True, False, False])
+    assert group_summary(10, group, 6) == {
+        "estudiantes": 10,
+        "aceptados": 4,
+        "rechazados": 6,
+        "riesgo_alto": 2,
+        "proporcion_riesgo_alto": 0.5,
+    }
+    empty = synthetic_group([], [])
+    assert group_summary(6, empty, 6)["proporcion_riesgo_alto"] is None
+    assert group_summary(6, empty, 6)["riesgo_alto"] == 0
+
+
+N_HISTOGRAM_BARS = 21  # 20 tramos de 1 punto y el de 20 % o más
+
+
+def test_risk_histogram_tiene_todos_los_tramos_y_junta_los_de_20_o_mas() -> None:
+    """Issue 89: 21 tramos de 1 punto, el último con los de 20 % o más; sin aceptados, ceros."""
+    risks = [0.004, 0.0099, 0.03, 0.199, 0.20, 0.29, 0.71]
+    histogram = risk_histogram(pd.DataFrame({"riesgo": risks}))
+    assert len(histogram) == N_HISTOGRAM_BARS
+    assert histogram["estudiantes"].sum() == len(risks)
+    counts = dict(zip(histogram["desde"], histogram["estudiantes"], strict=True))
+    assert (counts[0], counts[3], counts[19], counts[20]) == (2, 1, 1, 3)
+    assert histogram["tramo"].iloc[0] == "0 % a 1 %"
+    assert histogram["tramo"].iloc[-1] == "20 % o más"
+    assert histogram["abierto"].tolist() == [False] * (N_HISTOGRAM_BARS - 1) + [True]
+    empty = risk_histogram(pd.DataFrame({"riesgo": []}))
+    assert len(empty) == N_HISTOGRAM_BARS
+    assert empty["estudiantes"].sum() == 0
+
+
+def test_group_comparison_y_format_median_con_los_casos_limite() -> None:
+    """Issue 89: medianas por grupo; sin riesgo alto, "—"; con uno solo, su valor; sin nadie, "—"."""
+    normal = group_comparison(synthetic_group([0.3, 0.12, 0.02, 0.01], [True, True, False, False]))
+    assert normal["nombre"].tolist() == [VARIABLE_LABELS[v] for v in normal["variable"]]
+    texts = [
+        (format_median(v, high), format_median(v, rest))
+        for v, high, rest in normal[["variable", "riesgo_alto", "resto"]].itertuples(index=False)
+    ]
+    assert texts == [("45 %", "95 %"), ("10,6", "13,2"), ("23,5", "19,5")]  # 13,25 da 13,2
+
+    none_high = group_comparison(synthetic_group([0.05, 0.02], [False, False]))
+    assert none_high["riesgo_alto"].isna().all()
+    assert format_median("Age at enrollment", none_high["riesgo_alto"].iloc[2]) == "—"
+
+    one_high = group_comparison(synthetic_group([0.4, 0.02, 0.01], [True, False, False]))
+    assert one_high["riesgo_alto"].tolist() == [0.4, 10.0, 22.0]
+    assert format_median("Age at enrollment", 22.0) == "22"
+
+    nobody = group_comparison(synthetic_group([], []))
+    assert nobody[["riesgo_alto", "resto"]].isna().all().all()
 
 
 def test_format_integer_usa_punto_de_miles() -> None:

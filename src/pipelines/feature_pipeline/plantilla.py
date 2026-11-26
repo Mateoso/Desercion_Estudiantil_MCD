@@ -6,7 +6,10 @@ Simula el archivo que llenaría una oficina de bienestar: una hoja de instruccio
 Los menús y las reglas numéricas de Excel solo ayudan a llenar la
 hoja (se saltan pegando valores); el chequeo que cuenta es ``preparacion.validate``.
 
-Las filas de ejemplo son inventadas y sirven de archivo sintético para las pruebas y la demo.
+Las filas de ejemplo (Issue 89) son 100 perfiles reales del conjunto público de la UCI
+(Realinho y colaboradores, 2022), con identificadores inventados, leídos del archivo versionado
+de ``perfiles_ejemplo``, y 6 filas inventadas con errores a propósito. Sirven para las pruebas y
+la demo, y no necesitan ``data/``.
 """
 
 from collections.abc import Mapping, Sequence
@@ -21,6 +24,7 @@ from openpyxl.worksheet.datavalidation import DataValidation
 from openpyxl.worksheet.worksheet import Worksheet
 
 from desercion.experimento_a.datos import DATA_DIR
+from pipelines.feature_pipeline.perfiles_ejemplo import EXAMPLE_PROFILES_FILE
 from pipelines.feature_pipeline.preparacion import (
     APPROVED_1ST,
     ENROLLED_1ST,
@@ -49,7 +53,7 @@ WHOLE_NUMBER_COLUMNS: Final = [
     "Curricular units 1st sem (without evaluations)",
 ]
 
-# Estudiante inventado de base; cada fila de ejemplo cambia algunos valores.
+# Estudiante inventado de base; cada fila con errores cambia algunos valores.
 BASE_EXAMPLE: Final[dict[str, Any]] = {
     "Marital status": 1,
     "Application mode": 1,
@@ -75,61 +79,8 @@ BASE_EXAMPLE: Final[dict[str, Any]] = {
     "Inflation rate": 1.4,
     "GDP": 1.74,
 }
-_CHANGES: Final[dict[int, dict[str, Any]]] = {
-    # Válidas
-    900001: {},
-    900002: {
-        "Gender": 1,
-        "Course": 9119,
-        "Age at enrollment": 24,
-        "Application mode": 39,
-        "Marital status": 2,
-        APPROVED_1ST: 3,
-        GRADE_1ST: 11.2,
-    },
-    900003: {
-        "Course": 9147,
-        "Previous qualification (grade)": 133.1,
-        "Mother's qualification": 34,
-        APPROVED_1ST: 5,
-        GRADE_1ST: 12.0,
-    },
-    900004: {
-        "Course": 9254,
-        "Application mode": 2,
-        "Curricular units 1st sem (credited)": 2,
-        "Curricular units 1st sem (without evaluations)": 1,
-        EVALUATIONS_1ST: 8,
-        APPROVED_1ST: 2,
-        GRADE_1ST: 10.5,
-    },
-    900005: {
-        "Course": 9991,
-        "Age at enrollment": 32,
-        "Marital status": 4,
-        "Application mode": 39,
-        "Father's occupation": 0,
-        ENROLLED_1ST: 5,
-        EVALUATIONS_1ST: 5,
-        APPROVED_1ST: 1,
-        GRADE_1ST: 10.0,
-    },
-    900006: {
-        "Course": 9853,
-        "Gender": 1,
-        "Displaced": 0,
-        "Admission grade": 160.0,
-        GRADE_1ST: 14.8,
-    },
-    900007: {"Course": 33, APPROVED_1ST: 4, GRADE_1ST: 12.4},
-    900008: {
-        "Course": 9773,
-        "Application mode": 17,
-        "Mother's occupation": 122,
-        EVALUATIONS_1ST: 6,
-        GRADE_1ST: 15.6,
-    },
-    # Inválidas: una por cada tipo de motivo de preparacion.validate
+# Inválidas: una por cada tipo de motivo de preparacion.validate
+_ERROR_CHANGES: Final[dict[int, dict[str, Any]]] = {
     900009: {"Admission grade": None},  # celda vacía
     900010: {"Age at enrollment": "diecinueve"},  # valor no numérico
     900011: {"Course": 171},  # código fuera de la lista (programa excluido)
@@ -137,13 +88,29 @@ _CHANGES: Final[dict[int, dict[str, Any]]] = {
     900013: {APPROVED_1ST: 0, GRADE_1ST: 0.0},  # nota 0 en el primer semestre
     900014: {ENROLLED_1ST: 0, EVALUATIONS_1ST: 0, APPROVED_1ST: 0},  # 0 materias inscritas
 }
-EXAMPLE_ROWS: Final = [{ID: sid, **BASE_EXAMPLE, **changes} for sid, changes in _CHANGES.items()]
+ERROR_EXAMPLE_ROWS: Final = [
+    {ID: sid, **BASE_EXAMPLE, **changes} for sid, changes in _ERROR_CHANGES.items()
+]
+
+
+def read_example_profiles() -> list[dict[str, Any]]:
+    """Los 100 perfiles reales de prueba del archivo versionado (Issue 89), uno por fila."""
+    profiles = pd.read_csv(EXAMPLE_PROFILES_FILE)
+    return [
+        {str(column): value for column, value in row.items()} for row in profiles.to_dict("records")
+    ]
+
+
+EXAMPLE_PROFILE_ROWS: Final = read_example_profiles()
+EXAMPLE_ROWS: Final = [*EXAMPLE_PROFILE_ROWS, *ERROR_EXAMPLE_ROWS]
+_PROFILE_IDS: Final = [row[ID] for row in EXAMPLE_PROFILE_ROWS]
+_ERROR_IDS: Final = [row[ID] for row in ERROR_EXAMPLE_ROWS]
 
 INSTRUCTIONS: Final = [
     "Plantilla para cargar estudiantes nuevos (simulación con datos públicos de la UCI)",
     "",
-    "Para qué sirve: calcular el riesgo de que cada estudiante deserte en el segundo "
-    "semestre, con los datos que hay al cerrar el primer semestre.",
+    "Para qué sirve: calcular el riesgo de abandono académico temprano de cada estudiante en el "
+    "segundo semestre, con los datos que hay al cerrar el primer semestre.",
     "",
     "Cómo llenarla",
     "1. Escriba un estudiante por fila en la hoja «estudiantes». No cambie los nombres ni el "
@@ -164,12 +131,14 @@ INSTRUCTIONS: Final = [
     "Qué pasa después",
     "- El programa vuelve a revisar todo, porque al pegar valores Excel no revisa las listas.",
     "- Las filas con problemas no se califican: se devuelven con el motivo, para corregirlas.",
-    "- Un estudiante con nota 0 en el primer semestre no se califica: el modelo lo considera "
-    "desertor del primer semestre.",
-    "- El riesgo es una guía para priorizar llamadas, no un diagnóstico.",
+    "- Un estudiante con nota 0 en el primer semestre no se califica: el diseño lo trata como "
+    "abandono académico temprano del periodo 1.",
+    "- El riesgo es una guía para priorizar el contacto, no un diagnóstico.",
     "",
-    "Filas de ejemplo: los student_id 900001 a 900014 son inventados, y los seis últimos "
-    "tienen errores a propósito. Bórrelos antes de cargar estudiantes reales.",
+    f"Filas de ejemplo: los student_id {min(_PROFILE_IDS)} a {max(_PROFILE_IDS)} son perfiles "
+    "reales del conjunto público de la UCI (Realinho y colaboradores, 2022), con identificadores "
+    f"inventados. Los student_id {min(_ERROR_IDS)} a {max(_ERROR_IDS)} son inventados y tienen "
+    "errores a propósito. Bórrelos antes de cargar estudiantes reales.",
 ]
 
 

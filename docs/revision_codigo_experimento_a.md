@@ -516,6 +516,48 @@ Sin apariciones: `2_exploracion_inicial.ipynb`, `3_2_analisis_bivariable.ipynb`,
 - La revisión visual del autor quedó aprobada.
 - Las huellas sha256 de los 969 archivos de `data/` son idénticas antes y después.
 
+### Issue 89. Demostración: resumen del grupo y plantilla con 100 perfiles de ejemplo
+
+**Contexto.** En la revisión de la demostración, la directora pidió una página con un resumen descriptivo del grupo que el usuario carga y una plantilla con más perfiles de ejemplo, para mostrar un grupo realista. Las decisiones se fijaron en la Issue 89 antes de programar.
+
+**Resultado (Issue 89, 26 de noviembre de 2026).** La plantilla trae 106 filas: 100 perfiles reales del conjunto de prueba, con identificadores inventados, y las 6 filas con errores de siempre. La app tiene una tercera página, «Resumen del grupo». El modelo, la validación del archivo, la preparación, la inferencia y el umbral no cambian. El detalle está en la sección 5.12 de `docs/plan_accion_experimento_a.md`.
+
+| Archivo | Qué cambia |
+| --- | --- |
+| `conf/data_preparation/perfiles_ejemplo_uci.csv` | Nuevo: los 100 perfiles (ids 100001 a 100100) con las 24 columnas de la plantilla, tal como vienen en el CSV de la UCI |
+| `src/pipelines/feature_pipeline/perfiles_ejemplo.py` | Nuevo: `build_example_profiles`, el generador de una sola vez (muestra estratificada por el grupo de riesgo del 5.2, semilla 42), que lee `data/` sin escribir en ella |
+| `src/pipelines/feature_pipeline/plantilla.py` | Las filas de ejemplo salen del CSV (`read_example_profiles`, `EXAMPLE_PROFILE_ROWS`) más las 6 con errores (`ERROR_EXAMPLE_ROWS`); se quitan las 8 válidas inventadas. La hoja «instrucciones» usa los términos del informe y su nota de las filas de ejemplo cita la fuente |
+| `src/desercion/experimento_a/demostracion.py` | Nuevas y sin Streamlit: `group_summary`, `risk_histogram` (con la columna `abierto` del último tramo), `group_comparison`, `format_median` y `COMPARISON_VARIABLES` |
+| `notebooks/7-deploy/experimento_a_uci/paginas/resumen.py` | Nuevo: la página «Resumen del grupo», que solo dibuja |
+| `notebooks/7-deploy/experimento_a_uci/comun.py` | `SUMMARY_PAGE`, `SUMMARY_TITLE`, las notas del histograma y de la comparación, los dos tonos de azul y `risk_chart` (altair) |
+| `notebooks/7-deploy/experimento_a_uci/app.py` | La tercera página en `st.navigation` |
+| `notebooks/7-deploy/experimento_a_uci/paginas/inicio.py` | El paso 1 del manual describe las 106 filas; el paso 4 menciona «Resumen del grupo», con su enlace |
+| `notebooks/7-deploy/experimento_a_uci/paginas/predecir.py` | En el paso 3, el enlace "Ver el resumen del grupo" |
+| `tests/test_experimento_a.py` | Las cuatro funciones nuevas, con 0 aceptados, ninguno de riesgo alto y uno solo |
+| `tests/test_app_demostracion.py` | La plantilla de ejemplo da 100 aceptados, 6 rechazados y 10 de riesgo alto. El resumen sin archivo, con un archivo que dio error, con la plantilla de ejemplo (cifras y medianas) y al volver desde Predecir; los tres casos límite; los enlaces de Inicio y de Predecir; se salta sin `data/` |
+| `tests/test_preparacion_estudiantes_nuevos.py` | Los 100 perfiles tienen sus ids y `validate` los acepta; la prueba del id repetido toma el primer id de ejemplo |
+| `tests/test_equivalencia_estudiantes_nuevos.py` | El CSV versionado se reproduce desde `data/`; se salta sin `data/` |
+| `README.md` y `notebooks/README.md` | Las frases que describían la demostración con dos páginas; el árbol de `7-deploy/` con `comun.py` y `paginas/` |
+| `docs/plan_accion_experimento_a.md` | Sección 5.12 |
+
+**Decisiones.**
+
+- La muestra se estratifica por el grupo de riesgo guardado del 5.2 (10 de los 73 de riesgo alto y 90 de los otros 661), no por el resultado real: con un sorteo simple de 100 salían solo 5 de riesgo alto.
+- Los perfiles se guardan en un CSV versionado para que la plantilla se arme sin `data/` en la integración continua. El conjunto de la UCI tiene licencia CC BY 4.0, y la plantilla y la página Inicio citan la fuente.
+- Los cálculos del resumen están en `demostracion.py`, sin Streamlit, para probarlos con datos sintéticos; la página solo dibuja.
+- El histograma usa tramos de 1 punto hasta el 20 % y uno de "20 % o más": con tramos de 2,5 puntos, la primera barra tenía 63 de los 100 estudiantes. Se dibuja con altair, que ya viene con Streamlit, así que `uv.lock` no cambia.
+- Corrección del histograma tras la revisión visual: las barras se dibujaban como rayas a la altura del conteo y el eje vertical llegaba a −5. Ahora las barras se rellenan desde 0 (`y2 = 0`), el eje vertical empieza en 0 con marcas enteras, el horizontal marca "0 %", "5 %", "10 %", "15 %" y "20 %", y el tramo abierto va en un tono más claro del mismo azul, con su rótulo "20 % o más" encima, lejos de la línea del umbral.
+- La comparación usa tres variables: materias aprobadas y nota promedio del primer semestre, y edad al ingresar. Se descartaron la vía de ingreso, la nota de admisión (casi no difiere entre los grupos) y el sexo (variable sensible).
+
+**Verificación.**
+
+- Con la plantilla de ejemplo: 106 filas, 100 aceptados, 6 rechazados y 10 de riesgo alto, los mismos 10 del grupo de riesgo alto del 5.2, con el riesgo guardado del 5.2 (diferencia máxima de 0). `build_example_profiles` reproduce exactamente el CSV versionado.
+- La prueba de humo cubre las tres páginas y los enlaces entre ellas, sin ninguna prueba saltada.
+- `uv run pytest` pasa con 306 pruebas (12 más que en la Issue 83); solo se saltan, en la integración continua, las que necesitan `data/`.
+- pre-commit pasa con `--all-files`, dos veces, y con `--files` sobre los archivos nuevos.
+- La revisión visual del autor quedó aprobada, después de la corrección del histograma.
+- Las huellas sha256 de los 969 archivos de `data/` son idénticas antes y después.
+
 ### Pruebas que faltan (con datos sintéticos, para que corran en la integración continua)
 
 | Módulo | Prueba |
