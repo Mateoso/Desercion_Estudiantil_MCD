@@ -10,6 +10,8 @@ from comun import (
     HIGH_RISK,
     PREDICT_PAGE,
     PREDICT_TITLE,
+    SUMMARY_PAGE,
+    SUMMARY_TITLE,
     TECHNICAL_DETAIL,
     error_box,
     model_description,
@@ -18,11 +20,17 @@ from comun import (
 )
 
 from desercion.experimento_a.demostracion import format_integer, format_number, format_percent
-from pipelines.feature_pipeline.plantilla import EXAMPLE_ROWS
+from pipelines.feature_pipeline.plantilla import (
+    ERROR_EXAMPLE_ROWS,
+    EXAMPLE_PROFILE_ROWS,
+    EXAMPLE_ROWS,
+)
 
 figures = test_figures()
 model = model_description()
 n_examples = len(EXAMPLE_ROWS)
+n_profiles = len(EXAMPLE_PROFILE_ROWS)  # perfiles reales de prueba (Issue 89)
+n_error_rows = len(ERROR_EXAMPLE_ROWS)  # filas inventadas con errores a propósito
 n_variables = int(model["variables"])
 n_student_variables = int(model["variables_del_estudiante"])
 n_moment_variables = n_variables - n_student_variables
@@ -47,8 +55,9 @@ st.header("2. Manual de uso")
 st.markdown(
     f"1. **Descargue la plantilla.** En «{PREDICT_TITLE}», use el botón «Descargar la "
     "plantilla de Excel». Recibirá un archivo con instrucciones, una hoja para los estudiantes "
-    f"y una hoja con el significado de cada código; trae {n_examples} filas de ejemplo "
-    "inventadas.\n"
+    f"y una hoja con el significado de cada código; trae {n_examples} filas de ejemplo: "
+    f"{n_profiles} perfiles reales del conjunto público de la UCI (Realinho y colaboradores, "
+    f"2022), con identificadores inventados, y {n_error_rows} con errores a propósito.\n"
     "2. **Llénela o use el ejemplo.** Escriba un estudiante por fila en la hoja «estudiantes», "
     "con los datos que hay al cerrar el primer semestre. Para probar la aplicación, puede "
     "subirla tal como viene.\n"
@@ -58,9 +67,10 @@ st.markdown(
     "4. **Revise la lista y las fichas.** Verá a sus estudiantes ordenados de mayor a menor "
     f"riesgo, con la etiqueta «{HIGH_RISK}» en los que conviene contactar primero. Al "
     "seleccionar un estudiante, su ficha aparece debajo, y los resultados se pueden descargar "
-    "en Excel."
+    f"en Excel. Para ver el grupo completo, abra «{SUMMARY_TITLE}»."
 )
 st.page_link(PREDICT_PAGE, label=f"Ir a «{PREDICT_TITLE}»")
+st.page_link(SUMMARY_PAGE, label=f"Ir a «{SUMMARY_TITLE}»")
 
 st.header("3. El modelo")
 st.markdown(

@@ -395,6 +395,34 @@ Verificación del 26 de noviembre de 2026:
 
 Las huellas sha256 de los 969 archivos de `data/` son idénticas antes y después.
 
+### 5.12 Demostración: resumen del grupo y plantilla con 100 perfiles (Issue 89)
+
+**Contexto.** En la revisión de la demostración, la directora pidió una página con un resumen descriptivo del grupo que el usuario carga (no de los estudiantes de prueba) y una plantilla con más perfiles de ejemplo, para que la demostración muestre un grupo realista. **Sigue siendo una simulación, no un sistema de producción.**
+
+| Tema | Qué se hace |
+| --- | --- |
+| Plantilla con 100 perfiles | 100 estudiantes reales del conjunto de prueba al cerrar el primer semestre (734), con identificadores inventados del 100001 al 100100, más las 6 filas inventadas con errores de siempre (del 900009 al 900014): 106 filas. Se usan los de prueba porque el modelo no los vio, así que su riesgo es el que daría a un estudiante nuevo. Las 8 filas válidas inventadas de la versión anterior (del 900001 al 900008) desaparecen |
+| Muestra estratificada | Por el grupo de riesgo guardado del notebook 5.2, no por el resultado real. El grupo de riesgo alto son los 73 primeros según `modelo_A` al llamar al 10 % con `top_ranked`, y el resto, los otros 661. Con un solo `np.random.default_rng(42)` se sortean, sin reemplazo, primero 10 del grupo de riesgo alto y luego 90 del resto. Así la muestra conserva el 10 % de riesgo alto de la prueba: con un sorteo simple de 100 al azar salían solo 5 de riesgo alto |
+| Archivo y generador | Los perfiles se guardan en `conf/data_preparation/perfiles_ejemplo_uci.csv`, versionado, con `student_id` y las 23 columnas de la plantilla, tal como vienen en el CSV original de la UCI. Se generó una sola vez con `src/pipelines/feature_pipeline/perfiles_ejemplo.py` (`build_example_profiles`), que lee `data/` sin escribir en ella. La plantilla lee el CSV, así que se arma sin `data/` en la integración continua |
+| Licencia y nota | El conjunto de la UCI tiene licencia CC BY 4.0, que permite redistribuirlo con atribución. La hoja «instrucciones» y el paso 1 del manual de Inicio dicen que son "perfiles reales del conjunto público de la UCI (Realinho y colaboradores, 2022), con identificadores inventados" |
+| Página «Resumen del grupo» | Tercera página de la navegación (`paginas/resumen.py`), con enlaces desde el manual de Inicio y desde el paso 3 de Predecir. Usa la carga guardada en la sesión; sin archivo, o si el último dio error, muestra un mensaje con el enlace a Predecir. Arriba: estudiantes en el archivo, aceptados, rechazados y riesgo alto, con su porcentaje de los aceptados. Luego, la distribución del riesgo y la comparación de los de riesgo alto con el resto. Solo describe al grupo cargado y nunca usa el resultado real. Los cálculos están en funciones de `demostracion.py` sin Streamlit (`group_summary`, `risk_histogram`, `group_comparison` y `format_median`), probadas también con 0 aceptados, ninguno de riesgo alto y uno solo |
+| Histograma | Tramos de 1 punto porcentual hasta el 20 % y una última barra con "20 % o más", dibujados con altair (ya instalado con Streamlit, así que `uv.lock` no cambia), con la línea del umbral de "Riesgo alto" rotulada. Con tramos de 2,5 puntos de 0 a 100 %, la primera barra tenía 63 de los 100 estudiantes y 25 de las 40 barras quedaban vacías; con tramos de 1 punto, la barra mayor tiene 31 estudiantes y se ve el detalle alrededor del umbral. Corrección tras la revisión visual: las barras se rellenan desde 0 (`y2 = 0`), el eje vertical empieza en 0 con marcas enteras, el horizontal marca "0 %", "5 %", "10 %", "15 %" y "20 %", y el tramo abierto va en un tono más claro del mismo azul, con su rótulo "20 % o más" encima |
+| Comparación | Medianas de tres variables en los de riesgo alto y en el resto, con el tamaño de cada grupo en el encabezado: materias aprobadas en el primer semestre (la de mayor peso SHAP en el segundo semestre, notebook 6.1), nota promedio del primer semestre y edad al ingresar (la variable de ingreso de mayor peso SHAP). Se descartaron la vía de ingreso, al revisar la propuesta; la nota de admisión, porque casi no difiere entre los grupos (124,75 frente a 126,20) y su peso SHAP es bajo, y el sexo, por ser una variable sensible (el modelo sin sexo queda como trabajo futuro). Una nota dice que la tabla describe al grupo y que, con pocos estudiantes de riesgo alto, sus cifras cambian mucho |
+| Hoja «instrucciones» | Términos del informe: "riesgo de abandono académico temprano", "el diseño lo trata como abandono académico temprano del periodo 1" (como el motivo de rechazo) y "priorizar el contacto" |
+| Qué no cambia | El modelo, la validación, la preparación, la inferencia y el umbral de "Riesgo alto". Las páginas Inicio y Predecir solo cambian en las cifras de la plantilla y en los enlaces a la página nueva. No se escribe en `data/` ni cambia `uv.lock` |
+
+#### Resultado (Issue 89)
+
+Verificación del 26 de noviembre de 2026:
+
+- Plantilla de ejemplo: 106 filas, 100 aceptados, 6 rechazados con su motivo y 10 de riesgo alto, que son exactamente los 10 del grupo de riesgo alto del 5.2. El riesgo de los 100 coincide con el guardado del 5.2 (diferencia máxima de 0). Solo como control, porque la app no lo muestra: entre los 100 hay 6 casos reales, 4 de ellos entre los de riesgo alto.
+- `build_example_profiles` reproduce exactamente el CSV versionado, y sus filas son las del CSV original de la UCI.
+- Resumen del grupo con la plantilla de ejemplo: riesgo mediano de 1,98 % y 7 estudiantes en la barra de "20 % o más". Medianas de los de riesgo alto (10) frente al resto (90): materias aprobadas en el primer semestre, 40 % frente a 94 %; nota promedio del primer semestre, 10,6 frente a 12,8; edad al ingresar, 22 frente a 20.
+- La página no se rompe con 0 aceptados, sin ningún estudiante de riesgo alto ni con uno solo.
+- La revisión visual del autor quedó aprobada, después de la corrección del histograma.
+
+Las huellas sha256 de los 969 archivos de `data/` son idénticas antes y después.
+
 ### Métricas acordadas
 
 - Área bajo la curva de precisión y exhaustividad (métrica principal, por el desbalance), comparada contra la tasa base.

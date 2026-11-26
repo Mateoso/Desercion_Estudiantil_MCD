@@ -13,6 +13,7 @@ sobreviven al cambiar de página.
 import io
 from typing import Any, BinaryIO
 
+import altair as alt
 import pandas as pd
 import streamlit as st
 
@@ -37,6 +38,19 @@ from pipelines.inference_pipeline.inferencia import describe_model_a, score_new_
 HOME_PAGE = "paginas/inicio.py"
 PREDICT_PAGE = "paginas/predecir.py"
 PREDICT_TITLE = "Predecir mis estudiantes"
+SUMMARY_PAGE = "paginas/resumen.py"
+SUMMARY_TITLE = "Resumen del grupo"
+HISTOGRAM_NOTE = (
+    "Cada barra cuenta a los estudiantes con un riesgo en ese tramo de 1 punto; la última reúne "
+    "a los de 20 % o más. La línea marca el umbral de «Riesgo alto», el mismo de la lista."
+)
+COMPARISON_NOTE = (
+    "Mediana de cada grupo. Describe al grupo cargado: que los de riesgo alto tengan otros "
+    "valores no significa que esas variables provoquen el abandono académico temprano. Con "
+    "pocos estudiantes de riesgo alto, estas cifras cambian mucho de un grupo a otro."
+)
+BAR_COLOR = "#4c78a8"  # azul por defecto de Vega-Lite
+OPEN_BAR_COLOR = "#9ecae9"  # el mismo azul, más claro: el tramo abierto (20 % o más)
 HIGH_RISK = "Riesgo alto"
 TECHNICAL_DETAIL = "Detalle técnico (para el equipo de análisis)"
 CLASS_SHARE = format_percent(CLASS_FRACTION, decimals=0)  # "10 %"
@@ -156,6 +170,53 @@ def error_box() -> None:
         hits.caption(notice["aciertos_conteo"])
         st.write(notice["no_detectados"])
         st.caption(notice["contactados"])
+
+
+def risk_chart(histogram: pd.DataFrame, threshold: float) -> alt.LayerChart:
+    """Histograma del riesgo del grupo (``risk_histogram``) con la línea del umbral rotulada.
+
+    Barras rellenas desde 0; el tramo abierto (``abierto``, el de 20 % o más) va en un tono más
+    claro del mismo azul y con su rótulo encima. El eje vertical empieza en 0, con marcas enteras.
+    """
+    last = int(histogram["hasta"].max())
+    ticks = list(range(0, last, 5))
+    base = alt.Chart(histogram)
+    bars = base.mark_bar().encode(
+        x=alt.X(
+            "desde:Q",
+            title="Riesgo estimado",
+            scale=alt.Scale(domain=[0, last]),
+            axis=alt.Axis(values=ticks, format="d", labelExpr="datum.label + ' %'"),
+        ),
+        x2="hasta:Q",
+        y=alt.Y(
+            "estudiantes:Q",
+            title="Estudiantes",
+            scale=alt.Scale(domainMin=0),
+            axis=alt.Axis(format="d", tickMinStep=1),
+        ),
+        y2=alt.datum(0),
+        color=alt.condition("datum.abierto", alt.value(OPEN_BAR_COLOR), alt.value(BAR_COLOR)),
+        tooltip=[
+            alt.Tooltip("tramo:N", title="Tramo"),
+            alt.Tooltip("estudiantes:Q", title="Estudiantes"),
+        ],
+    )
+    open_label = (
+        base.transform_filter("datum.abierto")
+        .mark_text(align="right", baseline="bottom", dy=-3)
+        .encode(x="hasta:Q", y="estudiantes:Q", text="tramo:N")
+    )
+    line = pd.DataFrame(
+        {"umbral": [threshold * 100], "rotulo": [f"{HIGH_RISK}: {format_percent(threshold)}"]}
+    )
+    rule = alt.Chart(line).mark_rule(strokeDash=[4, 4]).encode(x="umbral:Q")
+    label = (
+        alt.Chart(line)
+        .mark_text(align="left", baseline="top", dx=4, dy=4)
+        .encode(x="umbral:Q", y=alt.value(0), text="rotulo:N")
+    )
+    return alt.layer(bars, open_label, rule, label)
 
 
 def score_upload(file: BinaryIO) -> dict[str, Any]:

@@ -16,6 +16,7 @@ from comun import (
     RISK_NOTE,
     RISK_TABLE,
     SELECTED,
+    SUMMARY_PAGE,
     TEMPLATE_NAME,
     XLSX_MIME,
     high_risk_threshold,
@@ -106,6 +107,7 @@ st.download_button(
     file_name=RESULTS_NAME,
     mime=XLSX_MIME,
 )
+st.page_link(SUMMARY_PAGE, label="Ver el resumen del grupo")
 
 selected = st.session_state.get(SELECTED)
 if selected is not None and selected in set(ranked["student_id"]):

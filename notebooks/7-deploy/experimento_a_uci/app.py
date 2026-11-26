@@ -4,11 +4,12 @@ Se ejecuta con:
 
     uv run streamlit run notebooks/7-deploy/experimento_a_uci/app.py --browser.gatherUsageStats false
 
-Dos páginas, cada una en su archivo de ``paginas/``:
+Tres páginas, cada una en su archivo de ``paginas/``:
 
 - **Inicio** (``paginas/inicio.py``, la página por defecto): qué es, manual de uso, el modelo,
   la configuración, la posibilidad de error y cómo leer las explicaciones.
 - **Predecir mis estudiantes** (``paginas/predecir.py``): todo el flujo de carga en una página.
+- **Resumen del grupo** (``paginas/resumen.py``, Issue 89): describe al grupo cargado.
 
 No entrena y no escribe nada en disco ni en ``data/``. Las piezas comunes están en ``comun.py``.
 """
@@ -28,6 +29,7 @@ def main() -> None:
         [
             st.Page(APP_DIR / "paginas/inicio.py", title="Inicio", default=True),
             st.Page(APP_DIR / "paginas/predecir.py", title="Predecir mis estudiantes"),
+            st.Page(APP_DIR / "paginas/resumen.py", title="Resumen del grupo"),
         ]
     )
     page.run()

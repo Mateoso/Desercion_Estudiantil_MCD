@@ -70,7 +70,7 @@ Para agregar una dependencia: `uv add <paquete>`, o `uv add --group dev <paquete
    uv run streamlit run notebooks/7-deploy/experimento_a_uci/app.py --browser.gatherUsageStats false
    ```
 
-   Abre en la página Inicio (qué es, manual de uso, el modelo, la configuración y la posibilidad de error). En «Predecir mis estudiantes» se sube la plantilla de Excel y se ven la lista de riesgo, la ficha de cada estudiante y el Excel de resultados. Lee el modelo y los archivos guardados; no escribe en `data/`. Corre en el computador local.
+   Abre en la página Inicio (qué es, manual de uso, el modelo, la configuración y la posibilidad de error). En «Predecir mis estudiantes» se sube la plantilla de Excel y se ven la lista de riesgo, la ficha de cada estudiante y el Excel de resultados. En «Resumen del grupo» se describe al grupo cargado: sus cifras, la distribución del riesgo y una comparación de los de riesgo alto con el resto. Lee el modelo y los archivos guardados; no escribe en `data/`. Corre en el computador local.
 
 ## Pruebas y calidad del código
 

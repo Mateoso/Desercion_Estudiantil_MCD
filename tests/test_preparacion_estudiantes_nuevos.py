@@ -11,10 +11,12 @@ import pytest
 
 from desercion.experimento_a.datos import DATA_DIR, read_features_config
 from desercion.experimento_a.demostracion import COURSE_LABELS, VARIABLE_LABELS, demo_variables
+from pipelines.feature_pipeline.perfiles_ejemplo import EXAMPLE_PROFILES_FILE
 from pipelines.feature_pipeline.plantilla import EXAMPLE_ROWS, read_template, write_template
 from pipelines.feature_pipeline.preparacion import (
     ID,
     NO_ENROLLMENT_REASON,
+    REQUIRED_COLUMNS,
     UNKNOWN_QUALIFICATION_CODE,
     ZERO_GRADE_REASON,
     add_grouped_features,
@@ -53,7 +55,7 @@ def test_cada_fila_invalida_se_rechaza_con_su_motivo(examples: pd.DataFrame) -> 
 
 
 def test_un_student_id_repetido_detiene_la_validacion(examples: pd.DataFrame) -> None:
-    with pytest.raises(ValueError, match="900001"):
+    with pytest.raises(ValueError, match=str(examples[ID].iloc[0])):
         validate(pd.concat([examples, examples.head(1)]))
 
 
@@ -103,6 +105,19 @@ def test_cada_codigo_de_las_listas_tiene_significado() -> None:
             assert entry["original"].strip(), f"{column} {entry['codigo']}: sin texto original"
     courses = {entry["codigo"]: entry["significado"] for entry in official["Course"]}
     assert courses == COURSE_LABELS  # mismos 16 programas y nombres que la demostración
+
+
+N_PROFILES, FIRST_PROFILE_ID = 100, 100001  # Issue 89: perfiles de ejemplo 100001 a 100100
+
+
+def test_los_perfiles_de_ejemplo_son_100_con_sus_ids_y_validate_los_acepta() -> None:
+    """Issue 89: el archivo versionado de perfiles se lee sin data/ y validate acepta los 100."""
+    profiles = pd.read_csv(EXAMPLE_PROFILES_FILE)
+    assert list(profiles.columns) == REQUIRED_COLUMNS
+    assert profiles[ID].tolist() == list(range(FIRST_PROFILE_ID, FIRST_PROFILE_ID + N_PROFILES))
+    accepted, rejected = validate(profiles)
+    assert len(accepted) == N_PROFILES
+    assert rejected.empty
 
 
 def test_el_codigo_34_solo_llena_vacios_donde_es_un_codigo_oficial() -> None:
