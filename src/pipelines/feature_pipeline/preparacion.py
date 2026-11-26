@@ -190,7 +190,9 @@ def prepare_period_2(accepted: pd.DataFrame) -> pd.DataFrame:
     return features[[ID, "periodo", *model_features, *sets.categorical]].reset_index(drop=True)
 
 
-# Copiadas tal cual del notebook 4.2 (4_2_ingenieria_variables.ipynb), celda 10.
+# Copiadas del notebook 4.2 (4_2_ingenieria_variables.ipynb), celda 10. add_grouped_features es la
+# versión defensiva de la del notebook (Issue 84), con resultados idénticos en los datos del
+# experimento.
 
 
 def add_flag_and_rate_features(base: pd.DataFrame) -> pd.DataFrame:
@@ -228,15 +230,29 @@ def map_codes_to_groups(
 
 
 def add_grouped_features(features: pd.DataFrame, config: dict[str, Any]) -> pd.DataFrame:
-    """Agrega las categóricas agrupadas por significado y aplica las fusiones por tamaño."""
+    """Agrega las categóricas agrupadas por significado y aplica las fusiones por tamaño.
+
+    Versión defensiva de la del notebook 4.2 (Issue 84). El código "34" (Desconocido) solo llena
+    los vacíos de las columnas cuya lista oficial (``CODES_FILE``) lo incluye: el nivel educativo
+    de la madre y el del padre, que el notebook 2 guardó como faltantes. Un vacío en cualquier
+    otra categórica agrupada detiene la función con ``ValueError``.
+    """
+    official = read_official_codes()
     grouped = features.copy()
     for variable in config["categoricas"]:
         if "agrupacion" not in variable:
             continue
         grouping = config["agrupaciones"][variable["agrupacion"]]
-        codes = grouped[variable["fuente"][0]].astype("string")
-        # Solo el nivel educativo tiene faltantes: son el código "Desconocido" del notebook 2
-        codes = codes.fillna(UNKNOWN_QUALIFICATION_CODE)
+        source = variable["fuente"][0]
+        codes = grouped[source].astype("string")
+        if any(entry["codigo"] == UNKNOWN_QUALIFICATION_CODE for entry in official[source]):
+            codes = codes.fillna(UNKNOWN_QUALIFICATION_CODE)
+        elif codes.isna().any():
+            raise ValueError(
+                f"{variable['nombre']}: {int(codes.isna().sum())} vacíos en {source}; solo "
+                "admiten vacíos las columnas cuya lista oficial incluye el código "
+                f"{UNKNOWN_QUALIFICATION_CODE}"
+            )
         mapped = map_codes_to_groups(codes, grouping["grupos"], grouping.get("por_defecto"))
         merges = config["fusiones_por_tamano"].get(variable["nombre"], {})
         grouped[variable["nombre"]] = mapped.replace(merges)

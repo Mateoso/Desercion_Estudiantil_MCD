@@ -20,6 +20,9 @@ def top_ranked(score: np.ndarray, fraction: float, random_state: int = RANDOM_ST
     Sección 5.2, decisión 5: se llama a k = round(n · fracción) estudiantes. Los empates se
     ordenan al azar con una semilla fija; el generador se crea en cada llamada, así que el
     mismo puntaje da siempre la misma lista.
+
+    ``round`` de Python lleva los ,5 al par más cercano (73,5 da 74 y 2,5 da 2). No afecta los
+    tamaños usados: al 10 %, 734 da 73, y 293 y 294 dan 29 (Issue 84).
     """
     k = round(len(score) * fraction)
     tie_breaker = np.random.default_rng(random_state).random(len(score))

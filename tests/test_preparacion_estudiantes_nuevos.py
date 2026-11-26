@@ -9,13 +9,15 @@ import io
 import pandas as pd
 import pytest
 
-from desercion.experimento_a.datos import DATA_DIR
+from desercion.experimento_a.datos import DATA_DIR, read_features_config
 from desercion.experimento_a.demostracion import COURSE_LABELS, VARIABLE_LABELS, demo_variables
 from pipelines.feature_pipeline.plantilla import EXAMPLE_ROWS, read_template, write_template
 from pipelines.feature_pipeline.preparacion import (
     ID,
     NO_ENROLLMENT_REASON,
+    UNKNOWN_QUALIFICATION_CODE,
     ZERO_GRADE_REASON,
+    add_grouped_features,
     code_lists,
     prepare_period_2,
     read_official_codes,
@@ -101,6 +103,35 @@ def test_cada_codigo_de_las_listas_tiene_significado() -> None:
             assert entry["original"].strip(), f"{column} {entry['codigo']}: sin texto original"
     courses = {entry["codigo"]: entry["significado"] for entry in official["Course"]}
     assert courses == COURSE_LABELS  # mismos 16 programas y nombres que la demostración
+
+
+def test_el_codigo_34_solo_llena_vacios_donde_es_un_codigo_oficial() -> None:
+    """Issue 84: un vacío pasa al grupo del código 34 solo si ese código está en la lista oficial
+    de la columna; en cualquier otra categórica agrupada, la preparación se detiene."""
+    config = read_features_config()
+    official = read_official_codes()
+    grouped = [v for v in config["categoricas"] if "agrupacion" in v]
+    valid_row = {  # un código válido por columna: el primero de su primer grupo
+        v["fuente"][0]: next(iter(config["agrupaciones"][v["agrupacion"]]["grupos"].values()))[0]
+        for v in grouped
+    }
+    admits_empty = {
+        v["nombre"]
+        for v in grouped
+        if UNKNOWN_QUALIFICATION_CODE in {entry["codigo"] for entry in official[v["fuente"][0]]}
+    }
+    assert admits_empty and len(admits_empty) < len(grouped)
+    for variable in grouped:
+        row = pd.DataFrame([{**valid_row, variable["fuente"][0]: None}]).astype("string")
+        if variable["nombre"] in admits_empty:
+            groups = config["agrupaciones"][variable["agrupacion"]]["grupos"]
+            unknown_group = next(
+                group for group, codes in groups.items() if UNKNOWN_QUALIFICATION_CODE in codes
+            )
+            assert add_grouped_features(row, config).loc[0, variable["nombre"]] == unknown_group
+        else:
+            with pytest.raises(ValueError, match=variable["nombre"]):
+                add_grouped_features(row, config)
 
 
 @pytest.mark.skipif(not RAW_FILE.is_file(), reason="No está el CSV original de la UCI")

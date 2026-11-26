@@ -9,7 +9,7 @@
 
 ## Resumen
 
-1. `src/` está vacío (solo `tmp_mock.py`): todo el código vive en los notebooks, y hay 25 funciones o clases copiadas, muchas idénticas línea por línea entre los notebooks 5.3 y 5.4.
+1. `src/` está vacío (solo `tmp_mock.py`, histórico: archivo de la plantilla ya borrado en `40cffba`): todo el código vive en los notebooks, y hay 25 funciones o clases copiadas, muchas idénticas línea por línea entre los notebooks 5.3 y 5.4.
 2. Las constantes de diseño (`RANDOM_STATE`, `PERIOD_2`, `LOGIT_CLIP`, `MIN_CATEGORY_N`, `TOP_FRACTIONS`) y la lectura de la configuración se repiten en 3 a 7 notebooks.
 3. Los documentos tienen incoherencias: cuántas veces se usó el conjunto de prueba, el estado del plan, "25 mediciones", tres nombres para el mismo algoritmo y archivos de 5 grupos sin documentar.
 4. La propuesta es un paquete pequeño en `src/`, que se llena en seis Issues ordenadas por riesgo. Cada una se verifica contra una copia de referencia de los resultados guardados.
@@ -35,12 +35,12 @@ Riesgo para la reproducibilidad: **nulo** si no se toca código que calcula; **b
 | 12 | Media | Documentos | `docs/decisiones_diseno_experimento_a.md`, líneas 396 y 486 | Dicen "el conjunto de prueba se usa dos veces", pero 5.4 (celda 1) habla de un "tercer uso", y 6.1 también usa la prueba (SHAP y equidad) | Corregir la cuenta y decir qué uso es descriptivo | Nulo | S |
 | 13 | Media | Documentos | `docs/plan_accion_experimento_a.md`: línea 4, la fila del paso 5 (ampliación) en la tabla de pasos y la decisión 4 de la sección 5.4 | La línea 4 dice "Siguiente: paso 7", que ya está hecho. La tabla dice "25 mediciones por candidato" y ahora son 30 (sección 5.7). La decisión 4 menciona la sensibilidad sin la variable sexo, que no se hizo (la decisión 9 de la sección 5.7 la dejó como opcional) y no tiene nota | Agregar notas de actualización, sin borrar el registro histórico | Nulo | S |
 | 14 | Media | Sin uso | `data/07_model_output/` | Tres archivos de la corrida de 5 grupos que ningún notebook cita: `uci_cv_ampliada_metricas.parquet`, `uci_cv_ampliada_predicciones.parquet` y `uci_prueba_finalistas_predicciones.parquet`. La carpeta `respaldo_5_grupos/` no aparece en los documentos (la decisión 2 de la sección 5.7 solo nombra `comparacion_ampliada/`). `uci_configuracion_ampliada_ganadora.json` se escribe en 5.3 c31 y nadie lo lee | Mover los tres archivos a `respaldo_5_grupos/` y documentar la carpeta. El JSON se conserva como registro. `data/` está fuera de git, así que el cambio es solo local | Nulo | S |
-| 15 | Media | Pruebas | `tests/` | Solo existe `tests/test_mock.py`. La integración continua corre pytest sin acceso a `data/` | Ver "Pruebas que faltan", más abajo | Nulo | M |
+| 15 | Media | Pruebas | `tests/` | Solo existe `tests/test_mock.py` (histórico: archivo de la plantilla ya borrado en `40cffba`). La integración continua corre pytest sin acceso a `data/` | Ver "Pruebas que faltan", más abajo | Nulo | M |
 | 16 | Media | Estructura | `pyproject.toml` (`[tool.uv] package = false`) | Los notebooks no pueden importar código de `src/` | Cambiar a `package = true` y agregar `[tool.hatch.build.targets.wheel] packages = ["src/desercion"]`, para importar con `from desercion.experimento_a import ...` en la primera celda. **Advertencia:** cambiar `pyproject.toml` puede modificar `uv.lock`, y `uv.lock` solo cambia con el acuerdo explícito del autor. La Issue A incluye ese control | Bajo | S |
 | 17 | Baja | Sin uso | 5.4 c7, 5.4 c11 y 3.1 c8 | En 5.4 c7, `N_FOLDS` y `N_REPEATS` se definen y no se usan. En 5.4 c11 quedó un `print("Candidatos listos")` a mitad de la celda, copiado de 5.3. 3.1 c8 es una celda vacía | Borrarlos | Nulo | S |
 | 18 | Baja | Coherencia | 5.4 (celdas 34 y 36), 6.1 c17, 5.2 c5 y c7, y 6.1 c23 | 5.4 tiene dos secciones con el número 17. 6.1 c17 cita "la celda 15", una referencia que se rompe si cambian las celdas. 5.2 lee las listas con comprensiones en lugar de `names_in`. La explicación de `calibration_slope` en 6.1 es distinta a la de las demás copias | Numerar bien las secciones, citar secciones en lugar de celdas y unificar el texto (queda resuelto con las Issues B y C) | Nulo | S |
 | 19 | Baja | Código repetido | `riley_max_parameters`: 3.4 c26 y 4.2 c19 | Copias idénticas | `metricas.riley_max_parameters(...)` (opcional) | Nulo | S |
-| 20 | Baja | Restos de la plantilla | `pyproject.toml`, `.code_quality/ruff.toml`, `notebooks/README.md`, `src/README.md`, `src/` y `conf/` (subpaquetes vacíos), `conf/config.yml` (vacío), `models/` (vacío), `src/tmp_mock.py` y `tests/test_mock.py` | `pyproject.toml` conserva el nombre, la descripción, el autor y las direcciones de la plantilla. En `ruff.toml`, `target-version = "py310"`, pero el proyecto pide Python 3.12 o superior. `notebooks/README.md` describe una convención de nombres que no se usa. Los modelos se guardan en `data/06_models`, no en `models/` | Limpiar al final. Cambiar `target-version` puede activar reglas nuevas de ruff | Bajo | S |
+| 20 | Baja | Restos de la plantilla | `pyproject.toml`, `.code_quality/ruff.toml`, `notebooks/README.md`, `src/README.md`, `src/` y `conf/` (subpaquetes vacíos), `conf/config.yml` (vacío), `models/` (vacío), `src/tmp_mock.py` y `tests/test_mock.py` (históricos: archivos de la plantilla ya borrados en `40cffba`) | `pyproject.toml` conserva el nombre, la descripción, el autor y las direcciones de la plantilla. En `ruff.toml`, `target-version = "py310"`, pero el proyecto pide Python 3.12 o superior. `notebooks/README.md` describe una convención de nombres que no se usa. Los modelos se guardan en `data/06_models`, no en `models/` | Limpiar al final. Cambiar `target-version` puede activar reglas nuevas de ruff | Bajo | S |
 
 ## Propuesta de Issues de limpieza
 
@@ -225,7 +225,7 @@ Sin apariciones: `2_exploracion_inicial.ipynb`, `3_2_analisis_bivariable.ipynb`,
 
 ### Issue E. Restos de la plantilla (hallazgo 20)
 
-- Metadatos de `pyproject.toml`, `target-version` de ruff, `notebooks/README.md`, `src/README.md`, subpaquetes y carpetas vacíos, `conf/config.yml` y, cuando ya existan pruebas reales, `src/tmp_mock.py` y `tests/test_mock.py`.
+- Metadatos de `pyproject.toml`, `target-version` de ruff, `notebooks/README.md`, `src/README.md`, subpaquetes y carpetas vacíos, `conf/config.yml` y, cuando ya existan pruebas reales, `src/tmp_mock.py` y `tests/test_mock.py` (históricos: archivos de la plantilla ya borrados en `40cffba`).
 - **markdownlint:** decidir si se adopta markdownlint en pre-commit para todo `docs/`, con una configuración común. Hoy solo lo aplica la extensión de VS Code, y los documentos existentes pueden tener advertencias parecidas a las que se corrigieron en este informe.
 - **Cómo se verifica:** pre-commit, mypy y pytest pasan. Si cambia `target-version`, `ruff check` sin `--fix` debe dar cero hallazgos; si da alguno, se revisa antes de corregirlo. Si `pyproject.toml` cambia, se aplica el mismo control de `uv.lock` de la Issue A. No se ejecuta ningún notebook porque no cambia ningún cálculo.
 
@@ -410,6 +410,42 @@ Sin apariciones: `2_exploracion_inicial.ipynb`, `3_2_analisis_bivariable.ipynb`,
 - Las huellas sha256 de los 969 archivos de `data/` son idénticas antes y después.
 - El notebook corre de principio a fin sobre una copia fuera del repositorio, con todas las aserciones en verde, y se guarda sin salidas.
 - `uv run pytest` pasa con 285 pruebas y pre-commit pasa, con `--all-files` y con `--files` sobre el notebook nuevo.
+
+### Issue 84. Correcciones de texto y código tras la revisión de auditoría
+
+**Contexto.** El 25 de noviembre de 2026 se hicieron tres revisiones de solo lectura del repositorio: SMOTENC, auditoría y revisión como jurado. No encontraron fuga de información ni errores en las funciones de cálculo, pero sí una lectura equivocada de la pendiente de calibración, una función que no garantizaba lo que decía su comentario, notas desactualizadas y referencias a archivos que ya no existen. Las decisiones se fijaron en la Issue 84 antes de programar.
+
+**Resultado (Issue 84, 25 de noviembre de 2026).** Ningún resultado guardado cambia. Cambian textos, comentarios y docstrings, más dos piezas de código: la versión defensiva de `add_grouped_features` y una celda de control en el notebook 3.1 del Experimento B.
+
+| Archivo | Qué cambia |
+| --- | --- |
+| `src/pipelines/feature_pipeline/preparacion.py` | `add_grouped_features` llena con el código "34" solo los vacíos de las columnas cuya lista oficial (`conf/data_preparation/codigos_uci.json`) lo incluye: el nivel educativo de la madre y el del padre. Un vacío en cualquier otra categórica agrupada, incluida `formacion_previa_nivel`, la detiene con `ValueError`. El comentario que decía "Copiadas tal cual del notebook 4.2" ahora nombra la versión defensiva |
+| `tests/test_preparacion_estudiantes_nuevos.py` | Prueba nueva, `test_el_codigo_34_solo_llena_vacios_donde_es_un_codigo_oficial`, con el mismo criterio de códigos oficiales; corre sin `data/` |
+| `src/desercion/experimento_a/metricas.py` | Docstring de `top_ranked`: `round` lleva los ,5 al par más cercano, sin consecuencia en los tamaños usados (734 da 73; 293 y 294 dan 29) |
+| `src/README.md` | Ya no dice que las funciones del notebook 4.2 están "copiadas sin cambios": `add_grouped_features` es la versión defensiva, con resultados idénticos |
+| `notebooks/5-models/experimento_a_uci/5_2_evaluacion_final.ipynb` | Celda 30: la viñeta de la pendiente de calibración (1,144) ya no la lee como "levemente prudente"; un valor mayor que 1 indica porcentajes algo más moderados de lo debido, y el intervalo incluye el 1 |
+| `notebooks/6-interpretation/experimento_a_uci/6_1_interpretacion.ipynb` | Celda 7: los valores SHAP están en log-odds, y `TreeExplainer` usa su modo por defecto, sin datos de fondo |
+| `notebooks/3-analysis/experimento_b_pucp/3_1_notas_y_psicosociales.ipynb` | Celda 9: la nota da la fórmula verificada de `value` (5 ítems, con 11a, 11c y 11e invertidos) y de `expectance` (8 ítems, con 10c y 10e invertidos). Celda nueva de control después de la nota. Comentarios de origen en las cifras esperadas y en `DOCUMENTED_SHARES` |
+| Notebooks 4.1, 5.5, 3.2 del Experimento B y 8.1 | Comentarios de origen en las constantes `EXPECTED_*`, `GRADE_AUC_3_1`, `GRADE_AUC_TOLERANCE` y `DOCUMENTED_DIFFERENCE` |
+| `docs/plan_accion_experimento_a.md` | Fila 10 del plan: experimento secundario no ejecutado; el número 5.5 se usó para la significancia entre finalistas |
+| Este documento | `src/tmp_mock.py` y `tests/test_mock.py` quedan marcados como históricos (archivos de la plantilla, borrados en `40cffba`) y se agrega esta entrada |
+
+**Decisiones.**
+
+- Las columnas que admiten vacíos se deducen de `codigos_uci.json`, sin nombres escritos a mano: son aquellas donde "34" (Desconocido) es un código oficial. `formacion_previa_nivel` comparte la agrupación del nivel educativo, pero "34" no es oficial en `Previous qualification`, así que un vacío ahí detiene la función. La prueba nueva usa el mismo criterio.
+- La copia de `add_grouped_features` del notebook 4.2 no se toca ni se vuelve a ejecutar. El paquete tiene la versión defensiva, con resultados idénticos en los datos del experimento: en ellos solo el nivel educativo de la madre y del padre tiene vacíos.
+- Los notebooks 5.2, 6.1, 4.1, 5.5, 3.2 del Experimento B y 8.1 no se vuelven a ejecutar: solo cambian celdas de texto o comentarios, y se guardan sin salidas. En el 5.2 solo cambia la viñeta de la pendiente; el título de la celda 30 y "Porcentajes creíbles" de `docs/decisiones_diseno_experimento_a.md` no cambian.
+- Cada comentario de una cifra esperada dice de dónde sale. Las cifras de la Tabla 1 del artículo (3.1 del Experimento B) se describen como un control con una fuente externa; las copiadas de salidas anteriores, como controles de regresión. `EXPECTED_MEETING` y `EXPECTED_NOT_MEETING` son un control de regresión fijado después de obtener el resultado 3 (Issue 70), que detiene el notebook si un cambio de datos o de código lo alterara.
+- Los notebooks se editaron con un script que parte de la versión de `main`, ubica cada celda por posición y texto exacto (las celdas del 4.1 y del 6.1 no tienen id) y conserva el formato de cada celda. Los comentarios de código usan "-" y no "−", que ruff rechaza (RUF003).
+
+**Verificación.**
+
+- `add_grouped_features`, en memoria: la versión defensiva da lo mismo que la del notebook 4.2 en las bases del 4.1 (6.304 y 1.576 registros), y las 7 categóricas agrupadas coinciden con las guardadas por el 4.2.
+- Comparación celda por celda contra `main`: en cada notebook cambian solo las celdas indicadas, el 3.1 del Experimento B tiene una celda nueva (la de control) y los metadatos no cambian.
+- El 3.1 del Experimento B corre de principio a fin sobre una copia fuera del repositorio, sin `FIGURAS_INFORME`: 18 celdas de código, sin errores. La celda de control da una diferencia máxima de 0 en `value` y en `expectance`, en los 597 estudiantes con todos los ítems.
+- `uv run pytest` pasa con 286 pruebas (una más que en la Issue 78: la nueva), y las pruebas de equivalencia de la fase 2 siguen pasando.
+- pre-commit pasa con `--all-files`, dos veces, y con `--files` sobre cada notebook modificado.
+- Las huellas sha256 de los 969 archivos de `data/` son idénticas antes y después.
 
 ### Pruebas que faltan (con datos sintéticos, para que corran en la integración continua)
 
