@@ -476,6 +476,46 @@ Sin apariciones: `2_exploracion_inicial.ipynb`, `3_2_analisis_bivariable.ipynb`,
 - pre-commit pasa con `--all-files`, dos veces, y con `--files` sobre el notebook nuevo.
 - Las huellas sha256 de los 969 archivos de `data/` son idénticas antes y después.
 
+### Issue 83. Demostración, versión 3: página de inicio y predicción en una sola página
+
+**Contexto.** En la revisión del 24 de noviembre de 2026, la directora encontró poco intuitiva la navegación de la demostración (versión 2, Issue 66): el usuario cargaba sus estudiantes en una pantalla, buscaba los resultados en otra y cambiaba a mano la fuente en la barra lateral. Las decisiones se fijaron en la Issue 83 antes de programar.
+
+**Resultado (Issue 83, 26 de noviembre de 2026).** La app tiene dos páginas: «Inicio» y «Predecir mis estudiantes». El modelo, la validación del archivo, la preparación, la inferencia, el umbral y la plantilla no cambian. El detalle está en la sección 5.11 de `docs/plan_accion_experimento_a.md`.
+
+| Archivo | Qué cambia |
+| --- | --- |
+| `notebooks/7-deploy/experimento_a_uci/app.py` | Solo la navegación: `st.navigation` con las dos páginas en archivo; sin barra lateral |
+| `notebooks/7-deploy/experimento_a_uci/comun.py` | Nuevo: cargas en caché (cifras, modelo y plantilla), claves de sesión, textos, `score_upload` (de la versión 2), el recuadro de error, la tabla de riesgo resaltada y la ficha como función `student_card` |
+| `notebooks/7-deploy/experimento_a_uci/paginas/inicio.py` | Nuevo: la página Inicio |
+| `notebooks/7-deploy/experimento_a_uci/paginas/predecir.py` | Nuevo: la página Predecir, con la carga, la lista seleccionable, el Excel de resultados y la ficha |
+| `src/desercion/experimento_a/demostracion.py` | Nuevas y sin Streamlit: `test_figures` (cifras de Inicio desde la prueba), `results_excel` (Excel en memoria) y `format_integer`. `error_notice` y `student_pieces` usan los términos del informe. Se quita `dropout_rate` |
+| `src/pipelines/inference_pipeline/inferencia.py` | Nueva y sin Streamlit: `describe_model_a` (algoritmo, perillas y variables del modelo guardado, y candidatos, finalistas y ganador del 5.3), con `FINALISTS_FILE` |
+| `src/pipelines/feature_pipeline/preparacion.py` | Texto de `ZERO_GRADE_REASON`: "abandono académico temprano del periodo 1". La regla no cambia |
+| `tests/test_inicio_cifras.py` | Nuevo: las cifras de Inicio frente a los notebooks 4.1, 4.2, 5.2, 5.3 y 5.4, como control de regresión con el origen de cada cifra en un comentario; se salta sin `data/` |
+| `tests/test_app_demostracion.py` | Prueba de humo de las dos páginas: Inicio sin selector de fuente; el enlace a Predecir; la plantilla de ejemplo (8 aceptados, 6 rechazados con su motivo y 3 de riesgo alto); los errores del archivo; los resultados al volver de Inicio, y la ficha abierta desde la clave de sesión; se salta sin `data/` |
+| `tests/test_experimento_a.py` | `results_excel` (leído de vuelta con openpyxl), `format_integer` y los textos nuevos de `error_notice` y `student_pieces`. La prueba de `score_to_risk` queda como `test_score_to_risk_convierte_el_puntaje_en_riesgo`, sin la parte de `dropout_rate` |
+| `README.md` y `notebooks/README.md` | La frase que describía la demostración de la versión 2 |
+| `docs/plan_accion_experimento_a.md` | Sección 5.11 |
+
+**Decisiones.**
+
+- Las páginas son archivos y no funciones, para que `AppTest.switch_page` cambie entre ellas: con las pantallas hechas con funciones de la versión 2, cada una se probaba por separado con el estado de sesión puesto a mano.
+- Streamlit 1.67.0, la versión del proyecto, permite seleccionar una fila de `st.dataframe`, así que la ficha se abre al seleccionar el estudiante. `AppTest` no puede simular esa selección; por eso la ficha se dibuja desde una clave de sesión propia, que la prueba pone a mano, y la selección real se revisó en el navegador. No se actualizó ninguna librería ni cambió `uv.lock`.
+- Las pruebas importan `test_figures` con otro nombre, porque pytest toma por prueba cualquier función que empiece por `test_`.
+- El riesgo de partida es el puntaje base de SHAP convertido a riesgo (4,9 %), el mismo de la ficha; coincide con el riesgo promedio predicho en la prueba.
+- Las variables de entrada se cuentan en el preprocesador del modelo guardado: 25, de las que 24 son del estudiante y una (`es_periodo_2`) indica el momento de la predicción.
+- El recuadro de error conserva el cálculo de la versión 2 y adapta solo los términos: "Casos detectados", "casos" y "contactar a los 73 estudiantes de mayor riesgo".
+- En la página Inicio, la frase sobre SHAP dice "no las causas del abandono académico temprano", porque niega la causalidad, como pidió la directora.
+- Se quitó `dropout_rate` de `demostracion.py` porque solo la usaba su prueba (ninguna página ni notebook), y la prueba quedó como `test_score_to_risk_convierte_el_puntaje_en_riesgo`.
+
+**Verificación.**
+
+- Las cifras de Inicio coinciden con las de los notebooks (`tests/test_inicio_cifras.py`), y la prueba de humo cubre las dos páginas sin ninguna prueba saltada.
+- `uv run pytest` pasa con 294 pruebas; solo se saltan, en la integración continua, las que necesitan `data/`.
+- pre-commit pasa con `--all-files`, dos veces, y con `--files` sobre los archivos nuevos.
+- La revisión visual del autor quedó aprobada.
+- Las huellas sha256 de los 969 archivos de `data/` son idénticas antes y después.
+
 ### Pruebas que faltan (con datos sintéticos, para que corran en la integración continua)
 
 | Módulo | Prueba |

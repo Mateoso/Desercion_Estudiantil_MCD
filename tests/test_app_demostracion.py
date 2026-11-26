@@ -1,8 +1,11 @@
-"""Prueba de humo de la aplicación de la demostración (Issue 66) con ``streamlit.testing``.
+"""Prueba de humo de la aplicación de la demostración con ``streamlit.testing`` (Issue 83).
 
-Abre las pantallas con la fuente de prueba y con la plantilla de ejemplo cargada, y comprueba
-que no hay excepciones. Todo pasa en memoria: no escribe en disco ni en ``data/``. Se salta si
-faltan los archivos de ``data/`` (la integración continua no los tiene).
+La app abre en la página Inicio, sin selector de fuente. En «Predecir mis estudiantes» se sube la
+plantilla, se ven aceptados, rechazados y la lista de riesgo, y la ficha se abre desde la clave de
+sesión que actualiza la selección de la tabla (AppTest no puede simular esa selección). Las
+páginas son archivos, así que ``AppTest.switch_page`` cambia entre ellas. Todo pasa en memoria:
+no escribe en disco ni en ``data/``. Se salta si faltan los archivos de ``data/`` (la integración
+continua no los tiene).
 """
 
 import importlib.util
@@ -14,18 +17,35 @@ from typing import Any
 import pytest
 from streamlit.testing.v1 import AppTest
 
-from desercion.experimento_a.demostracion import FEATURES_FILE, PREDICTIONS_FILE, SHAP_FILE
+from desercion.experimento_a.demostracion import (
+    FEATURES_FILE,
+    PREDICTIONS_FILE,
+    SHAP_FILE,
+    error_notice,
+    format_percent,
+)
+from desercion.experimento_a.demostracion import test_figures as inicio_figures  # no es prueba
 from pipelines.feature_pipeline.plantilla import EXAMPLE_ROWS, write_template
-from pipelines.inference_pipeline.inferencia import MODEL_FILE
+from pipelines.inference_pipeline.inferencia import FINALISTS_FILE, MODEL_FILE
 
-APP_FILE = Path(__file__).parents[1] / "notebooks/7-deploy/experimento_a_uci/app.py"
+APP_DIR = Path(__file__).parents[1] / "notebooks/7-deploy/experimento_a_uci"
+APP_FILE = APP_DIR / "app.py"
 TIMEOUT = 120  # segundos: calificar la plantilla carga el modelo y calcula SHAP
-EXAMPLE_ACCEPTED, EXAMPLE_REJECTED = 8, 6  # filas válidas e inválidas de EXAMPLE_ROWS
-PAGES = ("risk_list_page", "student_page")
+# Plantilla de ejemplo (Issue 83, criterios de aceptación; filas de plantilla.EXAMPLE_ROWS)
+EXAMPLE_ACCEPTED, EXAMPLE_REJECTED, EXAMPLE_HIGH_RISK = 8, 6, 3
+HOME_HEADERS = [
+    "1. Qué es",
+    "2. Manual de uso",
+    "3. El modelo",
+    "4. Configuración",
+    "5. Posibilidad de error",
+    "6. Cómo leer las explicaciones",
+]
+DOWNLOADS = ["Descargar la plantilla de Excel", "Descargar los resultados (Excel)"]
 
 missing_files = [
     str(path)
-    for path in (PREDICTIONS_FILE, SHAP_FILE, FEATURES_FILE, MODEL_FILE)
+    for path in (PREDICTIONS_FILE, SHAP_FILE, FEATURES_FILE, MODEL_FILE, FINALISTS_FILE)
     if not path.is_file()
 ]
 if missing_files:
@@ -35,9 +55,9 @@ if missing_files:
     )
 
 
-def load_app(app_file: str) -> ModuleType:
-    """Importa app.py sin ejecutar main() (está protegido por ``if __name__ == "__main__"``)."""
-    spec = importlib.util.spec_from_file_location("app_demostracion", app_file)
+def load_module(path: Path, name: str) -> ModuleType:
+    """Importa un archivo de la app por su ruta (la carpeta de la app no es un paquete)."""
+    spec = importlib.util.spec_from_file_location(name, path)
     assert spec is not None
     assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
@@ -45,34 +65,25 @@ def load_app(app_file: str) -> ModuleType:
     return module
 
 
-def run_page(app_file: str, page: str) -> None:
-    """Ejecuta una sola pantalla: AppTest no cambia entre pantallas de st.navigation hechas con
-    funciones. AppTest copia esta función sola, así que no puede usar nada de este módulo."""
-    import importlib.util  # noqa: PLC0415
-
-    spec = importlib.util.spec_from_file_location("app_demostracion", app_file)
-    assert spec is not None
-    assert spec.loader is not None
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    getattr(module, page)()
+comun = load_module(APP_DIR / "comun.py", "comun_demostracion")  # claves y textos de la app
 
 
-app = load_app(str(APP_FILE))
+def open_app() -> AppTest:
+    """La app completa, abierta en su página por defecto."""
+    return AppTest.from_file(str(APP_FILE), default_timeout=TIMEOUT).run()
 
 
-def page_test(page: str, state: dict[str, Any] | None = None) -> AppTest:
-    """Una pantalla lista para correr, con el estado de sesión dado."""
-    test = AppTest.from_function(run_page, args=(str(APP_FILE), page), default_timeout=TIMEOUT)
-    for key, value in (state or {}).items():
-        test.session_state[key] = value
+def open_predict() -> AppTest:
+    """La app, abierta en «Predecir mis estudiantes»."""
+    test = open_app()
+    test.switch_page(comun.PREDICT_PAGE).run()
     return test
 
 
 def upload(content: bytes) -> AppTest:
-    """Sube un archivo en la pantalla de carga."""
-    test = page_test("upload_page").run()
-    test.file_uploader[0].set_value(("plantilla.xlsx", content, app.XLSX_MIME)).run()
+    """Sube un archivo en la página Predecir."""
+    test = open_predict()
+    test.file_uploader[0].set_value(("plantilla.xlsx", content, comun.XLSX_MIME)).run()
     return test
 
 
@@ -83,40 +94,90 @@ def template(rows: list[dict[str, Any]]) -> bytes:
     return buffer.getvalue()
 
 
-def test_la_app_abre_con_la_fuente_de_prueba() -> None:
-    """La app completa (lista por defecto) y cada pantalla con los estudiantes de prueba."""
-    whole = AppTest.from_file(str(APP_FILE), default_timeout=TIMEOUT).run()
-    assert not whole.exception
-    for page in PAGES:
-        test = page_test(page).run()
-        assert not test.exception, page
-        assert not test.error, page
+def texts(test: AppTest, kind: str) -> list[str]:
+    """Textos de los elementos de un tipo (markdown, caption, header...)."""
+    return [element.value for element in getattr(test, kind)]
 
 
-def test_la_plantilla_de_ejemplo_se_carga_y_se_ve_en_la_lista_y_la_ficha() -> None:
-    """8 aceptados y 6 rechazados; la lista y la ficha muestran a los cargados sin errores."""
-    uploaded = upload(template(list(EXAMPLE_ROWS)))
-    assert not uploaded.exception
-    assert not uploaded.error
-    loaded = uploaded.session_state[app.LOADED]
+def test_la_app_abre_en_inicio_sin_selector_de_fuente() -> None:
+    """Inicio es la página por defecto, con sus seis secciones y el recuadro de error."""
+    test = open_app()
+    assert not test.exception
+    assert not test.error
+    assert len(test.sidebar.radio) == 0  # ya no hay selector de fuente
+    assert texts(test, "header") == HOME_HEADERS
+    figures = inicio_figures()
+    notice = error_notice({key: int(figures[key]) for key in comun.ERROR_COUNTS})
+    metrics = {metric.label: metric.value for metric in test.metric}
+    assert metrics == {
+        "Casos detectados": notice["detectados"],
+        "Aciertos entre los de riesgo alto": notice["aciertos"],
+    }
+
+
+def test_el_enlace_de_inicio_lleva_a_predecir() -> None:
+    """Desde Inicio se cambia a «Predecir mis estudiantes», que pide subir un archivo."""
+    test = open_predict()
+    assert not test.exception
+    assert test.title[0].value == comun.PREDICT_TITLE
+    assert [info.value for info in test.info] == ["Suba el archivo para ver la lista de riesgo."]
+
+
+def test_la_plantilla_de_ejemplo_se_ve_completa_en_la_misma_pagina() -> None:
+    """8 aceptados, 6 rechazados con su motivo y 3 de riesgo alto, en la página de la carga."""
+    test = upload(template(list(EXAMPLE_ROWS)))
+    assert not test.exception
+    assert not test.error
+    loaded = test.session_state[comun.LOADED]
     assert len(loaded["tabla"]) == EXAMPLE_ACCEPTED
     assert len(loaded["rechazados"]) == EXAMPLE_REJECTED
+    assert loaded["rechazados"]["motivo"].str.len().gt(0).all()
+    assert int(loaded["tabla"]["llamado"].sum()) == EXAMPLE_HIGH_RISK
     assert "desercion" not in loaded["tabla"].columns
-
-    state = {app.SOURCE: app.LOADED_SOURCE, app.LOADED: loaded}
-    for page in PAGES:
-        test = page_test(page, state).run()
-        assert not test.exception, page
-        assert not test.error, page
-        assert not test.warning, page  # no es el aviso de "aún no hay estudiantes cargados"
+    assert "Archivo cargado: plantilla.xlsx" in texts(test, "caption")
+    summary = (
+        f"{EXAMPLE_ACCEPTED} de {len(EXAMPLE_ROWS)} aceptados y {EXAMPLE_REJECTED} rechazados."
+    )
+    assert summary in texts(test, "markdown")
+    assert [expander.label for expander in test.expander] == [
+        f"Ver los {EXAMPLE_REJECTED} rechazados y su motivo"
+    ]
+    assert [button.label for button in test.download_button] == DOWNLOADS
 
 
 def test_los_errores_del_archivo_se_muestran_como_mensajes() -> None:
     """Un archivo que no es Excel y uno con student_id repetidos dan su mensaje, sin excepción."""
     unreadable = upload(b"esto no es un archivo de Excel")
     assert not unreadable.exception
-    assert unreadable.error[0].value == app.READ_ERROR
+    assert unreadable.error[0].value == comun.READ_ERROR
 
     repeated = upload(template([EXAMPLE_ROWS[0], EXAMPLE_ROWS[0]]))
     assert not repeated.exception
     assert "student_id repetidos" in repeated.error[0].value
+
+
+def test_los_resultados_siguen_al_ir_a_inicio_y_volver() -> None:
+    """La carga queda en la sesión: al volver de Inicio no hay que subir el archivo otra vez."""
+    test = upload(template(list(EXAMPLE_ROWS)))
+    loaded = test.session_state[comun.LOADED]
+    test.switch_page(comun.HOME_PAGE).run()
+    assert texts(test, "header") == HOME_HEADERS
+    test.switch_page(comun.PREDICT_PAGE).run()
+    assert not test.exception
+    assert test.session_state[comun.LOADED] is loaded
+    assert "Archivo cargado: plantilla.xlsx" in texts(test, "caption")
+    assert not test.info  # no es el aviso de "suba el archivo"
+
+
+def test_la_ficha_se_abre_desde_la_clave_de_sesion() -> None:
+    """Con un estudiante en la clave de la ficha, la ficha aparece debajo de la lista."""
+    test = upload(template(list(EXAMPLE_ROWS)))
+    first = test.session_state[comun.LOADED]["tabla"].iloc[0]
+    test.session_state[comun.SELECTED] = first["student_id"]
+    test.run()
+    assert not test.exception
+    assert not test.error
+    assert f"Ficha del estudiante {first['student_id']}" in texts(test, "header")
+    metrics = {metric.label: metric.value for metric in test.metric}
+    assert metrics["Riesgo"] == format_percent(first["riesgo"])
+    assert metrics[comun.HIGH_RISK] == comun.yes_no(bool(first["llamado"]))
