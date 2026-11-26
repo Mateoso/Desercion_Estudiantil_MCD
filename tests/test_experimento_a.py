@@ -50,6 +50,7 @@ from desercion.experimento_a.metricas import (
     corrected_p_value,
     corrected_variance,
     format_p_value,
+    tied_hits_distribution,
     top_ranked,
 )
 from desercion.experimento_a.modelos import PARAMETER_GRIDS, build_model, build_preprocessor
@@ -67,6 +68,28 @@ def test_top_ranked_llama_al_10_por_ciento_con_desempate_fijo() -> None:
     assert set(tied[:3]) == {0, 10, 20}
     assert all(score[position] == tied_score for position in tied[3:])
     assert np.array_equal(tied, top_ranked(score, 0.20))  # misma semilla, misma lista
+
+
+def test_tied_hits_distribution_coincide_con_la_simulacion_de_top_ranked() -> None:
+    """Issue 86: la hipergeométrica exacta coincide con 4.000 desempates al azar de top_ranked."""
+    draws, value_tolerance, mean_tolerance, case_share = 4000, 0.03, 0.05, 0.3
+    rng = np.random.default_rng(0)
+    score = rng.integers(0, 6, 120).astype(float)  # puntajes enteros: muchos empates
+    target = rng.random(120) < case_share
+    exact = tied_hits_distribution(target, score, 0.20)
+    assert exact.sum() == pytest.approx(1.0)
+    simulated = pd.Series(
+        [target[top_ranked(score, 0.20, random_state=seed)].sum() for seed in range(draws)]
+    ).value_counts(normalize=True)
+    assert set(simulated.index) <= set(exact.index)  # nunca sale un valor imposible
+    simulated = simulated.reindex(exact.index, fill_value=0.0)
+    assert (simulated - exact).abs().max() < value_tolerance
+    expected = (exact.index * exact).sum()
+    assert abs((simulated.index * simulated).sum() - expected) < mean_tolerance
+    no_ties = rng.random(50)  # sin empates: un solo valor, el de top_ranked
+    single = tied_hits_distribution(target[:50], no_ties, 0.10)
+    assert list(single.index) == [int(target[:50][top_ranked(no_ties, 0.10)].sum())]
+    assert single.iloc[0] == pytest.approx(1.0)
 
 
 def test_corrected_variance_coincide_con_la_formula_escrita_a_mano() -> None:
