@@ -1,9 +1,11 @@
 """Pruebas clave del paquete del Experimento A (sin datos: corren en la integración continua)."""
 
+import io
 import math
 from typing import ClassVar
 
 import numpy as np
+import openpyxl
 import pandas as pd
 import pytest
 from imblearn.pipeline import Pipeline as ImbalancedPipeline
@@ -34,13 +36,14 @@ from desercion.experimento_a.demostracion import (
     WEIGHT_BAR_WIDTH,
     WEIGHT_BLOCK,
     build_demo_table,
-    dropout_rate,
     effects_lines,
     error_notice,
+    format_integer,
     format_value,
     high_risk_line,
     high_risk_threshold,
     list_summary,
+    results_excel,
     risk_list,
     score_to_risk,
     student_pieces,
@@ -413,7 +416,7 @@ def test_list_summary_cuenta_aciertos_y_desertores_fuera_de_la_lista() -> None:
 
 
 def test_error_notice_calcula_detectados_aciertos_y_no_detectados() -> None:
-    """Recall, Precision y no detectados desde los conteos; sin desertores, "—" y otra frase."""
+    """Recall, Precision y no detectados desde los conteos; sin casos, "—" y otra frase."""
     ranked = pd.DataFrame(
         {
             "llamado": [True] * 73 + [False] * 661,
@@ -423,15 +426,15 @@ def test_error_notice_calcula_detectados_aciertos_y_no_detectados() -> None:
     notice = error_notice(list_summary(ranked))
     assert notice == {
         "contactados": (
-            "En los datos de prueba se resalta a las 73 personas de mayor riesgo, el 10 % de la "
-            "muestra."
+            "En los datos de prueba se propone contactar a los 73 estudiantes de mayor riesgo, "
+            "el 10 % de la muestra."
         ),
         "detectados": "64 %",
         "detectados_conteo": "25 de 39",
         "aciertos": "34 %",
         "aciertos_conteo": "25 de 73",
         "no_detectados": (
-            "Es decir, el 36 % de los desertores (14 de 39) no estaba entre los estudiantes "
+            "Es decir, el 36 % de los casos (14 de 39) no estaba entre los estudiantes "
             "marcados como de riesgo alto: el modelo no pudo detectarlos."
         ),
     }
@@ -439,11 +442,13 @@ def test_error_notice_calcula_detectados_aciertos_y_no_detectados() -> None:
     assert no_dropouts["detectados"] == "—"
     assert no_dropouts["detectados_conteo"] == "0 de 0"
     assert no_dropouts["aciertos"] == "0 %"
-    assert no_dropouts["no_detectados"] == "En los datos de prueba no hubo desertores."
+    assert no_dropouts["no_detectados"] == (
+        "En los datos de prueba no hubo casos de abandono académico temprano."
+    )
 
 
 def test_student_pieces_suman_el_puntaje() -> None:
-    """Las más grandes en tamaño, el resto como efecto neto y la suma igual al puntaje."""
+    """Las más grandes en tamaño, el resto sumado y la suma igual al puntaje."""
     pieces = {"a": 0.5, "b": -0.8, "c": 0.1, "d": -0.05}
     row = pd.Series(
         {
@@ -456,7 +461,7 @@ def test_student_pieces_suman_el_puntaje() -> None:
     result = student_pieces(row, top=2)
 
     assert result["variable"].tolist() == ["b", "a", REST_ROW]
-    assert result["nombre"].iloc[2] == "efecto neto de las otras 2 variables"
+    assert result["nombre"].iloc[2] == "suma de las otras 2 variables"
     assert result["pieza"].iloc[2] == pytest.approx(0.1 - 0.05)
     assert row["puntaje_base"] + result["pieza"].sum() == pytest.approx(row["puntaje"])
     assert result["direccion"].tolist() == ["baja el riesgo", "sube el riesgo", "sube el riesgo"]
@@ -513,13 +518,32 @@ def test_format_value_muestra_valores_legibles() -> None:
         assert format_value(row, variable) == text, variable
 
 
-def test_score_to_risk_y_dropout_rate() -> None:
-    """Puntaje 0 es riesgo de 0,5; la tasa es la proporción de desertores, o None sin ella."""
+def test_results_excel_tiene_una_fila_por_estudiante_en_el_orden_de_la_lista() -> None:
+    """Issue 83: el Excel se lee de vuelta con openpyxl, con las columnas y el orden aprobados."""
+    table = pd.DataFrame({"student_id": [11, 12, 13], "riesgo": [0.05, 0.2345, 0.12]})
+    ranked = risk_list(table, threshold=0.11)
+    workbook = openpyxl.load_workbook(io.BytesIO(results_excel(ranked)))
+    assert workbook.sheetnames == ["resultados"]
+    rows = list(workbook["resultados"].iter_rows(values_only=True))
+    assert rows == [
+        ("student_id", "Riesgo (%)", "Riesgo alto", "Puesto"),
+        (12, 23.4, "Sí", 1),
+        (13, 12.0, "Sí", 2),
+        (11, 5.0, "No", 3),
+    ]
+
+
+def test_format_integer_usa_punto_de_miles() -> None:
+    """Enteros con punto de miles, como en los notebooks (Issue 83)."""
+    assert format_integer(3367) == "3.367"
+    assert format_integer(734) == "734"
+    assert format_integer(1_000_000) == "1.000.000"
+
+
+def test_score_to_risk_convierte_el_puntaje_en_riesgo() -> None:
+    """Puntaje 0 es riesgo de 0,5, y un puntaje de log(1/3) es riesgo de 0,25."""
     assert score_to_risk(0.0) == pytest.approx(0.5)
     assert score_to_risk(np.log(1 / 3)) == pytest.approx(0.25)
-    table = pd.DataFrame({"desercion": [1, 0, 0, 0]})
-    assert dropout_rate(table) == pytest.approx(0.25)
-    assert dropout_rate(table.drop(columns="desercion")) is None
 
 
 def test_weight_bars_son_proporcionales_y_sin_numeros() -> None:

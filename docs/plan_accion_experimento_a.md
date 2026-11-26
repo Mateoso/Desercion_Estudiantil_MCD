@@ -369,6 +369,32 @@ Verificación del 17 de noviembre de 2026, con el conjunto de prueba (734 estudi
 
 Las huellas sha256 de los 969 archivos de `data/` son idénticas antes y después.
 
+### 5.11 Demostración, versión 3 (Issue 83)
+
+**Contexto.** En la revisión del 24 de noviembre de 2026, la directora encontró poco intuitiva la navegación de la versión 2: el usuario cargaba sus estudiantes en una pantalla, buscaba los resultados en otra y cambiaba a mano la fuente de datos en la barra lateral. Pidió simplificar el recorrido de quien carga estudiantes para obtener su riesgo, y agregar una página con la descripción del modelo, una introducción corta y las cifras de configuración y de error. **Sigue siendo una simulación, no un sistema de producción.**
+
+| Tema | Qué se hace |
+| --- | --- |
+| Estructura | Dos páginas, cada una en su archivo de `notebooks/7-deploy/experimento_a_uci/paginas/`: «Inicio», la página por defecto, y «Predecir mis estudiantes». Las piezas comunes están en `comun.py`, y `app.py` solo arma la navegación. Se eliminan el selector de fuente de la barra lateral, la lista y las fichas de los estudiantes de prueba y la opción "Mostrar el resultado real"; los estudiantes de prueba solo se usan para las cifras de error de Inicio |
+| Inicio | Qué es (simulación con datos públicos de una universidad de Portugal); manual de uso de 4 pasos, con un enlace a Predecir; el modelo (Gradient Boosting sin balanceo y sin variables financieras; 25 variables: 24 del estudiante y una que indica el momento de la predicción; estudiantes de entrenamiento y de prueba; cómo se eligió, con la regla del error estándar y sin diferencia significativa entre los cinco finalistas según el notebook 5.5); la configuración (umbral de "Riesgo alto" y riesgo de partida); la posibilidad de error, con Average Precision y ROC AUC en un desplegable técnico; y cómo leer SHAP: muestra lo que miró el modelo, no las causas del abandono académico temprano |
+| Predecir | Todo el flujo en una página: paso 1, descargar la plantilla; paso 2, subirla, con el resumen "N de M aceptados y R rechazados" y los motivos en un desplegable; paso 3, la lista de riesgo ordenada de mayor a menor, seleccionable, con "Riesgo alto" resaltado y el botón del Excel de resultados. La ficha del estudiante aparece debajo al seleccionar una fila |
+| Ficha | La de la versión 2 (riesgo, lo que más lo sube y lo baja, nota SHAP visible y detalle técnico), como una función que recibe la fila del estudiante |
+| Sesión | Los resultados de la carga y el estudiante elegido quedan en la sesión: al ir a Inicio y volver siguen ahí, con "Archivo cargado: x.xlsx". Subir otro archivo los reemplaza. La ficha se dibuja desde una clave de sesión propia, que la selección de la tabla actualiza |
+| Cifras | Ninguna se escribe a mano. `test_figures` (`demostracion.py`) las calcula desde los archivos guardados del conjunto de prueba, y `describe_model_a` (`inferencia.py`) las lee del modelo guardado y de los finalistas del notebook 5.3. Una prueba las compara con las de los notebooks 4.1, 4.2, 5.2, 5.3 y 5.4 |
+| Términos | Los textos nuevos o modificados usan los del informe: abandono académico temprano, casos y contacto. El recuadro de error mantiene su cálculo y adapta solo sus términos ("Casos detectados"). En la ficha, la columna del sentido de cada pieza se llama "Sentido" y la fila del resto, "suma de las otras N variables". El motivo de rechazo de la nota 0 dice "abandono académico temprano del periodo 1" |
+| Excel de resultados | Una fila por estudiante aceptado, en el orden de la lista: `student_id`, riesgo en porcentaje, "Riesgo alto" (Sí o No) y puesto. Se arma en memoria con `results_excel` |
+| Qué no cambia | El modelo, la validación del archivo, la preparación y la inferencia, el umbral de "Riesgo alto" y la plantilla de Excel. No se escribe en disco ni en `data/`, y no se actualizó ninguna librería. La página de resumen del grupo y la plantilla con más perfiles de ejemplo van en una Issue posterior |
+
+#### Resultado (Issue 83)
+
+Verificación del 26 de noviembre de 2026:
+
+- Inicio: las cifras coinciden con las de los notebooks. En la prueba, 64 % de casos detectados (25 de 39), 34 % de aciertos entre los de riesgo alto (25 de 73) y 36 % de casos que se escapan (14 de 39); Average Precision de 0,484 y ROC AUC de 0,908; umbral de "Riesgo alto" de 11,0 % y riesgo de partida de 4,9 %; 3.367 estudiantes de entrenamiento y 842 de prueba (734 al cerrar el primer semestre).
+- Con la plantilla de ejemplo: 8 de 14 aceptados, 6 rechazados con su motivo y 3 con riesgo alto, en la misma página de la carga. La ficha se abre debajo, el Excel de resultados se descarga y, al ir a Inicio y volver, los resultados siguen ahí.
+- La revisión visual del autor, con la selección de filas en el navegador, quedó aprobada.
+
+Las huellas sha256 de los 969 archivos de `data/` son idénticas antes y después.
+
 ### Métricas acordadas
 
 - Área bajo la curva de precisión y exhaustividad (métrica principal, por el desbalance), comparada contra la tasa base.

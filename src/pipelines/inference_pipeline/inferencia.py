@@ -7,6 +7,7 @@ tabla de la demostración (``build_demo_table``) y la de rechazados. No balancea
 no escribe nada: el modelo solo se lee.
 """
 
+import json
 from typing import Any, Final
 
 import joblib
@@ -14,7 +15,7 @@ import numpy as np
 import pandas as pd
 import shap
 
-from desercion.experimento_a.constantes import PERIOD_FLAG
+from desercion.experimento_a.constantes import ALGORITHMS, CANDIDATES, PERIOD_FLAG
 from desercion.experimento_a.datos import DATA_DIR, load_feature_sets
 from desercion.experimento_a.demostracion import (
     MODEL_SCORE,
@@ -34,6 +35,42 @@ CATEGORICAL: list[str] = load_feature_sets().categorical
 def load_model_a() -> Any:
     """Modelo A (sin variables financieras) guardado por el notebook 5.2; solo se lee."""
     return joblib.load(MODEL_FILE)
+
+
+FINALISTS_FILE: Final = DATA_DIR / "07_model_output/uci_finalistas_prueba.json"  # notebook 5.3
+
+
+def describe_model_a(model: Any | None = None) -> dict[str, Any]:
+    """Algoritmo, perillas y variables del modelo A guardado, y cómo se eligió (Issue 83).
+
+    Sin Streamlit. Lee el modelo (``load_model_a`` si no se da otro) y la lista de finalistas del
+    notebook 5.3. Las variables de entrada salen del preprocesador: todas, las del estudiante
+    (sin ``es_periodo_2``, que indica el momento de la predicción) y las columnas que quedan
+    después de codificar las categóricas.
+    """
+    model = load_model_a() if model is None else model
+    preprocessor = model.named_steps["preprocesador"]
+    classifier = model.named_steps["modelo"]
+    inputs = [
+        column
+        for name, _, columns in preprocessor.transformers_
+        if name != "remainder"
+        for column in columns
+    ]
+    finalists = json.loads(FINALISTS_FILE.read_text(encoding="utf-8"))
+    return {
+        "algoritmo": type(classifier).__name__,
+        "profundidad": classifier.max_depth,
+        "velocidad": classifier.learning_rate,
+        "iteraciones": classifier.max_iter,
+        "variables": len(inputs),
+        "variables_del_estudiante": len([column for column in inputs if column != PERIOD_FLAG]),
+        "columnas_codificadas": len(preprocessor.get_feature_names_out()),
+        "candidatos": len(CANDIDATES),
+        "algoritmos": len(ALGORITHMS),
+        "finalistas": len(finalists["finalistas"]),
+        "ganador": finalists["ganador"],
+    }
 
 
 def score_new_students(table: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:

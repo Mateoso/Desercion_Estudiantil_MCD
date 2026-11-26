@@ -82,7 +82,7 @@ NO_ENROLLMENT_REASON: Final = "0 materias inscritas en el primer semestre"
 # semestre mayor que 0.
 ZERO_GRADE_REASON: Final = (
     "nota 0 en el primer semestre: fuera del alcance del modelo "
-    "(el diseño la trata como deserción del periodo 1)"
+    "(el diseño la trata como abandono académico temprano del periodo 1)"
 )
 
 # Copiadas del notebook 4.2 (4_2_ingenieria_variables.ipynb), celda 6.

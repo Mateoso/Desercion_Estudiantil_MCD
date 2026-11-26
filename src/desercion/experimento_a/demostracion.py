@@ -27,10 +27,12 @@ Otra fuente de estudiantes (por ejemplo, calificar estudiantes nuevos) debe prod
 tabla para que la aplicación la muestre sin cambios.
 """
 
+import io
 from typing import Final
 
 import numpy as np
 import pandas as pd
+from sklearn.metrics import average_precision_score, roc_auc_score
 
 from desercion.experimento_a.constantes import (
     CLASS_FRACTION,
@@ -203,6 +205,11 @@ def format_percent(value: float, decimals: int = 1) -> str:
     return f"{format_number(value * 100, decimals)} %"
 
 
+def format_integer(value: int) -> str:
+    """Número entero con punto de miles, como en los notebooks (3367 da "3.367")."""
+    return f"{value:,}".replace(",", ".")
+
+
 def format_coded(variable: str, value: object) -> str | None:
     """Texto de las variables de sí o no, del sexo, del programa y de las categorías agrupadas.
 
@@ -256,13 +263,6 @@ WEIGHT_BLOCK: Final = "█"
 def score_to_risk(score: float) -> float:
     """Convierte un puntaje del modelo (log-odds) en riesgo: 1 / (1 + exp(-puntaje))."""
     return float(1 / (1 + np.exp(-score)))
-
-
-def dropout_rate(table: pd.DataFrame) -> float | None:
-    """Proporción de desertores en la tabla de la demostración; ``None`` sin resultado real."""
-    if "desercion" not in table.columns:
-        return None
-    return float(table["desercion"].mean())
 
 
 def weight_bars(pieces: pd.Series, width: int = WEIGHT_BAR_WIDTH) -> list[str]:
@@ -392,6 +392,34 @@ def load_test_demo_table() -> pd.DataFrame:
     )
 
 
+def test_figures(table: pd.DataFrame | None = None) -> dict[str, float]:
+    """Cifras de la página Inicio que salen del conjunto de prueba (Issue 83). Sin Streamlit.
+
+    Con la tabla de la demostración de prueba (``load_test_demo_table`` si no se da otra): los
+    conteos del aviso de error (``list_summary`` con el umbral de riesgo alto), el umbral, el
+    riesgo de partida (el puntaje base de SHAP, igual para todos), Average Precision y ROC AUC en
+    el segundo semestre, y los estudiantes de entrenamiento y de prueba. Nada se escribe a mano.
+    """
+    table = load_test_demo_table() if table is None else table
+    threshold = high_risk_threshold(table)
+    summary = list_summary(risk_list(table, threshold=threshold))
+    if summary is None:
+        raise ValueError("La tabla de prueba no tiene el resultado real")
+    base = table["puntaje_base"].unique()
+    if len(base) != 1:
+        raise ValueError(f"El puntaje base no es único: {base}")
+    return {
+        **summary,
+        "fraccion_contactada": CLASS_FRACTION,
+        "umbral_riesgo_alto": threshold,
+        "riesgo_de_partida": score_to_risk(float(base[0])),
+        "average_precision": float(average_precision_score(table["desercion"], table["riesgo"])),
+        "area_roc": float(roc_auc_score(table["desercion"], table["riesgo"])),
+        "estudiantes_entrenamiento": int(load_features("train")["student_id"].nunique()),
+        "estudiantes_prueba": int(load_features("test")["student_id"].nunique()),
+    }
+
+
 def demo_variables(columns: pd.Index) -> list[str]:
     """Variables de la tabla de la demostración, en su orden (las que tienen pieza)."""
     return [str(c).removeprefix(PIECE_PREFIX) for c in columns if str(c).startswith(PIECE_PREFIX)]
@@ -427,6 +455,30 @@ def high_risk_threshold(table: pd.DataFrame, fraction: float = CLASS_FRACTION) -
     return float(ranked.loc[ranked["llamado"], "riesgo"].iloc[-1])
 
 
+RESULTS_SHEET: Final = "resultados"
+
+
+def results_excel(ranked: pd.DataFrame) -> bytes:
+    """Excel de resultados de la lista de riesgo, escrito en memoria (Issue 83).
+
+    Una fila por estudiante aceptado, en el orden de la lista: ``student_id``, el riesgo en
+    porcentaje con 1 decimal, si tiene riesgo alto ("Sí" o "No") y su puesto (1 = mayor riesgo).
+    Recibe la tabla de ``risk_list``.
+    """
+    table = pd.DataFrame(
+        {
+            "student_id": ranked["student_id"].to_numpy(),
+            "Riesgo (%)": (ranked["riesgo"].to_numpy() * 100).round(1),
+            "Riesgo alto": ["Sí" if flag else "No" for flag in ranked["llamado"]],
+            "Puesto": ranked["puesto"].to_numpy(),
+        }
+    )
+    buffer = io.BytesIO()
+    with pd.ExcelWriter(buffer, engine="openpyxl") as writer:
+        table.to_excel(writer, sheet_name=RESULTS_SHEET, index=False)
+    return buffer.getvalue()
+
+
 def high_risk_line(ranked: pd.DataFrame, threshold: float) -> str:
     """Cuántos estudiantes de la lista tienen riesgo alto ("N de M"), o que ninguno lo tiene."""
     marked, total = int(ranked["llamado"].sum()), len(ranked)
@@ -456,7 +508,8 @@ def error_notice(summary: dict[str, int]) -> dict[str, str]:
     """Textos del aviso "Posibilidad de error", con los conteos de ``list_summary`` en la prueba.
 
     "detectados" es el Recall y "aciertos", la Precision de los marcados como riesgo alto. Un
-    porcentaje que no se puede calcular (sin desertores o sin marcados) sale como "—".
+    porcentaje que no se puede calcular (sin casos o sin marcados) sale como "—". Los textos usan
+    los términos del informe: casos y contacto (Issue 83).
     """
     hits, called = summary["desertores_llamados"], summary["llamadas"]
     dropped, missed = summary["desertores"], summary["desertores_fuera"]
@@ -464,17 +517,17 @@ def error_notice(summary: dict[str, int]) -> dict[str, str]:
     def share(part: int, whole: int) -> str:
         return format_percent(part / whole, decimals=0) if whole else NO_VALUE
 
-    not_detected = "En los datos de prueba no hubo desertores."
+    not_detected = "En los datos de prueba no hubo casos de abandono académico temprano."
     if dropped:
         not_detected = (
-            f"Es decir, el {share(missed, dropped)} de los desertores ({missed} de {dropped}) no "
+            f"Es decir, el {share(missed, dropped)} de los casos ({missed} de {dropped}) no "
             "estaba entre los estudiantes marcados como de riesgo alto: el modelo no pudo "
             "detectarlos."
         )
     return {
         "contactados": (
-            f"En los datos de prueba se resalta a las {called} personas de mayor riesgo, el "
-            f"{share(called, summary['estudiantes'])} de la muestra."
+            f"En los datos de prueba se propone contactar a los {called} estudiantes de mayor "
+            f"riesgo, el {share(called, summary['estudiantes'])} de la muestra."
         ),
         "detectados": share(hits, dropped),
         "detectados_conteo": f"{hits} de {dropped}",
@@ -497,9 +550,9 @@ def student_pieces(row: pd.Series, top: int = TOP_PIECES) -> pd.DataFrame:
     """Las piezas más grandes en tamaño de un estudiante y el resto sumado, en la escala del puntaje.
 
     Una fila por variable, con su nombre legible, el valor del estudiante (en bruto y en texto),
-    la pieza y su dirección, más la fila del resto: "efecto neto de las otras N variables",
-    porque mezcla piezas que suben y que bajan. El puntaje base más todas las piezas de la tabla
-    es igual al puntaje del estudiante.
+    la pieza y su dirección, más la fila del resto: "suma de las otras N variables", que mezcla
+    piezas que suben y que bajan. El puntaje base más todas las piezas de la tabla es igual al
+    puntaje del estudiante.
     """
     variables = demo_variables(row.index)
     pieces = pd.Series({v: float(row[PIECE_PREFIX + v]) for v in variables}, dtype=float)
@@ -518,7 +571,7 @@ def student_pieces(row: pd.Series, top: int = TOP_PIECES) -> pd.DataFrame:
     rows.append(
         {
             "variable": REST_ROW,
-            "nombre": f"efecto neto de las otras {len(rest)} variables",
+            "nombre": f"suma de las otras {len(rest)} variables",
             "valor": None,
             "valor_mostrado": NO_VALUE,
             "pieza": float(rest.sum()),
