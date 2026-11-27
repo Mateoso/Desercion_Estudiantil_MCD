@@ -423,6 +423,39 @@ Verificación del 26 de noviembre de 2026:
 
 Las huellas sha256 de los 969 archivos de `data/` son idénticas antes y después.
 
+### 5.13 Sensibilidad del balanceo: SMOTENC con 0,50 frente a 0,25 (Issue 91; fijada el 26 de noviembre de 2026, antes de ejecutar)
+
+**Contexto.** La directora pidió comprobar cómo rinden los modelos con balanceo con una proporción mayor de SMOTENC. En el notebook 5.3, SMOTENC creó un desertor por cada cuatro no desertores (`sampling_strategy` = 0,25; sección 5.5, decisión 3), y los modelos sin balanceo rindieron igual o mejor. El análisis va en el notebook nuevo 5.7 y se limita a lo mínimo que responde la pregunta.
+
+| Tema | Qué se hace |
+| --- | --- |
+| Candidatos nuevos | Los 6 algoritmos del 5.3 con SMOTENC y `sampling_strategy` = 0,50 (`con_balanceo_050__<algoritmo>`). Todo lo demás igual: `k_neighbors` = 5, semilla 42, las mismas variables, las mismas cuadrículas de perillas y la misma búsqueda interna en cada pliegue. `build_model` y `correct_probability` reciben la proporción en `balance_ratio`, que vale 0,25 si no se indica otro valor, así que lo existente no cambia |
+| Corrección de porcentajes | La de la sección 5.5, decisión 4, dividiendo entre 0,50 en lugar de 0,25 |
+| Validación cruzada | Los mismos 30 pliegues del 5.3 (10 grupos × 3 repeticiones), comprobado con una aserción. Cada repetición se guarda en su archivo y se carga si ya existe |
+| Tabla de la validación cruzada | Average Precision y Recall al 10 %, con su promedio y su error estándar corregido (Nadeau y Bengio, 2003), de las 3 versiones de cada algoritmo: sin balanceo, 0,25 y 0,50. Las dos primeras se leen de lo guardado por el 5.3 |
+| Comparación formal | Solo 0,50 frente a 0,25, por algoritmo y emparejada por pliegue: diferencia promedio (0,50 menos 0,25), valor p de la prueba t corregida (`corrected_p_value` con 10 grupos) y corrección de Holm sobre las 6 comparaciones de cada métrica. Hay diferencia si el valor p de Holm es menor que 0,05. Las diferencias frente a sin balanceo solo se muestran, sin prueba |
+| Conjunto de prueba | Los 6 modelos con 0,50 se entrenan con todo el entrenamiento. Tabla con Average Precision, ROC AUC, Recall al 10 %, pendiente de calibración y riesgo promedio corregido de las 18 versiones en el segundo semestre; las 12 de 0,25 y sin balanceo se leen de lo guardado por el notebook 5.4. Es el cuarto uso del conjunto de prueba, descriptivo: la prueba no elige |
+| Orden | Por algoritmo, en el orden de simplicidad de la sección 5.5, decisión 9; dentro de cada uno, sin balanceo, 0,25 y 0,50 |
+| Fuera de esta Issue | Brecha entre entrenamiento y validación, métricas por clase, remuestreo y comparaciones en la prueba. Se pueden agregar después con los archivos guardados |
+| Archivos nuevos en `data/07_model_output/` | `sensibilidad_balanceo_050/` con los 36 archivos por repetición (métricas y predicciones de cada candidato y repetición, en el formato del 5.3); `uci_cv_balanceo_050_metricas.parquet` y `uci_cv_balanceo_050_predicciones.parquet` (consolidados), y `uci_prueba_balanceo_050_predicciones.parquet` (prueba de los 6 modelos con 0,50, con la probabilidad corregida y sin corregir). Si un archivo ya existe se carga; nunca se sobrescribe |
+| Lectura | Se escribe después de ejecutar, con las cifras. No se fija de antemano si cambia el modelo elegido |
+| Qué no cambia | La demostración, los notebooks existentes, los archivos existentes de `data/` y `uv.lock` |
+| Agregado después de ver las Tablas 1 a 4 | Tabla 5, pedida por el autor el 26 de noviembre de 2026: 0,50 frente a 0,25 en la prueba para los 6 algoritmos, y 0,50 y 0,25 frente a sin balanceo solo para el Gradient Boosting, en Average Precision y Recall al 10 %, con el remuestreo pareado del notebook 5.5 (2.000 pruebas alternativas, semilla 42), intervalo por percentiles y Holm sobre las 6 comparaciones (o las 2 del Gradient Boosting) de cada métrica. Usa las predicciones guardadas y no escribe archivos |
+
+#### Resultado (Issue 91)
+
+Verificación del 26 de noviembre de 2026: los pliegues son los del 5.3; con 0,50, SMOTENC deja 0,4998 y 0,5 desertores por cada no desertor en cada momento; cada candidato tiene sus 30 mediciones, y el Gradient Boosting sin balanceo reproduce en la prueba las cifras del 5.4 (0,641 en Recall al 10 % y 0,484 en Average Precision).
+
+- **Validación cruzada, 0,50 frente a 0,25:** ninguna diferencia significativa. Los valores p de Holm son de 0,071 o más en Average Precision (el menor, el del Random Forest: −0,036, con 0,012 sin corregir) y de 1,000 en Recall al 10 %. Todas las diferencias son menores que un error estándar del mejor promedio (0,044 en Average Precision y 0,037 en Recall al 10 %). Cuando hay movimiento, es hacia un rendimiento algo menor con 0,50: en 4 de los 6 algoritmos en Average Precision y en los 6 en Recall al 10 %.
+- **Frente a sin balanceo (descriptivo):** con 0,50, la regresión logística, el Random Forest, el Gradient Boosting y XGBoost quedan por debajo en las dos métricas (de −0,003 a −0,042 en Average Precision). La red neuronal queda por encima (+0,066) y el árbol de decisión, apenas (+0,009); los dos parten de los promedios más bajos (0,365 y 0,367) y siguen lejos de los mejores (0,431 y 0,375).
+- **El modelo elegido no cambia.** El mejor promedio sigue siendo XGBoost con 0,25 (0,521; umbral de 0,477). El Gradient Boosting (0,502) y XGBoost (0,503) con 0,50 quedan dentro del umbral, pero son las versiones menos simples del orden acordado; la regla sigue eligiendo el Gradient Boosting sin balanceo (0,516).
+- **Prueba (descriptiva, cuarto uso; 39 desertores, un desertor mueve el Recall al 10 % en 0,026):** el Gradient Boosting encuentra los mismos 25 desertores con las tres versiones, pero su Average Precision baja de 0,484 a 0,435 y 0,409, y su ROC AUC, de 0,908 a 0,862 y 0,849, al aumentar el balanceo. Entre algoritmos, los cambios no siguen un patrón fijo.
+- **Riesgo promedio en la prueba (5,3 % real):** sin balanceo, de 4,7 % a 5,4 %. Los ensambles de árboles con balanceo (Random Forest, Gradient Boosting y XGBoost) lo subestiman aun con la corrección: de 2,6 % a 3,5 % con 0,25, y de 2,0 % a 2,2 % con 0,50.
+- **Comparaciones en la prueba (Tabla 5, agregada después de ver las Tablas 1 a 4):** remuestreo pareado del 5.5 (2.000 pruebas alternativas, semilla 42) sobre las predicciones guardadas. Ninguna de las 16 comparaciones muestra una diferencia con el criterio del 5.5. En 0,50 frente a 0,25, los valores p de Holm son de 1,000 en Average Precision (diferencias de −0,026 a +0,037) y de 0,990 o más en Recall al 10 % (de −0,103 a +0,128). En el Gradient Boosting frente a sin balanceo, 0,25 queda en −0,049 en Average Precision (de −0,118 a +0,021; valor p de 0,159), como en el 5.4, y 0,50 en −0,075, con un intervalo que excluye el cero (de −0,147 a −0,003) y valor p de 0,043, pero de 0,086 con Holm; en Recall al 10 %, las dos diferencias son 0,000.
+- **Conclusión:** con 0,50 se mantiene la conclusión del 5.3; el balanceo no mejora el ordenamiento de la lista y empeora el riesgo promedio.
+
+Las huellas sha256 de los 969 archivos existentes de `data/` son idénticas antes y después, y se agregaron 39 archivos nuevos en `data/07_model_output/` (los de la tabla anterior).
+
 ### Métricas acordadas
 
 - Área bajo la curva de precisión y exhaustividad (métrica principal, por el desbalance), comparada contra la tasa base.

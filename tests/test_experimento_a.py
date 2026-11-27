@@ -145,6 +145,9 @@ def test_booleanas_del_primer_semestre_en_la_configuracion() -> None:
     assert [name for name in booleans if name in BOOLEAN_FIRST_SEMESTER] == BOOLEAN_FIRST_SEMESTER
 
 
+HALF_RATIO = 0.5  # sampling_strategy del notebook 5.7 (sección 5.13, Issue 91)
+
+
 def synthetic_records() -> tuple[FeatureSets, pd.DataFrame]:
     """46 estudiantes sintéticos con sus dos registros; el primer semestre vacío en el periodo 1."""
     features = FeatureSets(
@@ -202,6 +205,19 @@ def test_period_smotenc_crea_desertores_por_momento() -> None:
     unchanged = correct_probability(probability, np.array([1, 2, 2]), same_odds)
     assert np.allclose(unchanged, probability, rtol=0, atol=1e-12)
 
+    # Sección 5.13 (Issue 91): con 0,50, 20 desertores por cada 40 no desertores en cada momento,
+    # y la corrección divide entre 0,50.
+    half = PeriodSMOTENC(features, sampling_strategy=HALF_RATIO)
+    balanced_half, _ = half.fit_resample(data, data["desercion"])
+    for period in (PERIOD_1, PERIOD_2):
+        counts = balanced_half.loc[balanced_half["periodo"] == period, "desercion"].value_counts()
+        assert counts[1] / counts[0] == HALF_RATIO
+    half_odds = {PERIOD_1: HALF_RATIO, PERIOD_2: HALF_RATIO}
+    kept = correct_probability(
+        probability, np.array([1, 2, 2]), half_odds, balance_ratio=HALF_RATIO
+    )
+    assert np.allclose(kept, probability, rtol=0, atol=1e-12)
+
 
 def test_build_model_arma_el_procedimiento_de_cada_algoritmo() -> None:
     """Preprocesador, cuadrícula y tipo de pipeline (secciones 5.2 y 5.5), sin entrenar modelos."""
@@ -222,6 +238,9 @@ def test_build_model_arma_el_procedimiento_de_cada_algoritmo() -> None:
         balanced = build_model(algorithm, features, balance=True)
         assert isinstance(balanced.estimator, ImbalancedPipeline)
         assert isinstance(balanced.estimator.steps[0][1], PeriodSMOTENC)
+        assert balanced.estimator.steps[0][1].sampling_strategy == BALANCE_RATIO
+        half = build_model(algorithm, features, balance=True, balance_ratio=HALF_RATIO)
+        assert half.estimator.steps[0][1].sampling_strategy == HALF_RATIO
 
 
 class FakeBase:
