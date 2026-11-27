@@ -558,6 +558,39 @@ Sin apariciones: `2_exploracion_inicial.ipynb`, `3_2_analisis_bivariable.ipynb`,
 - La revisión visual del autor quedó aprobada, después de la corrección del histograma.
 - Las huellas sha256 de los 969 archivos de `data/` son idénticas antes y después.
 
+### Issue 91. Sensibilidad del balanceo: SMOTENC con 0,50 frente a 0,25
+
+**Contexto.** La directora pidió comprobar cómo rinden los modelos con balanceo con una proporción mayor de SMOTENC (`sampling_strategy` = 0,50, frente a 0,25 en el notebook 5.3), donde los modelos sin balanceo rindieron igual o mejor. Las decisiones se fijaron en la Issue 91 antes de ejecutar, con un alcance mínimo: brecha, métricas por clase, remuestreo y comparaciones en la prueba quedaron fuera.
+
+**Resultado (Issue 91, 26 de noviembre de 2026).** Con 0,50 se mantiene la conclusión del 5.3: ninguna diferencia significativa frente a 0,25 en la validación cruzada ni en la prueba, el modelo elegido no cambia y el balanceo empeora el riesgo promedio en la prueba. El detalle está en la sección 5.13 de `docs/plan_accion_experimento_a.md`. Ningún archivo existente de `data/` cambia.
+
+| Archivo | Qué cambia |
+| --- | --- |
+| `src/desercion/experimento_a/balanceo.py` | `correct_probability` recibe `balance_ratio` (0,25 si no se indica otro valor) y divide entre él. Antes dividía siempre entre `BALANCE_RATIO`, así que con 0,50 la calibración y el riesgo promedio corregido habrían salido mal sin aviso; el orden de la lista no dependía de eso |
+| `src/desercion/experimento_a/modelos.py` | `build_model` recibe `balance_ratio` (0,25 si no se indica otro valor) y lo pasa a `PeriodSMOTENC` como `sampling_strategy` |
+| `tests/test_experimento_a.py` | En `test_period_smotenc_crea_desertores_por_momento`: con 0,50, 20 desertores por cada 40 no desertores en cada momento, y `correct_probability(..., balance_ratio=0.5)` deja igual la probabilidad cuando las chances reales son 0,50. En `test_build_model_arma_el_procedimiento_de_cada_algoritmo`: `build_model` pasa 0,25 si no se indica otro valor y 0,50 cuando se le pide. Constante local `HALF_RATIO` |
+| `notebooks/5-models/experimento_a_uci/5_7_sensibilidad_balanceo.ipynb` | Nuevo. Decisiones; pliegues del 5.3 con aserción; SMOTENC con 0,50; validación cruzada de los 6 algoritmos con 0,50, guardada por repetición; Tabla 1 (Average Precision y Recall al 10 % de las 3 versiones), Tabla 2 (0,50 frente a 0,25 con `corrected_p_value` y Holm), Tabla 3 (frente a sin balanceo, descriptiva) Tabla 4 (las 18 versiones en la prueba) y Tabla 5 (comparaciones en la prueba con remuestreo pareado, agregada después de ver las Tablas 1 a 4); lectura y conclusión |
+| `docs/plan_accion_experimento_a.md` | Sección 5.13, con su resultado |
+
+**Archivos nuevos en `data/07_model_output/`.** `sensibilidad_balanceo_050/` (36 archivos: métricas y predicciones de cada candidato con 0,50 y repetición, con las mismas columnas del 5.3, incluidas las de entrenamiento), `uci_cv_balanceo_050_metricas.parquet`, `uci_cv_balanceo_050_predicciones.parquet` y `uci_prueba_balanceo_050_predicciones.parquet`.
+
+**Decisiones.**
+
+- Los candidatos nuevos se llaman `con_balanceo_050__<algoritmo>`. Como `"con_balanceo_050".startswith("con_balanceo")` es verdadero, el 5.7 no usa `startswith`: lee la versión completa antes de `__`, y `fit_candidate` falla si no es `con_balanceo_050`.
+- Las versiones sin balanceo y con 0,25 no se entrenan: se leen de lo guardado por el 5.3 (validación cruzada) y el 5.4 (prueba), con aserciones de que los pliegues y los registros de la prueba son los mismos.
+- Nada se sobrescribe: si los archivos existen se cargan, y si existe solo uno de un par, el notebook se detiene.
+- Se guardan las mismas columnas de métricas del 5.3, incluidas las de la parte de entrenamiento, para poder agregar la brecha o las métricas por clase después sin volver a entrenar.
+- Con los valores de siempre (0,25), lo existente no cambia: corregir las columnas sin corregir del 5.4 reproduce exactamente las corregidas (diferencia 0), y `build_model` reproduce las probabilidades de un pliegue del 5.3 (diferencia 0). En la validación cruzada del 5.3, XGBoost da 1,4e-08 si la corrección se hace en precisión doble, porque XGBoost entrega probabilidades en `float32`; con `float32`, la diferencia es 0.
+- La Tabla 5 se agregó después de ver las Tablas 1 a 4, a pedido del autor, y así se dice en el notebook y en la sección 5.13. Usa el remuestreo pareado del notebook 5.5 (2.000 pruebas alternativas, semilla 42, `resample_students` y `bootstrap_p_value`) sobre las predicciones guardadas, sin archivo nuevo. Como los sorteos son los del 5.4, el Gradient Boosting con 0,25 menos sin balanceo reproduce su diferencia e intervalo, y una aserción lo comprueba. Ninguna de las 16 comparaciones cumple el criterio del 5.5; la más cercana es el Gradient Boosting con 0,50 frente a sin balanceo en Average Precision (−0,075, de −0,147 a −0,003; valor p de 0,043 y de 0,086 con Holm).
+
+**Verificación.**
+
+- Los controles del notebook pasan: pliegues del 5.3, proporción tras balancear (0,4998 y 0,5), 30 mediciones por candidato y cada estudiante una vez por repetición, y el Gradient Boosting sin balanceo con 0,641 y 0,484 en la prueba, como en el 5.4. En la Tabla 5, el Gradient Boosting con 0,25 menos sin balanceo reproduce el 5.4: −0,049 (de −0,118 a +0,021) en Average Precision y 0,000 (de −0,104 a +0,125) en Recall al 10 %.
+- El notebook corre de principio a fin sobre una copia fuera del repositorio, sin errores (validación cruzada de 13,5 minutos), y se guarda sin salidas. Una segunda corrida carga los archivos guardados sin entrenar ni escribir en `data/`.
+- `uv run pytest` pasa con 306 pruebas, las mismas de la Issue 89; dos de ellas tienen comprobaciones nuevas.
+- pre-commit pasa con `--all-files`, dos veces, y con `--files` sobre el notebook nuevo.
+- Las huellas sha256 de los 969 archivos existentes de `data/` son idénticas antes y después, y los 39 nuevos no cambian después de la primera corrida.
+
 ### Pruebas que faltan (con datos sintéticos, para que corran en la integración continua)
 
 | Módulo | Prueba |

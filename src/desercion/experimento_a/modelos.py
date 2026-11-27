@@ -22,6 +22,7 @@ from xgboost import XGBClassifier
 
 from desercion.experimento_a.balanceo import PeriodSMOTENC
 from desercion.experimento_a.constantes import (
+    BALANCE_RATIO,
     MIN_CATEGORY_N,
     N_INNER_FOLDS,
     PERIOD_2,
@@ -109,13 +110,19 @@ def period_2_average_precision(estimator: Any, data: pd.DataFrame, target: Any) 
     return float(average_precision_score(np.asarray(target)[is_period_2], scores))
 
 
-def build_model(algorithm: str, features: FeatureSets, balance: bool = False) -> GridSearchCV:
+def build_model(
+    algorithm: str,
+    features: FeatureSets,
+    balance: bool = False,
+    balance_ratio: float = BALANCE_RATIO,
+) -> GridSearchCV:
     """Búsqueda de perillas con validación interna de 3 grupos por estudiante.
 
     Validación anidada: las perillas se eligen solo con la parte de entrenamiento (sección
     5.2, decisión 4). Con ``balance``, SMOTENC va primero y solo toca el entrenamiento
-    (sección 5.5, decisión 3). Sin balanceo se usa el ``Pipeline`` de scikit-learn, como en
-    los modelos guardados de 5.2.
+    (sección 5.5, decisión 3), con ``balance_ratio`` desertores por no desertor (0,25, o 0,50
+    en el notebook 5.7, sección 5.13). Sin balanceo se usa el ``Pipeline`` de scikit-learn,
+    como en los modelos guardados de 5.2.
     """
     steps: list[tuple[str, Any]] = [
         ("preprocesador", build_preprocessor(features, algorithm in IMPUTED_ALGORITHMS)),
@@ -123,7 +130,8 @@ def build_model(algorithm: str, features: FeatureSets, balance: bool = False) ->
     ]
     pipeline: Any
     if balance:
-        pipeline = ImbalancedPipeline([("balanceo", PeriodSMOTENC(features)), *steps])
+        sampler = PeriodSMOTENC(features, sampling_strategy=balance_ratio)
+        pipeline = ImbalancedPipeline([("balanceo", sampler), *steps])
     else:
         pipeline = Pipeline(steps)
     inner_cv = StratifiedGroupKFold(n_splits=N_INNER_FOLDS, shuffle=True, random_state=RANDOM_STATE)

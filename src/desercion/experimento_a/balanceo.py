@@ -105,14 +105,18 @@ def real_odds(data: pd.DataFrame) -> dict[int, float]:
 
 
 def correct_probability(
-    probability: np.ndarray, period: np.ndarray, odds: dict[int, float]
+    probability: np.ndarray,
+    period: np.ndarray,
+    odds: dict[int, float],
+    balance_ratio: float = BALANCE_RATIO,
 ) -> np.ndarray:
     """Corrige por momento la probabilidad de un modelo balanceado (sección 5.5, decisión 4).
 
     Fórmula de cambio de proporción (Saerens y colaboradores, 2002): las chances del modelo se
-    multiplican por las chances reales y se dividen entre las chances tras balancear (0,25).
+    multiplican por las chances reales y se dividen entre las chances tras balancear
+    (``balance_ratio``: 0,25, o 0,50 en el notebook 5.7, sección 5.13).
     """
     clipped = np.clip(probability, LOGIT_CLIP, 1 - LOGIT_CLIP)
-    factor = np.array([odds[int(p)] for p in period]) / BALANCE_RATIO
+    factor = np.array([odds[int(p)] for p in period]) / balance_ratio
     corrected_odds = clipped / (1 - clipped) * factor
     return np.asarray(corrected_odds / (1 + corrected_odds))
