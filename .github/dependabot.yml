@@ -7,6 +7,7 @@ version: 2
 updates:
   - package-ecosystem: "uv" # See documentation for possible values
     directory: "/" # Location of package manifests
+    open-pull-requests-limit: 0 # pausado durante la evaluación del jurado (Issue 93)
     schedule:
       interval: "weekly"
       day: "sunday"
@@ -22,6 +23,7 @@ updates:
       - "automerge"
   - package-ecosystem: "github-actions"
     directory: "/"
+    open-pull-requests-limit: 0 # pausado durante la evaluación del jurado (Issue 93)
     schedule:
       interval: "weekly"
       day: "sunday"
