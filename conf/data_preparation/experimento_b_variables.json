@@ -1,5 +1,5 @@
 {
-  "descripcion": "Configuración del Experimento B (conjunto de datos PUCP, Perú). Fuente: Herrera y colaboradores (2025), Frontiers in Education, 9, 1476426. Plan: claude/plan_experimento_b.md (segunda versión, 5 de noviembre de 2026). Estado: PROVISIONAL; los cortes, los controles y la agrupación de categorías se fijan en docs/decisiones_diseno_experimento_b.md antes del notebook de análisis.",
+  "descripcion": "Configuración del Experimento B (conjunto de datos PUCP, Perú). Fuente: Herrera y colaboradores (2025), Frontiers in Education, 9, 1476426. Estado: fijado en las Issues 70 y 72; decisiones, resultados y limitaciones en docs/decisiones_diseno_experimento_b.md. Los notebooks 3.1 B y 3.2 B leen el archivo, la hoja, las columnas de la intención y del promedio, y las subescalas; las demás constantes están en sus celdas de constantes.",
   "datos": {
     "archivo_crudo": "data/01_raw/pucp_dropout_intentions.xlsx",
     "hoja": "clean_data",
@@ -17,9 +17,9 @@
     "descripcion": "Promedio del semestre anterior, autorreportado, en escala de 0 a 20."
   },
   "cortes": {
-    "descripcion": "Provisionales. buen_promedio 'mediana' significa igual o mayor que la mediana de los casos completos.",
+    "descripcion": "Fijados en la Issue 70. buen_promedio 'mediana' significa igual o mayor que la mediana de los casos completos (15,0). El corte alternativo no se usó.",
     "principal": {"buen_promedio": "mediana", "intencion_alta": 4},
-    "alternativo": {"buen_promedio": 16, "intencion_alta": 4}
+    "alternativo": {"buen_promedio": 16, "intencion_alta": 4, "usado": false}
   },
   "universidad": {
     "columna": "universidad",
