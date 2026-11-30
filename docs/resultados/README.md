@@ -15,6 +15,7 @@ individuales se omiten.
 | [5.5](../../notebooks/5-models/experimento_a_uci/5_5_significancia_finalistas.ipynb) | ¿Hay diferencia real entre los cinco finalistas? | [5.5](5_5_significancia_finalistas.md) |
 | [5.6](../../notebooks/5-models/experimento_a_uci/5_6_sensibilidad.ipynb) | ¿Cuánto pesan los empates de la regla de aprobación en la comparación con el modelo? | [5.6](5_6_sensibilidad.md) |
 | [5.7](../../notebooks/5-models/experimento_a_uci/5_7_sensibilidad_balanceo.ipynb) | ¿Cambia algo si SMOTENC crea más desertores (0,50 frente a 0,25)? | [5.7](5_7_sensibilidad_balanceo.md) |
+| [5.8](../../notebooks/5-models/experimento_a_uci/5_8_verificacion_orden_directora.ipynb) | ¿Cambia algo con el orden de la directora (escalar → SMOTENC → dummies → modelo)? | [5.8](5_8_verificacion_orden_directora.md) |
 | [6.1](../../notebooks/6-interpretation/experimento_a_uci/6_1_interpretacion.ipynb) | ¿Qué aprendió el modelo (SHAP) y rinde igual con hombres y mujeres? | [6.1](6_1_interpretacion.md) |
 | [8.1](../../notebooks/8-reports/experimento_a_uci/8_1_figuras_informe.ipynb) | Figuras F1 a F9 del informe final | [8.1](8_1_figuras_informe.md) |
 

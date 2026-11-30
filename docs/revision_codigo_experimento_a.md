@@ -591,6 +591,41 @@ Sin apariciones: `2_exploracion_inicial.ipynb`, `3_2_analisis_bivariable.ipynb`,
 - pre-commit pasa con `--all-files`, dos veces, y con `--files` sobre el notebook nuevo.
 - Las huellas sha256 de los 969 archivos existentes de `data/` son idénticas antes y después, y los 39 nuevos no cambian después de la primera corrida.
 
+### Issue 95. Verificación del pipeline balanceado con el orden de la directora
+
+**Contexto.** La directora propone este orden para los modelos con balanceo: escalar las numéricas, SMOTENC con las categóricas declaradas, dummies y modelo. Hasta ahora, `PeriodSMOTENC` escalaba las numéricas por dentro solo para buscar vecinos, devolvía los registros creados a la escala original, y el preprocesador escalaba después. La Issue agrega ese orden como variante opcional, sin cambiar el pipeline actual, y lo compara en el notebook nuevo 5.8. Las decisiones se fijaron antes de ejecutar (sección 5.14 de `docs/plan_accion_experimento_a.md`).
+
+**Resultado (Issue 95, 29 de noviembre de 2026).** El orden de la directora da resultados equivalentes al actual: ninguna de las 12 comparaciones de la validación cruzada ni de las 12 de la prueba muestra una diferencia, y todas quedan por debajo de los umbrales de relevancia práctica. Las conclusiones de los notebooks 5.3 y 5.7 y el modelo final (sin balanceo) no cambian. El detalle está en la sección 5.14 del plan. Ningún archivo existente de `data/` cambia.
+
+| Archivo | Qué cambia |
+| --- | --- |
+| `src/desercion/experimento_a/balanceo.py` | `PeriodSMOTENC` recibe `normalize` (verdadero si no se indica otro valor). Con `normalize=False` usa media 0 y desviación 1, así que busca vecinos con la escala que llega y deja los creados en ella |
+| `src/desercion/experimento_a/modelos.py` | Clase nueva `NumericScaler`: `StandardScaler` en las 11 numéricas; devuelve el mismo `DataFrame` con esas columnas escaladas y las demás iguales. `build_preprocessor` recibe `scale` (verdadero si no se indica otro valor); con `scale=False` las numéricas pasan sin escalar y se mantiene el relleno con 0. `build_model` recibe `scale_first` (falso si no se indica otro valor); con `scale_first=True` arma `escalar → balanceo(normalize=False) → preprocesador(scale=False) → modelo`, y falla si no hay balanceo |
+| `tests/test_experimento_a.py` | 7 pruebas nuevas (8 casos), sin tocar las existentes: el orden de siempre no cambia; `scale_first` cambia solo el orden (mismas perillas, proporción, vecinos, semilla, validación interna, modelo, codificador y relleno); `NumericScaler` escala solo las numéricas y conserva vacíos, columnas y tipos; dentro del pipeline el escalador se ajusta solo con reales; `normalize=False` cumple lo mismo que el balanceo actual; normalizar dentro o antes con la misma fórmula crea los mismos registros; y, con los dos órdenes, los creados quedan en el rango de los desertores reales del momento y con categorías que existen en ellos |
+| `notebooks/5-models/experimento_a_uci/5_8_verificacion_orden_directora.ipynb` | Nuevo. Decisiones (los 4 pasos frente a la variante, lo que queda igual, las dos consecuencias del orden, `drop='if_binary'` y el criterio de diferencia); pliegues del 5.3 con aserción; controles del balanceo en las 30 partes; control de regresión de la versión actual; validación cruzada de los 6 algoritmos con la variante, guardada por repetición; Tablas 1 a 3 (validación cruzada), 4a, 4b y 5 (prueba); en la Tabla 1, además, las métricas con el corte de 0,5 por pliegue, agregadas después de ver las Tablas 1 a 5; lectura y conclusión |
+| `docs/plan_accion_experimento_a.md` | Sección 5.14, con su resultado |
+| `notebooks/README.md` | El 5.8 en la tabla de notebooks, en el orden de ejecución, en los que escriben solo la primera vez y en el árbol |
+| `docs/resultados/5_8_verificacion_orden_directora.md` y `docs/resultados/README.md` | Exportación sin código del 5.8, con la cabecera de la Issue 93, y su fila en el índice |
+
+**Archivos nuevos en `data/07_model_output/`.** `verificacion_escalar_primero/` (36 archivos: métricas y predicciones de cada candidato con la variante y repetición, con las mismas columnas del 5.3), `uci_cv_escalar_primero_metricas.parquet`, `uci_cv_escalar_primero_predicciones.parquet` y `uci_prueba_escalar_primero_predicciones.parquet` (prueba de los 6 modelos con la variante, con la probabilidad corregida y sin corregir).
+
+**Decisiones.**
+
+- La variante cambia solo el orden. Los parámetros nuevos valen, si no se indica otro valor, lo que reproduce el pipeline actual, y un script de revisión comprobó con los datos reales que `PeriodSMOTENC`, `build_preprocessor` y `build_model` dan exactamente lo mismo que antes de la Issue.
+- `NumericScaler` es una clase propia y no un `ColumnTransformer` con `remainder="passthrough"`, para que `PeriodSMOTENC` reciba el `DataFrame` con todas sus columnas, nombres y tipos.
+- Al unir reales y creados (`balanceo.py`, al final de `_resample_period`), las columnas que el balanceo no llena pueden cambiar de tipo (`target_original`, de auditoría) y, en la versión actual, `Age at enrollment` y `Application order` pasan de entero a decimal con los mismos valores. No afecta a ninguna variable del modelo; el control del 5.8 compara los valores de las variables del modelo.
+- `drop='if_binary'` no se agrega: ninguna categórica tiene dos niveles, así que da lo mismo que `drop=None`.
+- Las métricas con el corte de 0,5 en la validación cruzada (marcados, detectados, Recall, Precision y F1-score por pliegue) se agregaron después de ver las Tablas 1 a 5, a pedido del autor, y así se dice en el notebook y en la sección 5.14. Se calculan con la columna `probabilidad` (sin corregir) de las predicciones guardadas del 5.3 y del 5.8, sin reentrenar ni escribir archivos, y son descriptivas. La constante `CUT` se define en esa celda y la usa también la Tabla 4b.
+- Nada se sobrescribe: cada archivo se escribe solo si no existe; si existen los 39 se cargan, y si existe solo una parte el notebook se detiene.
+
+**Verificación.**
+
+- Los controles del notebook pasan: pliegues del 5.3; los 6 algoritmos actuales reproducen el 5.3 en el pliegue 0 (Gradient Boosting con balanceo: 0,6886); balanceo de la variante en las 30 partes y los 2 momentos; 30 mediciones por candidato y cada estudiante una vez por repetición; el Gradient Boosting sin balanceo con 0,641 y 0,484 en la prueba, y su diferencia con la versión actual con balanceo igual a la del 5.4.
+- El notebook corre de principio a fin sin errores (validación cruzada de 12,9 minutos) y se guarda sin salidas. Una segunda corrida carga los archivos guardados sin entrenar ni escribir en `data/` y da las mismas tablas.
+- `uv run pytest` pasa con 314 pruebas (8 más que en la Issue 91).
+- pre-commit pasa con `--all-files`, dos veces, y con `--files` sobre el notebook nuevo y los 3 archivos de código.
+- Las huellas sha256 de los 1008 archivos existentes de `data/` son idénticas antes y después, y los 39 nuevos no cambian después de la primera corrida.
+
 ### Pruebas que faltan (con datos sintéticos, para que corran en la integración continua)
 
 | Módulo | Prueba |

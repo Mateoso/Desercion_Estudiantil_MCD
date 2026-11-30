@@ -11,7 +11,9 @@ import pytest
 from imblearn.pipeline import Pipeline as ImbalancedPipeline
 from scipy.stats import t as student_t
 from sklearn.base import clone
+from sklearn.impute import SimpleImputer
 from sklearn.pipeline import Pipeline
+from sklearn.preprocessing import StandardScaler
 
 from desercion.experimento_a import stacking
 from desercion.experimento_a.balanceo import PeriodSMOTENC, correct_probability
@@ -60,7 +62,12 @@ from desercion.experimento_a.metricas import (
     tied_hits_distribution,
     top_ranked,
 )
-from desercion.experimento_a.modelos import PARAMETER_GRIDS, build_model, build_preprocessor
+from desercion.experimento_a.modelos import (
+    PARAMETER_GRIDS,
+    NumericScaler,
+    build_model,
+    build_preprocessor,
+)
 from desercion.experimento_a.remuestreo import bootstrap_p_value
 
 
@@ -241,6 +248,174 @@ def test_build_model_arma_el_procedimiento_de_cada_algoritmo() -> None:
         assert balanced.estimator.steps[0][1].sampling_strategy == BALANCE_RATIO
         half = build_model(algorithm, features, balance=True, balance_ratio=HALF_RATIO)
         assert half.estimator.steps[0][1].sampling_strategy == HALF_RATIO
+
+
+# Issue 95 (sección 5.14): orden de la directora, escalar → SMOTENC por momento → dummies → modelo.
+CURRENT_STEPS = ["balanceo", "preprocesador", "modelo"]
+SCALE_FIRST_STEPS = ["escalar", "balanceo", "preprocesador", "modelo"]
+
+
+def numeric_columns(features: FeatureSets) -> list[str]:
+    """Las 11 numéricas que escala NumericScaler (aquí, 2: edad y nota)."""
+    columns: list[str] = features.numeric_entry + features.numeric_first_semester
+    return columns
+
+
+def test_build_model_por_defecto_conserva_el_orden_actual() -> None:
+    """Sin scale_first: balanceo con normalización interna y escalado en el preprocesador."""
+    features, _ = synthetic_records()
+    for algorithm in PARAMETER_GRIDS:
+        pipeline = build_model(algorithm, features, balance=True).estimator
+        assert [name for name, _ in pipeline.steps] == CURRENT_STEPS
+        assert pipeline.named_steps["balanceo"].normalize is True
+        blocks = dict((n, t) for n, t, _ in pipeline.named_steps["preprocesador"].transformers)
+        assert isinstance(blocks["ingreso"], StandardScaler)
+        first_semester = blocks["primer_semestre"]
+        if isinstance(first_semester, Pipeline):  # regresión logística y red neuronal
+            first_semester = first_semester.named_steps["escalar"]
+        assert isinstance(first_semester, StandardScaler)
+
+
+def test_build_model_escalar_primero_cambia_solo_el_orden() -> None:
+    """scale_first cambia el orden; perillas, proporción, vecinos, semilla y modelo, iguales."""
+    features, _ = synthetic_records()
+    for algorithm, grid in PARAMETER_GRIDS.items():
+        current = build_model(algorithm, features, balance=True)
+        variant = build_model(algorithm, features, balance=True, scale_first=True)
+        assert [name for name, _ in variant.estimator.steps] == SCALE_FIRST_STEPS
+        assert isinstance(variant.estimator.named_steps["escalar"], NumericScaler)
+        sampler = variant.estimator.named_steps["balanceo"]
+        assert sampler.normalize is False
+        same = current.estimator.named_steps["balanceo"].get_params()
+        assert {**same, "normalize": False} == sampler.get_params()
+        assert variant.param_grid == grid
+        assert variant.scoring is current.scoring
+        assert repr(variant.cv) == repr(current.cv)
+        model = variant.estimator.named_steps["modelo"]
+        assert repr(model) == repr(current.estimator.named_steps["modelo"])
+
+        blocks = {
+            n: (t, c) for n, t, c in variant.estimator.named_steps["preprocesador"].transformers
+        }
+        before = {
+            n: (t, c) for n, t, c in current.estimator.named_steps["preprocesador"].transformers
+        }
+        assert list(blocks) == list(before)  # mismos bloques, mismas columnas, mismo orden
+        assert all(blocks[name][1] == before[name][1] for name in blocks)
+        assert repr(blocks["categoricas"][0]) == repr(before["categoricas"][0])  # min_frequency
+        assert repr(blocks["booleanas"][0]) == repr(before["booleanas"][0])
+        assert blocks["ingreso"][0] == "passthrough"  # ya llegan escaladas
+        first_semester = blocks["primer_semestre"][0]
+        if algorithm in ("regresion_logistica", "red_neuronal"):  # el relleno con cero sigue
+            assert isinstance(first_semester, SimpleImputer)
+            assert first_semester.fill_value == 0
+        else:
+            assert first_semester == "passthrough"
+    with pytest.raises(ValueError, match="balance=True"):
+        build_model("arbol_decision", features, scale_first=True)
+
+
+def test_numeric_scaler_escala_solo_las_numericas() -> None:
+    """Media 0 y desviación 1 sin contar vacíos; vacíos, demás columnas y tipos, iguales."""
+    features, data = synthetic_records()
+    data = data.astype({"programa": "category"})  # como en la base real
+    scaled = NumericScaler(features).fit(data).transform(data)
+    numeric = numeric_columns(features)
+    assert np.allclose(scaled[numeric].mean(), 0, atol=1e-12)
+    assert np.allclose(scaled[numeric].std(ddof=0), 1)
+    pd.testing.assert_frame_equal(scaled[numeric].isna(), data[numeric].isna())
+    assert list(scaled.columns) == list(data.columns)
+    others = [column for column in data.columns if column not in numeric]
+    pd.testing.assert_frame_equal(scaled[others], data[others])
+
+
+def test_escalar_primero_ajusta_el_escalador_solo_con_reales() -> None:
+    """Dentro del pipeline, el escalador ve los reales; los desertores creados no cuentan."""
+    features, data = synthetic_records()
+    pipeline = clone(
+        build_model("arbol_decision", features, balance=True, scale_first=True).estimator
+    )
+    pipeline.fit(data, data["desercion"])
+    scaler = pipeline.named_steps["escalar"].scaler_
+    numeric = numeric_columns(features)
+    assert np.allclose(scaler.mean_, data[numeric].mean())
+    assert np.allclose(scaler.var_, data[numeric].var(ddof=0))
+    assert pipeline.predict_proba(data).shape == (len(data), 2)  # sin balanceo al predecir
+
+
+def test_period_smotenc_sin_normalizar_crea_desertores_por_momento() -> None:
+    """normalize=False con datos ya escalados: lo mismo que la prueba del balanceo actual."""
+    features, data = synthetic_records()
+    scaled = NumericScaler(features).fit(data).transform(data)
+    balanced, target = PeriodSMOTENC(features, normalize=False).fit_resample(
+        scaled, scaled["desercion"]
+    )
+    is_created = (balanced["student_id"] == -1).to_numpy()
+    pd.testing.assert_frame_equal(balanced.loc[~is_created].reset_index(drop=True), scaled)
+    created = balanced.loc[is_created]
+    assert (created["desercion"] == 1).all() and target[is_created].all()
+    created_period_1 = created.loc[created["periodo"] == PERIOD_1, features.first_semester]
+    assert created_period_1.isna().all().all()
+    for period in (PERIOD_1, PERIOD_2):
+        counts = balanced.loc[balanced["periodo"] == period, "desercion"].value_counts()
+        assert counts[1] / counts[0] == BALANCE_RATIO
+
+
+def test_normalizar_dentro_o_antes_crea_los_mismos_registros() -> None:
+    """Si llegan normalizadas como en balanceo.py, normalize=False crea los mismos registros.
+
+    Muestra que la única diferencia entre las dos versiones es la escala de los vecinos.
+    """
+    features, data = synthetic_records()
+    standardized = data.copy()
+    scales = {}
+    for period in (PERIOD_1, PERIOD_2):
+        rows = data["periodo"] == period
+        numeric = features.numeric_entry + (
+            features.numeric_first_semester if period == PERIOD_2 else []
+        )
+        block = data.loc[rows, numeric]
+        mean, std = block.mean(), block.std().replace(0, 1)  # la fórmula de balanceo.py
+        standardized.loc[rows, numeric] = (block - mean) / std
+        scales[period] = (numeric, mean, std)
+    current, _ = PeriodSMOTENC(features).fit_resample(data, data["desercion"])
+    variant, _ = PeriodSMOTENC(features, normalize=False).fit_resample(
+        standardized, standardized["desercion"]
+    )
+    current = current.loc[current["student_id"] == -1].reset_index(drop=True)
+    variant = variant.loc[variant["student_id"] == -1].reset_index(drop=True)
+    assert len(current) == len(variant)
+    for period, (numeric, mean, std) in scales.items():
+        rows = current["periodo"] == period
+        back = (current.loc[rows, numeric] - mean) / std
+        assert np.allclose(back, variant.loc[rows, numeric], rtol=0, atol=1e-9, equal_nan=True)
+    others = [column for column in data.columns if column not in numeric_columns(features)]
+    pd.testing.assert_frame_equal(current[others], variant[others])
+
+
+@pytest.mark.parametrize("scale_first", [False, True])
+def test_registros_creados_dentro_de_lo_observado(scale_first: bool) -> None:
+    """Numéricas en el rango de los desertores reales del momento y categorías existentes."""
+    features, data = synthetic_records()
+    if scale_first:
+        data = NumericScaler(features).fit(data).transform(data)
+    sampler = PeriodSMOTENC(features, normalize=not scale_first)
+    balanced, _ = sampler.fit_resample(data, data["desercion"])
+    created = balanced.loc[balanced["student_id"] == -1]
+    tolerance = 1e-9  # ida y vuelta de la escala en la versión actual
+    for period in (PERIOD_1, PERIOD_2):
+        real = data.loc[(data["periodo"] == period) & (data["desercion"] == 1)]
+        new = created.loc[created["periodo"] == period]
+        numeric = features.numeric_entry + (
+            features.numeric_first_semester if period == PERIOD_2 else []
+        )
+        assert (new[numeric] >= real[numeric].min() - tolerance).all().all()
+        assert (new[numeric] <= real[numeric].max() + tolerance).all().all()
+        categories = features.categorical + [c for c in features.boolean if c != PERIOD_FLAG]
+        if period == PERIOD_1:
+            categories = [c for c in categories if c not in features.boolean_first_semester]
+        for column in categories:
+            assert set(new[column]) <= set(real[column]), f"{column}: categoría inexistente"
 
 
 class FakeBase:
