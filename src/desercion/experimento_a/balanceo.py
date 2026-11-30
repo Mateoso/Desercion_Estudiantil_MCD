@@ -31,6 +31,10 @@ class PeriodSMOTENC(BaseEstimator):  # type: ignore[misc]
     se tratan como categorías. En el periodo 1, las variables del primer semestre no
     participan y quedan vacías en los registros creados, como en los reales. Los grupos de
     variables son un parámetro para que ``clone`` de scikit-learn los copie.
+
+    Con ``normalize=False`` (orden de la directora, sección 5.14, Issue 95) las numéricas ya
+    llegan escaladas por ``NumericScaler``: se buscan los vecinos con esa escala y los registros
+    creados se quedan en ella.
     """
 
     def __init__(
@@ -39,11 +43,13 @@ class PeriodSMOTENC(BaseEstimator):  # type: ignore[misc]
         sampling_strategy: float = BALANCE_RATIO,
         k_neighbors: int = SMOTE_NEIGHBORS,
         random_state: int = RANDOM_STATE,
+        normalize: bool = True,
     ) -> None:
         self.features = features
         self.sampling_strategy = sampling_strategy
         self.k_neighbors = k_neighbors
         self.random_state = random_state
+        self.normalize = normalize
 
     def _resample_period(
         self, data: pd.DataFrame, target: np.ndarray, period: int
@@ -56,6 +62,9 @@ class PeriodSMOTENC(BaseEstimator):  # type: ignore[misc]
         categories = sets.categorical + boolean
         mean = data[numeric].mean()
         std = data[numeric].std().replace(0, 1)
+        if not self.normalize:  # ya escaladas: (x - 0) / 1 y x · 1 + 0 las dejan iguales
+            mean = pd.Series(0.0, index=numeric)
+            std = pd.Series(1.0, index=numeric)
         work = pd.concat([(data[numeric] - mean) / std, data[categories].astype(str)], axis=1)
         sampler = SMOTENC(
             categorical_features=list(range(len(numeric), len(numeric) + len(categories))),

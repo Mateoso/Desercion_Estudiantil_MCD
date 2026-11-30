@@ -34,14 +34,15 @@ en el computador del autor, con los resultados ya guardados en `data/`.
 | [5.5](5-models/experimento_a_uci/5_5_significancia_finalistas.ipynb) | A (UCI) | ¿Hay diferencia real entre los cinco finalistas? | No: valores p de Friedman de 0,701 y 0,809, y ninguna de las 16 comparaciones de a dos es significativa | 5.3, 5.4 | 7 s | No |
 | [5.6](5-models/experimento_a_uci/5_6_sensibilidad.ipynb) | A (UCI) | ¿Cuánto pesan los empates de la regla de aprobación? | La regla encuentra entre 23 y 26 de los 39 casos según el desempate (24,95 en promedio); el modelo, 25 | 4.2, 5.2, 5.3 | 6 s | No |
 | [5.7](5-models/experimento_a_uci/5_7_sensibilidad_balanceo.ipynb) | A (UCI) | ¿Cambia algo si SMOTENC crea más desertores (0,50 frente a 0,25)? | No: el balanceo sigue sin mejorar el orden de la lista y, con 0,50, los ensambles de árboles subestiman el riesgo promedio (de 2,0 % a 2,2 %, frente a 5,3 % real); el modelo elegido no cambia | 4.2, 5.3, 5.4 | 44 s (13,5 min de validación cruzada la primera vez) | Solo la primera vez: archivos nuevos en `07_model_output/` |
+| [5.8](5-models/experimento_a_uci/5_8_verificacion_orden_directora.ipynb) | A (UCI) | ¿Cambia algo con el orden de la directora (escalar → SMOTENC → dummies → modelo)? | No: resultados equivalentes al orden actual; ninguna de las 24 comparaciones muestra diferencia (en la validación cruzada, de −0,012 a 0,000 en Average Precision y de −0,010 a +0,013 en Recall al 10 %); el modelo elegido no cambia | 4.2, 5.3, 5.4 | 83 s (12,9 min de validación cruzada la primera vez) | Solo la primera vez: archivos nuevos en `07_model_output/` |
 | [6.1](6-interpretation/experimento_a_uci/6_1_interpretacion.ipynb) | A (UCI) | ¿Qué aprendió el modelo (SHAP) y rinde igual con hombres y mujeres? | Al cerrar el primer semestre, la tasa de aprobación concentra el 47,0 % de la importancia SHAP, frente a 7,9 % de la siguiente (evaluaciones del primer semestre); entre hombres y mujeres, sin diferencia clara en área ROC, Recall ni calibración, y más falsas alarmas en hombres (0,119 frente a 0,047 en la validación cruzada) | 2, 4.2, 5.1, 5.2 | 6,5 min | Sí: `07_model_output/` (SHAP y equidad) |
 | [8.1](8-reports/experimento_a_uci/8_1_figuras_informe.ipynb) | A (UCI) | ¿Cómo se ven los resultados en las figuras del informe? | Figuras F1 a F9, comprobadas con lo guardado; se guardan solo si se define `FIGURAS_INFORME` | 2, 4.1, 4.2, 5.1, 5.2, 5.3, 6.1 | 11 s | No |
 
 ## Cómo se ejecutan
 
-**Orden.** Experimento A: 1, 2, 3.1 A a 3.3 A, 4.1, 4.2, 3.4, 5.1, 5.2, 5.3, 5.4, 5.5 a 5.7, 6.1 y
+**Orden.** Experimento A: 1, 2, 3.1 A a 3.3 A, 4.1, 4.2, 3.4, 5.1, 5.2, 5.3, 5.4, 5.5 a 5.8, 6.1 y
 8.1. El 3.4 va después del 4.2 porque lee sus variables. Con los resultados ya guardados, todo el
-Experimento A tarda unos 13 minutos. Experimento B: 3.1 B y 3.2 B, independientes del A (unos 1,5
+Experimento A tarda unos 14 minutos. Experimento B: 3.1 B y 3.2 B, independientes del A (unos 1,5
 minutos).
 
 **El 4.1 se ejecuta una sola vez.** Hace la partición en entrenamiento y prueba, y todo el
@@ -52,7 +53,7 @@ experimento depende de ella.
 - Rehacen la cadena de datos: 1, 2, 4.1 y 4.2.
 - Reescriben resultados: 5.1, 5.2 (que reentrena el modelo guardado), 5.3, 5.4 y 6.1. Si ya
   existen, 5.1, 5.3 y 5.4 cargan sus mediciones más largas en lugar de volver a calcularlas.
-- Solo la primera vez: 5.7.
+- Solo la primera vez: 5.7 y 5.8.
 - Solo leen: 3.1 A a 3.4, 3.1 B, 3.2 B, 5.5, 5.6 y 8.1.
 
 **Reproducibilidad.** Volver a ejecutar en una copia del repositorio, con su `data/`, los notebooks
@@ -105,7 +106,8 @@ notebooks/
 │   ├── 5_4_evaluacion_finalistas.ipynb
 │   ├── 5_5_significancia_finalistas.ipynb
 │   ├── 5_6_sensibilidad.ipynb
-│   └── 5_7_sensibilidad_balanceo.ipynb
+│   ├── 5_7_sensibilidad_balanceo.ipynb
+│   └── 5_8_verificacion_orden_directora.ipynb
 ├── 6-interpretation/experimento_a_uci/
 │   └── 6_1_interpretacion.ipynb
 ├── 7-deploy/experimento_a_uci/
