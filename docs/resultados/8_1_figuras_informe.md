@@ -1,4 +1,4 @@
-> Exportación sin código del notebook [`notebooks/8-reports/experimento_a_uci/8_1_figuras_informe.ipynb`](../../notebooks/8-reports/experimento_a_uci/8_1_figuras_informe.ipynb). Ejecutado el 28 de noviembre de 2026 con el código publicado en este repositorio. El código y el detalle están en el notebook. Las salidas con datos de estudiantes individuales se omiten.
+> Exportación sin código del notebook [`notebooks/8-reports/experimento_a_uci/8_1_figuras_informe.ipynb`](../../notebooks/8-reports/experimento_a_uci/8_1_figuras_informe.ipynb). Ejecutado el 1 de diciembre de 2026 con el código publicado en este repositorio. El código y el detalle están en el notebook. Las salidas con datos de estudiantes individuales se omiten.
 
 # Experimento A (UCI) — 8.1: Figuras del informe final
 
@@ -25,6 +25,7 @@ Antes de cada figura, una celda comprueba sus cifras contra los archivos guardad
 | F1 | Diseño persona-periodo (diagrama) | Notebook 4.1 |
 | F2 | Procedimiento completo y uso del conjunto de prueba (diagrama) | Notebooks 4.1 y 5.3 |
 | F9 | Flujo de la fase 2 (diagrama) | `src/pipelines` y la demostración |
+| F13 | Arquitectura del proyecto (diagrama) | Notebooks 1 a 6.1 y el prototipo |
 
 ## 📚 Librerías
 
@@ -759,7 +760,7 @@ Los remuestreos están guardados; el valor central no, así que se recalcula aqu
     
 
 
-## Diagramas: F1, F2 y F9
+## Diagramas: F1, F2, F9 y F13
 
 Se dibujan con matplotlib, sin librerías nuevas. Cada diagrama es una figura de 16 cm de ancho cuyas coordenadas son centímetros, sin ejes ni rejilla, con letra de 8 puntos. Las cifras no se escriben a mano: se calculan de los archivos guardados (o se leen de los módulos del proyecto) y se comprueban antes de dibujar. El CSV de cada diagrama guarda el texto y las cifras de cada caja.
 
@@ -1106,6 +1107,185 @@ Cómo se califica a un estudiante nuevo, con los pasos de `src/pipelines` y de l
 
     
 ![png](8_1_figuras_informe_files/8_1_figuras_informe_34_1.png)
+    
+
+
+## F13. Arquitectura del proyecto
+
+Los ocho pasos del Experimento A, de los datos de origen al prototipo, y el soporte común a todos ellos. Cada caja dice qué notebooks hacen el paso y, en negrita, su decisión metodológica; debajo, en gris, la carpeta de `data/` donde queda su resultado. Las cajas se leen en zigzag, siguiendo las flechas. La visualización va resaltada con el gris de la F9, y el recuadro de borde discontinuo es el flujo de estudiantes nuevos que la alimenta, detallado en la F9. Los nombres de los notebooks, carpetas y celdas de cada caja van en la columna `origen` del CSV.
+
+**Lee:** nada nuevo de `data/`: las cifras son las ya calculadas en este notebook (secciones de F1, F2, F4 y F7) y los títulos de las páginas son los leídos en la sección de la F9.
+
+**Comprobación:** las cifras de las cajas coinciden con las ya comprobadas en este notebook (4.424 estudiantes de 17 programas; 4.209 sin el programa 171, 3.367 de entrenamiento y 842 de prueba; 12 candidatos de 6 algoritmos; 73 de 734); cada notebook, carpeta y archivo citado existe; las cinco exportaciones de los notebooks 5.4 a 5.8 dicen que el modelo elegido no cambia; ninguna caja de los pasos lleva nombres de funciones o de archivos, y ningún texto se sale de su caja.
+
+    Coinciden con las cifras ya comprobadas en este notebook: {'programas': 17, 'estudiantes_modelo': 4209, 'algoritmos': 6, 'formas_de_balanceo': 2, 'contactos_10': 73, 'estudiantes_prueba_periodo_2': 734}
+    Notebooks, carpetas, archivos y conclusiones citados: encontrados
+
+
+
+
+
+<div>
+<table border="1" class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th></th>
+      <th>elemento</th>
+      <th>titulo</th>
+      <th>texto</th>
+      <th>decision</th>
+      <th>carpeta</th>
+      <th>carpeta_data</th>
+      <th>origen</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th>0</th>
+      <td>paso_1</td>
+      <td>1. Datos de origen</td>
+      <td>Base pública de la UCI: 4.424 estudiantes de 1...</td>
+      <td>Resultado original: Dropout, Enrolled, Graduat...</td>
+      <td>01 Crudos</td>
+      <td>data/01_raw/</td>
+      <td>notebook 1; data/README.md; docs/decisiones_di...</td>
+    </tr>
+    <tr>
+      <th>1</th>
+      <td>paso_2</td>
+      <td>2. Exploración y calidad</td>
+      <td>Notebooks 1 a 3.3: tipos, faltantes, rangos y ...</td>
+      <td>Se detecta un programa con error de registro, ...</td>
+      <td>02 Intermedios</td>
+      <td>data/02_intermediate/</td>
+      <td>notebooks 1, 2 y 3.1 a 3.3; programa 171: note...</td>
+    </tr>
+    <tr>
+      <th>2</th>
+      <td>paso_3</td>
+      <td>3. Base persona-periodo</td>
+      <td>Notebook 4.1: un registro por semestre en ries...</td>
+      <td>Evento: abandono académico temprano (primera n...</td>
+      <td>03 Persona-periodo</td>
+      <td>data/03_primary/</td>
+      <td>notebook 4.1 (decisiones 3 a 5 y auditoría de ...</td>
+    </tr>
+    <tr>
+      <th>3</th>
+      <td>paso_4</td>
+      <td>4. Variables</td>
+      <td>Notebooks 3.4 y 4.2: reglas ajustadas solo con...</td>
+      <td>Dos escenarios, sin y con variables financiera...</td>
+      <td>04 Variables</td>
+      <td>data/04_feature/</td>
+      <td>notebooks 3.4 y 4.2; notebook 5.1, celda 22 (a...</td>
+    </tr>
+    <tr>
+      <th>4</th>
+      <td>paso_5</td>
+      <td>5. Selección del modelo</td>
+      <td>Notebooks 5.1 y 5.3: 12 candidatos (6 algoritm...</td>
+      <td>Average Precision; gana el más simple dentro d...</td>
+      <td>07 Resultados</td>
+      <td>data/07_model_output/</td>
+      <td>notebooks 5.1 y 5.3; F3 de este notebook (uci_...</td>
+    </tr>
+    <tr>
+      <th>5</th>
+      <td>paso_6</td>
+      <td>6. Evaluación final</td>
+      <td>Notebook 5.2: prueba evaluada una sola vez, co...</td>
+      <td>Recall al 10 % (73 de 734): lo que bienestar p...</td>
+      <td>06 Modelos y 07 Resultados</td>
+      <td>data/06_models/; data/07_model_output/</td>
+      <td>notebook 5.2; F4 de este notebook; «el modelo ...</td>
+    </tr>
+    <tr>
+      <th>6</th>
+      <td>paso_7</td>
+      <td>7. Interpretación</td>
+      <td>Notebook 6.1: SHAP por estudiante y por momento</td>
+      <td>¿Funciona igual para hombres y mujeres? Área R...</td>
+      <td>07 Resultados</td>
+      <td>data/07_model_output/</td>
+      <td>notebook 6.1 (secciones 5 y 13); F6 y F8 de es...</td>
+    </tr>
+    <tr>
+      <th>7</th>
+      <td>paso_8</td>
+      <td>8. Visualización</td>
+      <td>Prototipo Streamlit con tres páginas: «Inicio»...</td>
+      <td>Solo lee el modelo guardado; nunca entrena</td>
+      <td></td>
+      <td></td>
+      <td>notebooks/7-deploy/experimento_a_uci/app.py y ...</td>
+    </tr>
+    <tr>
+      <th>8</th>
+      <td>estudiantes_nuevos</td>
+      <td>Estudiantes nuevos</td>
+      <td>plantilla de Excel → validación, con el motivo...</td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td>plantilla.write_template; paginas/predecir.py ...</td>
+    </tr>
+    <tr>
+      <th>9</th>
+      <td>pie</td>
+      <td></td>
+      <td>En negrita, la decisión metodológica de cada p...</td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td></td>
+    </tr>
+    <tr>
+      <th>10</th>
+      <td>soporte</td>
+      <td>Soporte común a todos los pasos: Código compar...</td>
+      <td>src/desercion y src/pipelines: datos, métricas...</td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td>src/desercion/experimento_a/datos.py; src/dese...</td>
+    </tr>
+    <tr>
+      <th>11</th>
+      <td>soporte</td>
+      <td>Soporte común a todos los pasos: Configuración</td>
+      <td>conf/: variables del modelo y códigos válidos ...</td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td>conf</td>
+    </tr>
+    <tr>
+      <th>12</th>
+      <td>soporte</td>
+      <td>Soporte común a todos los pasos: Calidad</td>
+      <td>Pruebas automáticas (una parte corre sin data/...</td>
+      <td></td>
+      <td></td>
+      <td></td>
+      <td>tests; .pre-commit-config.yaml; .github/workfl...</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+
+
+    Ningún texto se sale de su caja
+
+
+    F13_arquitectura: ancho real 16,2 cm
+    FIGURAS_INFORME no está definida: F13_arquitectura se muestra, pero no se guarda
+
+
+
+    
+![png](8_1_figuras_informe_files/8_1_figuras_informe_37_2.png)
     
 
 
