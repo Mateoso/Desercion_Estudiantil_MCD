@@ -3,19 +3,27 @@
 Simula lo que llenaría un equipo de bienestar: ``student_id`` y las 30 columnas originales de la
 UCI que usa el modelo del Experimento C (notebook c_1). ``validate`` separa las filas aceptadas
 de las rechazadas, con un motivo por fila, y ``model_input`` deja las aceptadas listas para
-``despliegue.restore_types``. La plantilla de Excel se agrega en la parada B3.
+``despliegue.restore_types``. ``write_template`` escribe la plantilla de Excel (instrucciones,
+estudiantes y códigos) y ``read_template`` la lee.
 
 Diferencia con el Experimento A: la nota 0 en el primer semestre se acepta, porque en el C esos
 estudiantes son parte de la población.
 """
 
 import json
+from collections.abc import Mapping, Sequence
 from functools import cache
-from typing import Any, Final
+from pathlib import Path
+from typing import Any, BinaryIO, Final
 
 import pandas as pd
+from openpyxl import Workbook
+from openpyxl.styles import Alignment, Font
+from openpyxl.utils import get_column_letter, quote_sheetname
+from openpyxl.worksheet.datavalidation import DataValidation
+from openpyxl.worksheet.worksheet import Worksheet
 
-from desercion.experimento_c.despliegue import PROJECT_DIR
+from desercion.experimento_c.despliegue import DATA_DIR, PROJECT_DIR
 
 ID: Final = "student_id"
 
@@ -355,3 +363,166 @@ _ERROR_CHANGES: Final[dict[int, dict[str, Any]]] = {
 ERROR_EXAMPLE_ROWS: Final = [
     {ID: sid, **BASE_EXAMPLE, **changes} for sid, changes in _ERROR_CHANGES.items()
 ]
+
+
+# --- Plantilla de Excel (parada B3) -----------------------------------------------------------
+# Misma estructura que pipelines/feature_pipeline/plantilla.py: hoja de instrucciones, hoja
+# «estudiantes» y hoja «códigos». Los menús y las reglas de Excel solo ayudan a llenar la hoja
+# (se saltan pegando valores); el chequeo que cuenta es ``validate``.
+
+# 100 perfiles reales de los 842 del despliegue (perfiles_ejemplo.py); se arma sin data/.
+EXAMPLE_PROFILES_FILE: Final = (
+    PROJECT_DIR / "conf/data_preparation/perfiles_ejemplo_uci_experimento_c.csv"
+)
+DATA_SHEET: Final = "estudiantes"
+INSTRUCTIONS_SHEET: Final = "instrucciones"
+CODES_SHEET: Final = "códigos"
+MAX_ROWS: Final = 1000  # filas de la hoja de datos con menús y reglas numéricas
+
+INSTRUCTIONS: Final = [
+    "Plantilla para cargar estudiantes nuevos (simulación con datos públicos de la UCI)",
+    "",
+    "Para qué sirve: ordenar a los estudiantes de mayor a menor riesgo de deserción, con los "
+    "datos que hay al cerrar el primer semestre. Deserción: el estudiante había abandonado el "
+    "programa al terminar su duración normal (no estaba matriculado ni se había graduado).",
+    "",
+    "Cómo llenarla",
+    "1. Escriba un estudiante por fila en la hoja «estudiantes». No cambie los nombres ni el "
+    "orden de las columnas.",
+    "2. student_id: un número entero que identifique al estudiante. No lo repita.",
+    "3. Columnas con lista desplegable: elija el código. Qué significa cada código está en la "
+    "hoja «códigos». Los niveles educativos y las ocupaciones siguen los sistemas de Portugal "
+    "(fuente: UCI); por ejemplo, allí la secundaria termina en el 12.º año. Elija la opción "
+    "más cercana.",
+    "4. Columnas de sí o no (por ejemplo, Debtor o Scholarship holder): 1 es sí y 0 es no. "
+    "Daytime/evening attendance: 1 es jornada diurna y 0 nocturna; solo los programas 8014 y "
+    "9991 son nocturnos.",
+    "5. Solo se pueden calificar estudiantes de los 16 programas de la hoja «códigos» (columna "
+    "Course): el modelo solo aprendió de ellos.",
+    "6. Application order (orden de preferencia del programa al postular): número entero de 0 a 9.",
+    "7. Conteos de materias y edad: números enteros, 0 o más. Materias inscritas en el primer "
+    "semestre: al menos 1.",
+    "8. Nota del primer semestre: de 0 a 20. Es 0 si y solo si el estudiante no aprobó ninguna "
+    "materia. Nota de admisión y nota previa: de 0 a 200.",
+    "9. Desempleo, inflación y PIB: los indicadores del país en el año de su cohorte (el año "
+    "exacto no está documentado).",
+    "10. No deje celdas vacías.",
+    "",
+    "Qué pasa después",
+    "- El programa vuelve a revisar todo, porque al pegar valores Excel no revisa las listas.",
+    "- Las filas con problemas no se califican: se devuelven con el motivo, para corregirlas.",
+    "- Los estudiantes con nota 0 en el primer semestre sí se califican.",
+    "- El resultado es una lista de mayor a menor riesgo, sin porcentajes: una guía para "
+    "priorizar el contacto, no un diagnóstico.",
+    "",
+    "Filas de ejemplo: las 100 primeras son perfiles reales del conjunto público de la UCI "
+    "(Realinho y colaboradores, 2022); su student_id es su número de fila en ese archivo, "
+    f"contando desde 0. Los student_id {min(_ERROR_CHANGES)} a {max(_ERROR_CHANGES)} son "
+    "inventados y tienen errores a propósito. Bórrelos antes de cargar estudiantes reales.",
+]
+
+
+def example_profile_rows() -> list[dict[str, Any]]:
+    """Los 100 perfiles reales del archivo versionado, uno por fila."""
+    profiles = pd.read_csv(EXAMPLE_PROFILES_FILE)
+    return [
+        {str(column): value for column, value in row.items()} for row in profiles.to_dict("records")
+    ]
+
+
+def example_rows() -> list[dict[str, Any]]:
+    """Filas de ejemplo de la plantilla: los 100 perfiles reales y las 8 filas con errores."""
+    return [*example_profile_rows(), *ERROR_EXAMPLE_ROWS]
+
+
+def write_template(
+    target: str | Path | BinaryIO, rows: Sequence[Mapping[str, Any]] | None = None
+) -> None:
+    """Escribe la plantilla en una ruta o en memoria; nunca dentro de ``data/``.
+
+    Sin ``rows``, lleva las filas de ejemplo (``example_rows``).
+    """
+    if isinstance(target, str | Path) and Path(target).resolve().is_relative_to(DATA_DIR.resolve()):
+        raise ValueError(f"La plantilla no se escribe dentro de data/: {target}")
+    rows = example_rows() if rows is None else rows
+    book = Workbook()
+    instructions = book.active
+    instructions.title = INSTRUCTIONS_SHEET
+    instructions.column_dimensions["A"].width = 110
+    for line in INSTRUCTIONS:
+        instructions.append([line])
+        instructions.cell(instructions.max_row, 1).alignment = Alignment(wrap_text=True)
+    instructions["A1"].font = Font(bold=True)
+
+    sheet = book.create_sheet(DATA_SHEET)
+    sheet.append(REQUIRED_COLUMNS)
+    for cell in sheet[1]:
+        cell.font = Font(bold=True)
+    sheet.freeze_panes = "B2"
+    for position in range(1, len(REQUIRED_COLUMNS) + 1):
+        sheet.column_dimensions[get_column_letter(position)].width = 18
+    for row in rows:
+        sheet.append([row.get(column) for column in REQUIRED_COLUMNS])
+
+    add_codes_sheet(book, sheet)
+    add_number_rules(sheet)
+    book.save(target)
+
+
+def add_rule(sheet: Worksheet, rule: DataValidation, column: str) -> None:
+    """Aplica una regla de Excel a una columna de la hoja de datos, sin el encabezado."""
+    letter = get_column_letter(REQUIRED_COLUMNS.index(column) + 1)
+    rule.add(f"{letter}2:{letter}{MAX_ROWS + 1}")
+    sheet.add_data_validation(rule)
+
+
+def add_codes_sheet(book: Workbook, sheet: Worksheet) -> None:
+    """Hoja «códigos» (Columna | Código | Significado) y un menú por columna que toma su bloque."""
+    codes_sheet = book.create_sheet(CODES_SHEET)
+    codes_sheet.append(["Columna", "Código", "Significado"])
+    for cell in codes_sheet[1]:
+        cell.font = Font(bold=True)
+    for letter, width in (("A", 26), ("B", 10), ("C", 100)):
+        codes_sheet.column_dimensions[letter].width = width
+    for column, meanings in read_codes().items():
+        first = codes_sheet.max_row + 1
+        for code, meaning in meanings.items():
+            codes_sheet.append([column, int(code), meaning])
+        source = f"{quote_sheetname(CODES_SHEET)}!$B${first}:$B${codes_sheet.max_row}"
+        menu = DataValidation(type="list", formula1=source, allow_blank=True)
+        menu.error = "Elija un código de la lista (ver la hoja «códigos»)."
+        menu.showErrorMessage = True
+        add_rule(sheet, menu, column)
+    codes_sheet.protection.sheet = True  # sin contraseña: los menús toman de aquí sus opciones
+
+
+def add_number_rules(sheet: Worksheet) -> None:
+    """Enteros de 0 o más en los conteos y la edad (1 o más en las inscritas), Application order
+    de 0 a 9 y notas en su rango (C5)."""
+    for column in WHOLE_NUMBER_COLUMNS:
+        minimum = 1 if column == ENROLLED_1ST else 0
+        rule = DataValidation(type="whole", operator="greaterThanOrEqual", formula1=str(minimum))
+        rule.error = f"Escriba un número entero, {minimum} o más."
+        rule.showErrorMessage = True
+        add_rule(sheet, rule, column)
+    low, high = APPLICATION_ORDER_RANGE
+    order = DataValidation(type="whole", operator="between", formula1=str(low), formula2=str(high))
+    order.error = f"Escriba un número entero de {low} a {high}."
+    order.showErrorMessage = True
+    add_rule(sheet, order, APPLICATION_ORDER)
+    for column, (low_grade, high_grade) in GRADE_RANGES.items():
+        rule = DataValidation(
+            type="decimal", operator="between", formula1=str(low_grade), formula2=str(high_grade)
+        )
+        rule.error = f"Escriba una nota de {low_grade} a {high_grade}."
+        rule.showErrorMessage = True
+        add_rule(sheet, rule, column)
+
+
+def read_template(source: str | Path | BinaryIO) -> pd.DataFrame:
+    """Lee la hoja de estudiantes, sin filas vacías, lista para ``validate``.
+
+    Copiada de pipelines/feature_pipeline/plantilla.py (línea 221).
+    """
+    table = pd.read_excel(source, sheet_name=DATA_SHEET)
+    return table.dropna(how="all").reset_index(drop=True)

@@ -6,14 +6,17 @@ mismos resaltados, los mismos factores, en el mismo orden, y las mismas cifras c
 real. Esas pruebas solo leen archivos y se saltan si falta alguno (la integración continua no
 tiene ``data/``). Las de ``rank``, ``quota_thresholds`` y ``top_factors`` con tablas pequeñas
 corren siempre. Las de la validación y las etiquetas (parada B2) corren sin ``data/``, salvo las
-que usan el CSV original de la UCI o los 842.
+que usan el CSV original de la UCI o los 842. Las de la plantilla (parada B3) corren sin
+``data/``, salvo las de punta a punta y la que reproduce los perfiles.
 """
 
+import io
 from typing import Any
 
 import numpy as np
 import pandas as pd
 import pytest
+from openpyxl import load_workbook
 
 from desercion.experimento_c.despliegue import (
     DATA_DIR,
@@ -37,27 +40,38 @@ from desercion.experimento_c.despliegue import (
     top_factors,
     unseen_values,
 )
+from desercion.experimento_c.perfiles_ejemplo import build_example_profiles
 from desercion.experimento_c.plantilla import (
     APPLICATION_ORDER,
     APPROVED_1ST,
     BASE_EXAMPLE,
     CODED_COLUMNS,
+    CODES_SHEET,
     COLUMNS,
+    DATA_SHEET,
     ENROLLED_1ST,
     ERROR_EXAMPLE_ROWS,
     EVALUATIONS_1ST,
     EVENING_REASON,
+    EXAMPLE_PROFILES_FILE,
     GRADE_1ST,
+    GRADE_RANGES,
     ID,
+    INSTRUCTIONS_SHEET,
     NO_ENROLLMENT_REASON,
     NUMERIC_COLUMNS,
+    REQUIRED_COLUMNS,
     VARIABLE_LABELS,
+    WHOLE_NUMBER_COLUMNS,
     ZERO_APPROVED_REASON,
     ZERO_GRADE_REASON,
+    example_rows,
     format_value,
     model_input,
     read_codes,
+    read_template,
     validate,
+    write_template,
 )
 
 C2_RESULTS_FILE = DATA_DIR / "07_model_output/experimento_c/resultados_despliegue.xlsx"
@@ -351,3 +365,130 @@ def test_los_842_pasan_la_validacion_y_dan_los_mismos_puntajes(model: Any) -> No
     expected = restore_types(model, students)
     assert prepared.index.tolist() == students.index.tolist()
     np.testing.assert_array_equal(scores(model, prepared), scores(model, expected))
+
+
+# --- Parada B3: plantilla de Excel y perfiles de ejemplo -------------------------------------
+
+N_PROFILES = 100
+PROFILES_ZERO_GRADE = 15  # perfiles con nota 0 en el primer semestre (se aceptan)
+# Perfiles de la plantilla en cada cupo: su puesto entre los 842 del c_2 (sección 7)
+EXPECTED_PROFILE_HIGH_RISK = {0.10: 10, 0.20: 26, 0.30: 38}
+# Reglas de Excel: un menú por columna codificada, los conteos y la edad, Application order y
+# las notas
+EXCEL_RULES = len(CODED_COLUMNS) + len(WHOLE_NUMBER_COLUMNS) + 1 + len(GRADE_RANGES)
+
+
+def template_bytes(rows: list[dict[str, Any]] | None = None) -> io.BytesIO:
+    """Plantilla escrita en memoria, lista para leer."""
+    buffer = io.BytesIO()
+    write_template(buffer, rows)
+    buffer.seek(0)
+    return buffer
+
+
+def c2_results() -> pd.DataFrame:
+    """Excel del c_2 con cada factor reducido a su variable (guarda "variable = valor")."""
+    saved = pd.read_excel(C2_RESULTS_FILE, index_col="fila_original")
+    for column in ("factor_1", "factor_2", "factor_3"):
+        saved[column] = saved[column].fillna("").str.split(" = ").str[0]
+    return saved
+
+
+def test_la_plantilla_tiene_sus_hojas_encabezados_codigos_y_reglas() -> None:
+    book = load_workbook(template_bytes())
+    assert book.sheetnames == [INSTRUCTIONS_SHEET, DATA_SHEET, CODES_SHEET]
+    sheet = book[DATA_SHEET]
+    assert [cell.value for cell in sheet[1]] == REQUIRED_COLUMNS
+    assert len(sheet.data_validations.dataValidation) == EXCEL_RULES
+    n_codes = sum(len(meanings) for meanings in read_codes().values())
+    assert book[CODES_SHEET].max_row == 1 + n_codes
+
+
+def test_escribir_y_leer_la_plantilla_devuelve_las_mismas_filas() -> None:
+    pd.testing.assert_frame_equal(
+        read_template(template_bytes()), pd.DataFrame(example_rows()), check_dtype=False
+    )
+
+
+def test_la_plantilla_no_se_escribe_dentro_de_data() -> None:
+    with pytest.raises(ValueError, match="data/"):
+        write_template(DATA_DIR / "plantilla.xlsx")
+
+
+def test_los_perfiles_de_ejemplo_son_100_y_la_validacion_los_acepta() -> None:
+    """El archivo versionado se lee sin data/; incluye 15 perfiles con nota 0."""
+    profiles = pd.read_csv(EXAMPLE_PROFILES_FILE)
+    assert list(profiles.columns) == REQUIRED_COLUMNS
+    assert len(profiles) == N_PROFILES
+    assert profiles[ID].is_unique
+    assert profiles[ID].is_monotonic_increasing
+    accepted, rejected = validate(profiles)
+    assert len(accepted) == N_PROFILES
+    assert rejected.empty
+    assert int((accepted[GRADE_1ST] == 0).sum()) == PROFILES_ZERO_GRADE
+
+
+def test_la_plantilla_de_ejemplo_da_100_aceptados_y_8_rechazados() -> None:
+    accepted, rejected = validate(read_template(template_bytes()))
+    assert len(accepted) == N_PROFILES
+    assert dict(zip(rejected[ID], rejected["motivo"], strict=True)) == EXPECTED_REJECTIONS
+
+
+@needs_data
+def test_los_perfiles_se_reproducen_desde_data() -> None:
+    """``build_example_profiles``, con data/, da exactamente el archivo versionado."""
+    pd.testing.assert_frame_equal(
+        build_example_profiles(),
+        pd.read_csv(EXAMPLE_PROFILES_FILE),
+        check_dtype=False,
+        check_exact=True,
+    )
+
+
+@needs_data
+def test_de_punta_a_punta_los_842_por_la_plantilla_dan_el_resultado_del_c_2(
+    model: Any, ranked: pd.DataFrame
+) -> None:
+    """Los 842 escritos en la plantilla, leídos, validados y calificados: mismo orden, mismos
+    resaltados al 10 % y mismos factores, en orden, que el Excel del c_2."""
+    students = load_deployment_students()
+    booleans = students.select_dtypes(bool).columns
+    rows = students.astype(dict.fromkeys(booleans, int)).rename_axis(ID).reset_index()
+    accepted, rejected = validate(read_template(template_bytes(rows.to_dict("records"))))
+    assert rejected.empty
+    prepared = restore_types(model, model_input(accepted))
+    group = rank(scores(model, prepared))
+    factors = top_factors(shap_pieces(model, prepared))
+    saved = c2_results()
+
+    assert group.index.tolist() == saved.index.tolist()
+    assert group["puesto"].tolist() == saved["puesto"].tolist()
+    marked = high_risk(group, quota_thresholds(ranked)[0.10]).map({True: "Sí", False: "No"})
+    assert marked.tolist() == saved["riesgo_alto"].tolist()
+    for column in factors.columns:
+        assert factors.loc[saved.index, column].tolist() == saved[column].tolist(), column
+
+
+@needs_data
+def test_la_plantilla_de_ejemplo_resalta_a_los_perfiles_de_cada_cupo(
+    model: Any, ranked: pd.DataFrame
+) -> None:
+    """Con los umbrales de los 842, el grupo de ejemplo resalta a 10, 26 y 38 perfiles: los que
+    en el Excel del c_2 tienen puesto de round(cupo · 842) o menos. Al 10 %, son los 10 sorteados
+    entre los 84 resaltados del c_2. Los factores son los del c_2."""
+    accepted = validate(read_template(template_bytes()))[0]
+    prepared = restore_types(model, model_input(accepted))
+    group = rank(scores(model, prepared))
+    thresholds = quota_thresholds(ranked)
+    saved = c2_results().loc[group.index]
+
+    for quota, expected in EXPECTED_PROFILE_HIGH_RISK.items():
+        marked = high_risk(group, thresholds[quota])
+        in_quota = saved["puesto"] <= round(quota * STUDENTS)
+        assert int(marked.sum()) == expected, quota
+        assert sorted(group.index[marked]) == sorted(saved.index[in_quota]), quota
+    marked = high_risk(group, thresholds[0.10])
+    assert sorted(group.index[marked]) == sorted(saved.index[saved["riesgo_alto"] == "Sí"])
+    factors = top_factors(shap_pieces(model, prepared))
+    for column in factors.columns:
+        assert factors.loc[group.index, column].tolist() == saved[column].tolist(), column
