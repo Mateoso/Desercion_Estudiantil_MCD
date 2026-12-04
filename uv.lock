@@ -1,5 +1,5 @@
 version = 1
-revision = 5
+revision = 3
 requires-python = ">=3.12"
 resolution-markers = [
     "python_full_version >= '3.14' and sys_platform == 'win32'",
@@ -2519,6 +2519,23 @@ wheels = [
 ]
 
 [[package]]
+name = "scikit-posthocs"
+version = "0.18.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "matplotlib" },
+    { name = "numpy" },
+    { name = "pandas" },
+    { name = "scipy" },
+    { name = "seaborn" },
+    { name = "statsmodels" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/5f/ea/91e35660bb7ccc4742c1f7c2b4349ee1558de264d44f75ea29b27f02ad37/scikit_posthocs-0.18.0.tar.gz", hash = "sha256:cb38179fa49e9b2a5f982a419c17dca3521933ef7c7ea9c57bc35aa4e7eea88a", size = 54459, upload-time = "2026-11-13T16:21:08.353Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/7b/f1/a7dc604852fd1a8c01af79def912d8994c21fa31b96b141530dbb7f6af54/scikit_posthocs-0.18.0-py3-none-any.whl", hash = "sha256:e01921b6ae350cb9edaf47f4909b45260ac53cee8c7cd1567486ee88cc8c8865", size = 50314, upload-time = "2026-11-13T16:21:06.825Z" },
+]
+
+[[package]]
 name = "scipy"
 version = "1.18.1"
 source = { registry = "https://pypi.org/simple" }
@@ -2836,6 +2853,7 @@ dependencies = [
     { name = "openpyxl" },
     { name = "pandas", extra = ["parquet"] },
     { name = "scikit-learn" },
+    { name = "scikit-posthocs" },
     { name = "scipy" },
     { name = "shap" },
     { name = "statsmodels" },
@@ -2863,6 +2881,7 @@ requires-dist = [
     { name = "openpyxl", specifier = ">=3.1.5" },
     { name = "pandas", extras = ["parquet"], specifier = ">=3.0.6" },
     { name = "scikit-learn", specifier = ">=1.9.1" },
+    { name = "scikit-posthocs", specifier = ">=0.18.0" },
     { name = "scipy", specifier = ">=1.18.1" },
     { name = "shap", specifier = ">=0.54.1" },
     { name = "statsmodels", specifier = ">=0.15.0" },
