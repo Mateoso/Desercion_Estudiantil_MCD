@@ -7,7 +7,8 @@ real. Esas pruebas solo leen archivos y se saltan si falta alguno (la integraci�
 tiene ``data/``). Las de ``rank``, ``quota_thresholds`` y ``top_factors`` con tablas pequeñas
 corren siempre. Las de la validación y las etiquetas (parada B2) corren sin ``data/``, salvo las
 que usan el CSV original de la UCI o los 842. Las de la plantilla (parada B3) corren sin
-``data/``, salvo las de punta a punta y la que reproduce los perfiles.
+``data/``, salvo las de punta a punta y la que reproduce los perfiles. Las de ``aplicacion``
+(parada B4) corren sin ``data/``, salvo las que usan el modelo.
 """
 
 import io
@@ -18,6 +19,20 @@ import pandas as pd
 import pytest
 from openpyxl import load_workbook
 
+from desercion.experimento_c.aplicacion import (
+    approved_text,
+    deployment_figures,
+    factor_text,
+    format_median,
+    group_medians,
+    high_risk_line,
+    main_factor_counts,
+    model_description,
+    results_excel,
+    results_table,
+    student_pieces,
+    unseen_line,
+)
 from desercion.experimento_c.despliegue import (
     DATA_DIR,
     INPUTS_FILE,
@@ -373,17 +388,30 @@ N_PROFILES = 100
 PROFILES_ZERO_GRADE = 15  # perfiles con nota 0 en el primer semestre (se aceptan)
 # Perfiles de la plantilla en cada cupo: su puesto entre los 842 del c_2 (sección 7)
 EXPECTED_PROFILE_HIGH_RISK = {0.10: 10, 0.20: 26, 0.30: 38}
+# Los 842 de la plantilla de ejemplo en cada cupo: round(cupo · 842) (notebook c_2, sección 7)
+EXPECTED_DEPLOYMENT_HIGH_RISK = {0.10: 84, 0.20: 168, 0.30: 253}
 # Reglas de Excel: un menú por columna codificada, los conteos y la edad, Application order y
 # las notas
 EXCEL_RULES = len(CODED_COLUMNS) + len(WHOLE_NUMBER_COLUMNS) + 1 + len(GRADE_RANGES)
 
 
 def template_bytes(rows: list[dict[str, Any]] | None = None) -> io.BytesIO:
-    """Plantilla escrita en memoria, lista para leer."""
+    """Plantilla escrita en memoria, lista para leer (sin ``rows``, los 842: necesita data/)."""
     buffer = io.BytesIO()
     write_template(buffer, rows)
     buffer.seek(0)
     return buffer
+
+
+def profile_rows() -> list[dict[str, Any]]:
+    """Los 100 perfiles de la parada B3, leídos del CSV versionado (sin data/)."""
+    profiles = pd.read_csv(EXAMPLE_PROFILES_FILE)
+    return [
+        {str(column): value for column, value in row.items()} for row in profiles.to_dict("records")
+    ]
+
+
+CHECK_ROWS = [*profile_rows(), *ERROR_EXAMPLE_ROWS]  # 100 perfiles y 8 filas con errores
 
 
 def c2_results() -> pd.DataFrame:
@@ -395,7 +423,7 @@ def c2_results() -> pd.DataFrame:
 
 
 def test_la_plantilla_tiene_sus_hojas_encabezados_codigos_y_reglas() -> None:
-    book = load_workbook(template_bytes())
+    book = load_workbook(template_bytes(ERROR_EXAMPLE_ROWS))
     assert book.sheetnames == [INSTRUCTIONS_SHEET, DATA_SHEET, CODES_SHEET]
     sheet = book[DATA_SHEET]
     assert [cell.value for cell in sheet[1]] == REQUIRED_COLUMNS
@@ -406,7 +434,7 @@ def test_la_plantilla_tiene_sus_hojas_encabezados_codigos_y_reglas() -> None:
 
 def test_escribir_y_leer_la_plantilla_devuelve_las_mismas_filas() -> None:
     pd.testing.assert_frame_equal(
-        read_template(template_bytes()), pd.DataFrame(example_rows()), check_dtype=False
+        read_template(template_bytes(CHECK_ROWS)), pd.DataFrame(CHECK_ROWS), check_dtype=False
     )
 
 
@@ -428,8 +456,8 @@ def test_los_perfiles_de_ejemplo_son_100_y_la_validacion_los_acepta() -> None:
     assert int((accepted[GRADE_1ST] == 0).sum()) == PROFILES_ZERO_GRADE
 
 
-def test_la_plantilla_de_ejemplo_da_100_aceptados_y_8_rechazados() -> None:
-    accepted, rejected = validate(read_template(template_bytes()))
+def test_los_perfiles_y_las_filas_con_errores_dan_100_aceptados_y_8_rechazados() -> None:
+    accepted, rejected = validate(read_template(template_bytes(CHECK_ROWS)))
     assert len(accepted) == N_PROFILES
     assert dict(zip(rejected[ID], rejected["motivo"], strict=True)) == EXPECTED_REJECTIONS
 
@@ -446,37 +474,52 @@ def test_los_perfiles_se_reproducen_desde_data() -> None:
 
 
 @needs_data
-def test_de_punta_a_punta_los_842_por_la_plantilla_dan_el_resultado_del_c_2(
+def test_las_filas_de_ejemplo_son_los_842_reservados() -> None:
+    """Los 842 de test_entradas.csv, en su orden, con 0 y 1 en lugar de True y False, y ninguna
+    de las filas con errores."""
+    rows = pd.DataFrame(example_rows())
+    students = load_deployment_students()
+    assert list(rows.columns) == REQUIRED_COLUMNS
+    assert rows[ID].tolist() == students.index.tolist()
+    assert not set(rows[ID]) & {row[ID] for row in ERROR_EXAMPLE_ROWS}
+    assert not any(rows[column].dtype == bool for column in COLUMNS)
+    expected = students.astype(dict.fromkeys(students.select_dtypes(bool).columns, int))
+    np.testing.assert_array_equal(rows[COLUMNS].to_numpy(), expected[COLUMNS].to_numpy())
+
+
+@needs_data
+def test_de_punta_a_punta_la_plantilla_de_ejemplo_da_el_resultado_del_c_2(
     model: Any, ranked: pd.DataFrame
 ) -> None:
-    """Los 842 escritos en la plantilla, leídos, validados y calificados: mismo orden, mismos
-    resaltados al 10 % y mismos factores, en orden, que el Excel del c_2."""
-    students = load_deployment_students()
-    booleans = students.select_dtypes(bool).columns
-    rows = students.astype(dict.fromkeys(booleans, int)).rename_axis(ID).reset_index()
-    accepted, rejected = validate(read_template(template_bytes(rows.to_dict("records"))))
+    """La plantilla de ejemplo (los 842), leída, validada y calificada: mismo orden, mismos
+    resaltados al 10 % y mismos factores, en orden, que el Excel del c_2; y 84, 168 y 253
+    resaltados con los cupos de 10, 20 y 30 %."""
+    accepted, rejected = validate(read_template(template_bytes()))
     assert rejected.empty
     prepared = restore_types(model, model_input(accepted))
     group = rank(scores(model, prepared))
     factors = top_factors(shap_pieces(model, prepared))
     saved = c2_results()
+    thresholds = quota_thresholds(ranked)
 
     assert group.index.tolist() == saved.index.tolist()
     assert group["puesto"].tolist() == saved["puesto"].tolist()
-    marked = high_risk(group, quota_thresholds(ranked)[0.10]).map({True: "Sí", False: "No"})
+    marked = high_risk(group, thresholds[0.10]).map({True: "Sí", False: "No"})
     assert marked.tolist() == saved["riesgo_alto"].tolist()
+    for quota, expected in EXPECTED_DEPLOYMENT_HIGH_RISK.items():
+        assert int(high_risk(group, thresholds[quota]).sum()) == expected, quota
     for column in factors.columns:
         assert factors.loc[saved.index, column].tolist() == saved[column].tolist(), column
 
 
 @needs_data
-def test_la_plantilla_de_ejemplo_resalta_a_los_perfiles_de_cada_cupo(
+def test_los_100_perfiles_por_la_plantilla_resaltan_a_los_de_cada_cupo(
     model: Any, ranked: pd.DataFrame
 ) -> None:
-    """Con los umbrales de los 842, el grupo de ejemplo resalta a 10, 26 y 38 perfiles: los que
-    en el Excel del c_2 tienen puesto de round(cupo · 842) o menos. Al 10 %, son los 10 sorteados
-    entre los 84 resaltados del c_2. Los factores son los del c_2."""
-    accepted = validate(read_template(template_bytes()))[0]
+    """Con los umbrales de los 842, los 100 perfiles resaltan a 10, 26 y 38: los que en el Excel
+    del c_2 tienen puesto de round(cupo · 842) o menos. Al 10 %, son los 10 sorteados entre los
+    84 resaltados del c_2. Los factores son los del c_2."""
+    accepted = validate(read_template(template_bytes(profile_rows())))[0]
     prepared = restore_types(model, model_input(accepted))
     group = rank(scores(model, prepared))
     thresholds = quota_thresholds(ranked)
@@ -492,3 +535,140 @@ def test_la_plantilla_de_ejemplo_resalta_a_los_perfiles_de_cada_cupo(
     factors = top_factors(shap_pieces(model, prepared))
     for column in factors.columns:
         assert factors.loc[group.index, column].tolist() == saved[column].tolist(), column
+
+
+# --- Parada B4: lógica de la aplicación -------------------------------------------------------
+
+EXPECTED_MODEL = {  # notebook c_1, sección 7: el modelo elegido
+    "algoritmo": "XGBClassifier",
+    "balanceo": "SMOTENC",
+    "arboles": 800,
+    "profundidad": 2,
+    "velocidad": 0.05,
+    "peso_minimo": 1,
+    "variables": 30,
+    "numericas": 12,
+    "categoricas": 18,
+    "columnas_codificadas": 111,  # notebook c_1, sección 3: 111 columnas con balanceo
+}
+EXPECTED_CONTACTED = [84, 168, 253]  # round(cupo · 842) con los cupos de 10, 20 y 30 %
+FATHER = "Father's occupation"
+
+
+def small_group() -> tuple[pd.DataFrame, pd.Series]:
+    """Tres estudiantes inventados con sus factores y un riesgo alto (el primero)."""
+    first = {
+        **BASE_EXAMPLE,
+        "puesto": 1,
+        "factor_1": "Debtor",
+        "factor_2": "Course",
+        "factor_3": "",
+        "Debtor": 1.0,
+        "Course": "9500",
+        APPROVED_1ST: 0,
+        GRADE_1ST: 0.0,
+    }
+    second = {**BASE_EXAMPLE, "puesto": 2, "factor_1": "Debtor", "factor_2": "", "factor_3": ""}
+    third = {**BASE_EXAMPLE, "puesto": 3, "factor_1": "", "factor_2": "", "factor_3": ""}
+    group = pd.DataFrame([first, second, third], index=pd.Index([30, 10, 20], name=ID))
+    return group, pd.Series([True, False, False], index=group.index)
+
+
+def test_la_ficha_lleva_las_5_piezas_mas_grandes_y_el_resto() -> None:
+    row = pd.Series({**BASE_EXAMPLE, "Course": "9500", "Debtor": 1.0})
+    pieces = pd.Series(0.0, index=COLUMNS)
+    pieces[["Debtor", "Course", GRADE_1ST, "GDP", "Gender", "Age at enrollment"]] = [
+        0.9,
+        -0.8,
+        0.5,
+        0.1,
+        -0.05,
+        0.02,
+    ]
+    table = student_pieces(row, pieces)
+    assert table["variable"].tolist() == ["Debtor", "Course", GRADE_1ST, "GDP", "Gender", "resto"]
+    assert table["nombre"].iloc[-1] == "suma de las otras 25 variables"
+    assert table.loc[0, "valor_mostrado"] == "Sí"
+    assert table.loc[1, "valor_mostrado"] == "Enfermería (9500)"
+    assert table.loc[1, "direccion"] == "baja el riesgo"
+    assert table["pieza"].sum() == pytest.approx(pieces.sum())
+
+
+def test_los_textos_de_la_lista_y_los_factores() -> None:
+    assert approved_text(pd.Series({APPROVED_1ST: 5, ENROLLED_1ST: 6})) == "5 de 6 inscritas"
+    row = pd.Series({"Debtor": 1.0})
+    assert factor_text(row, "Debtor") == "Deudor: Sí"
+    assert factor_text(row, "") == ""
+    marked = pd.Series([True, False, False])
+    assert high_risk_line(marked, 0.10) == "1 de 3 estudiantes con riesgo alto (cupo de 10 %)."
+    nobody = pd.Series([False, False, False])
+    assert (
+        high_risk_line(nobody, 0.20)
+        == "Ninguno de los 3 estudiantes tiene riesgo alto (cupo de 20 %)."
+    )
+
+
+def test_la_linea_de_valores_no_vistos_nombra_las_variables() -> None:
+    assert unseen_line({}) == "El modelo vio al entrenar todos los valores de este archivo."
+    assert unseen_line({FATHER: 1}) == (
+        "1 valor válido de este archivo no apareció al entrenar el modelo (en: Ocupación del "
+        "padre): lo trata como «poco frecuente». No es un error del archivo."
+    )
+    assert unseen_line({FATHER: 2, "Course": 1}) == (
+        "3 valores válidos de este archivo no aparecieron al entrenar el modelo (en: Ocupación "
+        "del padre, Programa académico): los trata como «poco frecuentes». No es un error del "
+        "archivo."
+    )
+
+
+def test_el_excel_de_resultados_no_lleva_puntajes() -> None:
+    group, marked = small_group()
+    table = results_table(group, marked, 0.20)
+    assert list(table.columns) == [
+        ID,
+        "Puesto",
+        "Riesgo alto (cupo de 20 %)",
+        "Factor 1",
+        "Factor 2",
+        "Factor 3",
+    ]
+    assert table["Riesgo alto (cupo de 20 %)"].tolist() == ["Sí", "No", "No"]
+    assert table.loc[0, "Factor 1"] == "Deudor: Sí"
+    assert table.loc[0, "Factor 2"] == "Programa académico: Enfermería (9500)"
+    saved = pd.read_excel(io.BytesIO(results_excel(group, marked, 0.20)))
+    assert list(saved.columns) == list(table.columns)
+    assert not any("puntaje" in str(column).lower() for column in saved.columns)
+
+
+def test_el_resumen_cuenta_el_primer_factor_y_calcula_medianas() -> None:
+    group, marked = small_group()
+    counts = main_factor_counts(group, marked)
+    assert list(counts.columns) == ["Variable que más elevó su riesgo", "Número de estudiantes"]
+    assert counts.to_numpy().tolist() == [["Deudor", 1]]
+    medians = group_medians(group, marked)
+    assert medians["nombre"].tolist() == [
+        "Materias aprobadas en el primer semestre",
+        "Nota promedio del primer semestre (escala de 0 a 20)",
+        "Edad al ingresar",
+    ]
+    assert medians["riesgo_alto"].tolist()[:2] == [0.0, 0.0]
+    nobody = group_medians(group, pd.Series([False, False, False], index=group.index))
+    assert nobody["riesgo_alto"].isna().all()
+    assert format_median(GRADE_1ST, 12.475) == "12,5"
+    assert format_median("Age at enrollment", 20.5) == "20,5"
+    assert format_median(APPROVED_1ST, 5.0) == "5"
+    assert format_median(APPROVED_1ST, float("nan")) == "—"
+
+
+@needs_data
+def test_la_descripcion_del_modelo_es_la_del_c_1(model: Any) -> None:
+    assert model_description(model) == EXPECTED_MODEL
+
+
+@needs_data
+def test_las_cifras_del_despliegue_son_las_de_la_seccion_7(model: Any) -> None:
+    figures = deployment_figures(model)
+    assert set(figures) == {"estudiantes", "umbrales", "cupos"}
+    assert figures["estudiantes"] == STUDENTS
+    assert {q: round(t, 6) for q, t in figures["umbrales"].items()} == EXPECTED_THRESHOLDS
+    assert figures["cupos"]["contactados"].tolist() == EXPECTED_CONTACTED

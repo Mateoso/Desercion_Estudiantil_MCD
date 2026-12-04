@@ -23,7 +23,7 @@ from openpyxl.utils import get_column_letter, quote_sheetname
 from openpyxl.worksheet.datavalidation import DataValidation
 from openpyxl.worksheet.worksheet import Worksheet
 
-from desercion.experimento_c.despliegue import DATA_DIR, PROJECT_DIR
+from desercion.experimento_c.despliegue import DATA_DIR, PROJECT_DIR, load_deployment_students
 
 ID: Final = "student_id"
 
@@ -350,6 +350,7 @@ BASE_EXAMPLE: Final[dict[str, Any]] = {
     "GDP": 1.74,
 }
 # Ocho filas inválidas, una por cada motivo que más se espera al llenar la plantilla.
+# Solo son casos de prueba de ``validate``: no van en la plantilla de ejemplo.
 _ERROR_CHANGES: Final[dict[int, dict[str, Any]]] = {
     900001: {"Admission grade": None},  # celda vacía
     900002: {"Age at enrollment": "diecinueve"},  # valor no numérico
@@ -370,7 +371,8 @@ ERROR_EXAMPLE_ROWS: Final = [
 # «estudiantes» y hoja «códigos». Los menús y las reglas de Excel solo ayudan a llenar la hoja
 # (se saltan pegando valores); el chequeo que cuenta es ``validate``.
 
-# 100 perfiles reales de los 842 del despliegue (perfiles_ejemplo.py); se arma sin data/.
+# 100 perfiles de los 842 (parada B3, perfiles_ejemplo.py). La plantilla ya no los usa; se
+# conservan con sus pruebas.
 EXAMPLE_PROFILES_FILE: Final = (
     PROJECT_DIR / "conf/data_preparation/perfiles_ejemplo_uci_experimento_c.csv"
 )
@@ -415,24 +417,27 @@ INSTRUCTIONS: Final = [
     "- El resultado es una lista de mayor a menor riesgo, sin porcentajes: una guía para "
     "priorizar el contacto, no un diagnóstico.",
     "",
-    "Filas de ejemplo: las 100 primeras son perfiles reales del conjunto público de la UCI "
-    "(Realinho y colaboradores, 2022); su student_id es su número de fila en ese archivo, "
-    f"contando desde 0. Los student_id {min(_ERROR_CHANGES)} a {max(_ERROR_CHANGES)} son "
-    "inventados y tienen errores a propósito. Bórrelos antes de cargar estudiantes reales.",
+    "Filas de ejemplo: son los 842 estudiantes reservados para evaluar el modelo (el 20 % del "
+    "conjunto público de la UCI; Realinho y colaboradores, 2022), que el modelo no vio al "
+    "entrenar. Su student_id es su número de fila en ese archivo, contando desde 0. Para ver "
+    "cómo se rechaza una fila, cambie un valor (por ejemplo, deje una celda vacía). Bórrelas "
+    "antes de cargar estudiantes reales.",
 ]
 
 
-def example_profile_rows() -> list[dict[str, Any]]:
-    """Los 100 perfiles reales del archivo versionado, uno por fila."""
-    profiles = pd.read_csv(EXAMPLE_PROFILES_FILE)
-    return [
-        {str(column): value for column, value in row.items()} for row in profiles.to_dict("records")
-    ]
-
-
 def example_rows() -> list[dict[str, Any]]:
-    """Filas de ejemplo de la plantilla: los 100 perfiles reales y las 8 filas con errores."""
-    return [*example_profile_rows(), *ERROR_EXAMPLE_ROWS]
+    """Filas de ejemplo de la plantilla: los 842 estudiantes reservados (``test_entradas.csv``).
+
+    Ninguno es de los 3.367 de entrenamiento. Van con 0 y 1 en lugar de True y False, como en la
+    plantilla, y con ``student_id`` igual a ``fila_original``. Lee ``data/`` y no escribe en ella.
+    """
+    students = load_deployment_students()
+    booleans = students.select_dtypes(bool).columns
+    table = students.astype(dict.fromkeys(booleans, int)).rename_axis(ID).reset_index()
+    return [
+        {str(column): value for column, value in row.items()}
+        for row in table[REQUIRED_COLUMNS].to_dict("records")
+    ]
 
 
 def write_template(
@@ -440,7 +445,7 @@ def write_template(
 ) -> None:
     """Escribe la plantilla en una ruta o en memoria; nunca dentro de ``data/``.
 
-    Sin ``rows``, lleva las filas de ejemplo (``example_rows``).
+    Sin ``rows``, lleva los 842 reservados (``example_rows``), que se leen de ``data/``.
     """
     if isinstance(target, str | Path) and Path(target).resolve().is_relative_to(DATA_DIR.resolve()):
         raise ValueError(f"La plantilla no se escribe dentro de data/: {target}")
