@@ -5,6 +5,8 @@ etapa, por experimento:
 
 - `experimento_a_uci/`: Experimento A, con el conjunto de datos de la UCI (Portugal).
 - `experimento_b_pucp/`: Experimento B, con el conjunto de datos del PUCP (Perú).
+- `experimento_c_uci/`: Experimento C, con el conjunto de datos de la UCI; su aplicación se
+  describe en [`7-deploy/experimento_c_uci/README.md`](7-deploy/experimento_c_uci/README.md).
 
 Cada notebook se nombra con su etapa, su orden dentro de ella y una descripción corta:
 `<etapa>_<orden>_<descripcion>.ipynb`. Para leer los resultados sin ejecutar nada, ver
@@ -37,6 +39,8 @@ en el computador del autor, con los resultados ya guardados en `data/`.
 | [5.8](5-models/experimento_a_uci/5_8_verificacion_orden_directora.ipynb) | A (UCI) | ¿Cambia algo con el orden de la directora (escalar → SMOTENC → dummies → modelo)? | No: resultados equivalentes al orden actual; ninguna de las 24 comparaciones muestra diferencia (en la validación cruzada, de −0,012 a 0,000 en Average Precision y de −0,010 a +0,013 en Recall al 10 %); el modelo elegido no cambia | 4.2, 5.3, 5.4 | 83 s (12,9 min de validación cruzada la primera vez) | Solo la primera vez: archivos nuevos en `07_model_output/` |
 | [6.1](6-interpretation/experimento_a_uci/6_1_interpretacion.ipynb) | A (UCI) | ¿Qué aprendió el modelo (SHAP) y rinde igual con hombres y mujeres? | Al cerrar el primer semestre, la tasa de aprobación concentra el 47,0 % de la importancia SHAP, frente a 7,9 % de la siguiente (evaluaciones del primer semestre); entre hombres y mujeres, sin diferencia clara en área ROC, Recall ni calibración, y más falsas alarmas en hombres (0,119 frente a 0,047 en la validación cruzada) | 2, 4.2, 5.1, 5.2 | 6,5 min | Sí: `07_model_output/` (SHAP y equidad) |
 | [8.1](8-reports/experimento_a_uci/8_1_figuras_informe.ipynb) | A (UCI) | ¿Cómo se ven los resultados en las figuras del informe? | Figuras F1 a F9 y F13, comprobadas con lo guardado; se guardan solo si se define `FIGURAS_INFORME` | 2, 4.1, 4.2, 5.1, 5.2, 5.3, 6.1 | 11 s | No |
+| [c_1](5-models/experimento_c_uci/c_1_clasificacion_target_original.ipynb) | C (UCI) | ¿Qué modelo clasifica mejor con la variable objetivo original? | XGBoost con SMOTENC; en la validación cruzada estratificada de 10 pliegues, F1 de 0,792, Recall de 0,763, Precision de 0,823 y área ROC de 0,910; elegido entre 12 candidatos por F1, luego Recall y luego el menor tiempo de entrenamiento (Friedman y Nemenyi) | 2 | 55 min | Sí: `05_model_input/experimento_c/` (los 842 reservados) y `06_models/experimento_c/` (el modelo) |
+| [c_2](7-deploy/experimento_c_uci/c_2_despliegue.ipynb) | C (UCI) | ¿Cómo rinde el modelo con los 842 reservados y cupos de atención del 10, 20 y 30 %? | Precision de 0,794, Recall de 0,746, F1 de 0,769 y área ROC de 0,904; con el cupo del 10 %, 83 de los 84 contactados desertaron | c_1 | Menos de 5 min | Sí: `07_model_output/experimento_c/resultados_despliegue.xlsx` |
 
 ## Cómo se ejecutan
 
@@ -78,6 +82,9 @@ escriban en `data/`. nbstripout borra las salidas al hacer commit.
 Lee el modelo del 5.2 y los archivos guardados de la prueba; no escribe en `data/`. El comando está
 en la sección Ejecución de `README.md`.
 
+`7-deploy/experimento_c_uci/app.py` es la aplicación del Experimento C; ver
+[`7-deploy/experimento_c_uci/README.md`](7-deploy/experimento_c_uci/README.md).
+
 ## Estructura
 
 ```text
@@ -108,11 +115,19 @@ notebooks/
 │   ├── 5_6_sensibilidad.ipynb
 │   ├── 5_7_sensibilidad_balanceo.ipynb
 │   └── 5_8_verificacion_orden_directora.ipynb
+├── 5-models/experimento_c_uci/
+│   └── c_1_clasificacion_target_original.ipynb  # entrenamiento del modelo del C
 ├── 6-interpretation/experimento_a_uci/
 │   └── 6_1_interpretacion.ipynb
 ├── 7-deploy/experimento_a_uci/
 │   ├── app.py                               # demostración en Streamlit: navegación
 │   ├── comun.py                             # piezas comunes de las páginas
+│   └── paginas/                             # inicio.py, predecir.py y resumen.py
+├── 7-deploy/experimento_c_uci/              # aplicación del C: ver su README.md
+│   ├── README.md
+│   ├── app.py
+│   ├── comun_c.py
+│   ├── c_2_despliegue.ipynb                 # despliegue con los 842 reservados
 │   └── paginas/                             # inicio.py, predecir.py y resumen.py
 ├── 8-reports/experimento_a_uci/
 │   └── 8_1_figuras_informe.ipynb
