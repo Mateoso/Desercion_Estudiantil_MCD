@@ -5,11 +5,13 @@ Equivalencia con el notebook c_2 (secciones 2 a 5 y 7): con los 842 estudiantes 
 mismos resaltados, los mismos factores, en el mismo orden, y las mismas cifras con el resultado
 real. Esas pruebas solo leen archivos y se saltan si falta alguno (la integración continua no
 tiene ``data/``). Las de ``rank``, ``quota_thresholds`` y ``top_factors`` con tablas pequeñas
-corren siempre.
+corren siempre. Las de la validación y las etiquetas (parada B2) corren sin ``data/``, salvo las
+que usan el CSV original de la UCI o los 842.
 """
 
 from typing import Any
 
+import numpy as np
 import pandas as pd
 import pytest
 
@@ -24,14 +26,38 @@ from desercion.experimento_c.despliegue import (
     load_deployment_labels,
     load_deployment_students,
     load_model,
+    model_categories,
     model_decision_metrics,
     quota_results,
     quota_thresholds,
     rank,
     restore_types,
+    scores,
     shap_pieces,
     top_factors,
     unseen_values,
+)
+from desercion.experimento_c.plantilla import (
+    APPLICATION_ORDER,
+    APPROVED_1ST,
+    BASE_EXAMPLE,
+    CODED_COLUMNS,
+    COLUMNS,
+    ENROLLED_1ST,
+    ERROR_EXAMPLE_ROWS,
+    EVALUATIONS_1ST,
+    EVENING_REASON,
+    GRADE_1ST,
+    ID,
+    NO_ENROLLMENT_REASON,
+    NUMERIC_COLUMNS,
+    VARIABLE_LABELS,
+    ZERO_APPROVED_REASON,
+    ZERO_GRADE_REASON,
+    format_value,
+    model_input,
+    read_codes,
+    validate,
 )
 
 C2_RESULTS_FILE = DATA_DIR / "07_model_output/experimento_c/resultados_despliegue.xlsx"
@@ -170,3 +196,158 @@ def test_los_cupos_en_el_20_son_los_de_la_seccion_7(ranked: pd.DataFrame) -> Non
         for quota, row in results.iterrows()
     }
     assert observed == EXPECTED_QUOTAS
+
+
+# --- Parada B2: códigos, etiquetas y validación ---------------------------------------------
+
+RAW_FILE = DATA_DIR / "01_raw/uci_dropout_academic_success.csv"  # CSV original de la UCI
+EXCLUDED_COURSE = 171  # notebook c_1: excluido por error de registro
+UCI_STUDENTS = 4209  # sin el programa 171 (notebook c_1)
+needs_raw = pytest.mark.skipif(not RAW_FILE.is_file(), reason="No está el CSV original de la UCI")
+
+EXPECTED_REJECTIONS = {
+    900001: "celda vacía en Admission grade",
+    900002: "valor no numérico en Age at enrollment",
+    900003: "código fuera de la lista en Course",
+    900004: f"{APPROVED_1ST} mayor que {ENROLLED_1ST}",
+    900005: NO_ENROLLMENT_REASON,
+    900006: EVENING_REASON,
+    900007: ZERO_GRADE_REASON,
+    900008: ZERO_APPROVED_REASON,
+}
+ORDER_REASON = f"{APPLICATION_ORDER} debe ser un número entero de 0 a 9"
+
+
+def one_student(changes: dict[str, Any]) -> pd.DataFrame:
+    """El estudiante de base, con ``student_id`` 1 y los cambios indicados."""
+    return pd.DataFrame([{ID: 1, **BASE_EXAMPLE, **changes}])
+
+
+def test_cada_fila_con_errores_se_rechaza_con_su_motivo() -> None:
+    accepted, rejected = validate(pd.DataFrame([{ID: 1, **BASE_EXAMPLE}, *ERROR_EXAMPLE_ROWS]))
+    assert dict(zip(rejected[ID], rejected["motivo"], strict=True)) == EXPECTED_REJECTIONS
+    assert accepted[ID].tolist() == [1]
+
+
+def test_la_nota_0_con_0_aprobadas_se_acepta() -> None:
+    """Diferencia con el A: en el C, la nota 0 es parte de la población."""
+    accepted, rejected = validate(one_student({APPROVED_1ST: 0, GRADE_1ST: 0.0}))
+    assert len(accepted) == 1
+    assert rejected.empty
+
+
+@pytest.mark.parametrize(
+    ("changes", "reason"),
+    [
+        ({APPLICATION_ORDER: 10}, ORDER_REASON),
+        ({APPLICATION_ORDER: 1.5}, ORDER_REASON),
+        ({"Age at enrollment": -1}, "Age at enrollment debe ser un número entero de 0 o más"),
+        ({ENROLLED_1ST: 6.5}, f"{ENROLLED_1ST} debe ser un número entero de 0 o más"),
+        ({APPROVED_1ST: 6, EVALUATIONS_1ST: 5}, f"{APPROVED_1ST} mayor que {EVALUATIONS_1ST}"),
+        ({GRADE_1ST: 21}, f"{GRADE_1ST} fuera del rango de 0 a 20"),
+        ({"Nacionality": 999}, "código fuera de la lista en Nacionality"),
+        ({GRADE_1ST: 0.0, APPROVED_1ST: 1}, ZERO_GRADE_REASON),
+        ({APPROVED_1ST: 0, GRADE_1ST: 10.0}, ZERO_APPROVED_REASON),
+    ],
+)
+def test_cada_regla_rechaza_con_su_motivo(changes: dict[str, Any], reason: str) -> None:
+    assert validate(one_student(changes))[1]["motivo"].tolist() == [reason]
+
+
+@pytest.mark.parametrize("course", [8014, 9991])
+def test_la_jornada_nocturna_se_acepta_en_los_programas_nocturnos(course: int) -> None:
+    accepted = validate(one_student({"Daytime/evening attendance": 0, "Course": course}))[0]
+    assert len(accepted) == 1
+
+
+@pytest.mark.parametrize("bad_id", [None, "abc", 1.5])
+def test_un_student_id_vacio_o_no_entero_detiene_la_validacion(bad_id: Any) -> None:
+    with pytest.raises(ValueError, match="student_id vacío o que no es un número entero"):
+        validate(pd.DataFrame([{ID: bad_id, **BASE_EXAMPLE}]))
+
+
+def test_un_student_id_repetido_detiene_la_validacion() -> None:
+    with pytest.raises(ValueError, match=r"student_id repetidos: \[7\]"):
+        validate(pd.DataFrame([{ID: 7, **BASE_EXAMPLE}, {ID: 7, **BASE_EXAMPLE}]))
+
+
+def test_los_codigos_pasan_a_enteros_aunque_excel_los_lea_como_decimales() -> None:
+    """Una celda vacía en otra fila hace decimal toda la columna; el código sigue siendo 9500."""
+    data = pd.DataFrame([{ID: 1, **BASE_EXAMPLE}, {ID: 2, **BASE_EXAMPLE, "Course": None}])
+    assert data["Course"].dtype == "float64"
+    table = model_input(validate(data)[0])
+    assert table.index.tolist() == [1]
+    assert list(table.columns) == COLUMNS
+    assert table["Course"].dtype == "int64"
+    assert table.loc[1, "Course"] == BASE_EXAMPLE["Course"]
+
+
+def test_las_17_columnas_codificadas_tienen_codigos_con_significado() -> None:
+    codes = read_codes()
+    assert set(codes) == set(CODED_COLUMNS)
+    for column, meanings in codes.items():
+        assert meanings, column
+        for code, meaning in meanings.items():
+            assert meaning.strip(), f"{column} {code}: sin significado"
+            assert format_value(column, code).strip(), f"{column} {code}: sin texto"
+
+
+def test_el_programa_171_no_es_un_codigo_valido() -> None:
+    """El 171 está excluido del C (notebook c_1); codigos_uci.json no lo incluye."""
+    assert str(EXCLUDED_COURSE) not in read_codes()["Course"]
+
+
+def test_las_30_variables_tienen_nombre_en_espanol() -> None:
+    assert list(VARIABLE_LABELS) == COLUMNS
+    assert all(label.strip() for label in VARIABLE_LABELS.values())
+
+
+def test_los_valores_se_muestran_en_espanol() -> None:
+    assert format_value("Course", "9500") == "Enfermería (9500)"
+    assert format_value("Debtor", 1.0) == "Sí"
+    assert format_value("Displaced", 0.0) == "No"
+    assert format_value("Daytime/evening attendance", 0.0) == "Nocturna"
+    assert format_value("Gender", "1") == "Hombre"
+    assert format_value(GRADE_1ST, 0.0) == "sin nota (no aprobó ninguna materia)"
+    assert format_value(GRADE_1ST, 12.34) == "12,3"
+    assert format_value("Age at enrollment", 19) == "19"
+    assert format_value(APPLICATION_ORDER, np.int8(3)) == "3"
+    assert format_value("GDP", -1.7) == "-1,70"
+
+
+@needs_raw
+def test_los_4209_estudiantes_de_la_uci_pasan_la_validacion() -> None:
+    """Todos los códigos y reglas del C se cumplen en el CSV original, sin el programa 171.
+
+    Incluye a los 538 estudiantes con nota 0 (y 0 aprobadas), que se aceptan.
+    """
+    raw = pd.read_csv(RAW_FILE, sep=";", encoding="utf-8-sig")
+    raw.columns = [column.strip() for column in raw.columns]
+    raw = raw.loc[raw["Course"] != EXCLUDED_COURSE]
+    raw.insert(0, ID, raw.index)  # posición de la fila, como fila_original
+    accepted, rejected = validate(raw)
+    assert len(accepted) == UCI_STUDENTS
+    assert rejected.empty, rejected.head().to_dict()
+
+
+@needs_data
+def test_las_columnas_son_las_del_modelo(model: Any) -> None:
+    normalization = model.named_steps["normalizacion"]
+    assert list(normalization.feature_names_in_) == COLUMNS
+    assert list(normalization.named_transformers_["numericas"].feature_names_in_) == NUMERIC_COLUMNS
+    assert list(model_categories(model)) == [c for c in COLUMNS if c not in NUMERIC_COLUMNS]
+
+
+@needs_data
+def test_los_842_pasan_la_validacion_y_dan_los_mismos_puntajes(model: Any) -> None:
+    """Con 0 y 1 en lugar de True y False, como en la plantilla, la validación acepta a los 842
+    y ``model_input`` da al modelo exactamente lo mismo que el CSV del despliegue."""
+    students = load_deployment_students()
+    booleans = students.select_dtypes(bool).columns
+    table = students.astype(dict.fromkeys(booleans, int)).rename_axis(ID).reset_index()
+    accepted, rejected = validate(table)
+    assert rejected.empty
+    prepared = restore_types(model, model_input(accepted))
+    expected = restore_types(model, students)
+    assert prepared.index.tolist() == students.index.tolist()
+    np.testing.assert_array_equal(scores(model, prepared), scores(model, expected))
