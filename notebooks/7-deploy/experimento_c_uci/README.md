@@ -14,7 +14,7 @@ Desde la raíz del repositorio, con el entorno instalado (`make install_env`) y 
 de `data/` de la sección «Qué lee de `data/`»:
 
 ```bash
-uv run streamlit run notebooks/7-deploy/experimento_c_uci/app.py --browser.gatherUsageStats false
+uv run streamlit run notebooks/7-deploy/experimento_c_uci/app_c.py --browser.gatherUsageStats false
 ```
 
 Se abre en el navegador. Sin esos archivos no puede cargar el modelo.
@@ -62,7 +62,7 @@ o cerrar la pestaña. No se guarda en el disco.
 | Entrenamiento | Excluye el programa 171 y separa los 842 reservados. Con los 3.367 restantes compara 12 candidatos (6 algoritmos, sin y con SMOTENC) con validación cruzada estratificada de 10 pliegues, y elige por F1, luego Recall y luego el menor tiempo de entrenamiento (pruebas de Friedman y Nemenyi). Guarda el pipeline elegido: normalización → SMOTENC → codificación one-hot → XGBoost | Notebook `notebooks/5-models/experimento_c_uci/c_1_clasificacion_target_original.ipynb` |
 | Inferencia | Carga el modelo, da el orden de riesgo (con desempate por identificador), los umbrales fijos de cada cupo y las piezas SHAP; no balancea ni reentrena | `src/desercion/experimento_c/despliegue.py`, con las mismas funciones que el notebook `c_2_despliegue.ipynb` (las pruebas comprueban que dan lo mismo) |
 | Inferencia (para la aplicación) | Califica el grupo subido, arma los textos, la ficha, el Excel de resultados y el resumen | `src/desercion/experimento_c/aplicacion.py` |
-| Aplicación | Navegación, barra lateral y piezas comunes de las páginas | `notebooks/7-deploy/experimento_c_uci/`: `app.py`, `comun_c.py` y `paginas/` (`inicio.py`, `predecir.py`, `resumen.py`) |
+| Aplicación | Navegación, barra lateral y piezas comunes de las páginas | `notebooks/7-deploy/experimento_c_uci/`: `app_c.py`, `comun_c.py` y `paginas/` (`inicio_c.py`, `predecir_c.py`, `resumen_c.py`). Los archivos llevan `_c` para que mypy no los confunda con los del A; las direcciones de las páginas no lo llevan (`/predecir`, `/resumen`) |
 
 `src/desercion/experimento_c/perfiles_ejemplo.py` generó una sola vez los 100 perfiles de
 `conf/`; la aplicación no lo usa. Los módulos del C están en `src/desercion/experimento_c/`, no en

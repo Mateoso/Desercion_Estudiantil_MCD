@@ -22,7 +22,7 @@ from desercion.experimento_c.despliegue import INPUTS_FILE, LABELS_FILE, MODEL_F
 from desercion.experimento_c.plantilla import BASE_EXAMPLE, ID, write_template
 
 APP_DIR = Path(__file__).parents[1] / "notebooks/7-deploy/experimento_c_uci"
-APP_FILE = APP_DIR / "app.py"
+APP_FILE = APP_DIR / "app_c.py"
 TIMEOUT = 120  # segundos: calificar carga el modelo y calcula SHAP
 
 missing_files = [str(path) for path in (MODEL_FILE, INPUTS_FILE, LABELS_FILE) if not path.is_file()]
@@ -35,6 +35,8 @@ if missing_files:
 # 11 valores no vistos entre los 842 de la plantilla de ejemplo: es lo esperado (parada B1)
 pytestmark = pytest.mark.filterwarnings("ignore:Found unknown categories:UserWarning")
 
+# Archivo de cada página y su dirección (Inicio, la página por defecto, va en la raíz)
+PAGE_URLS = {"inicio_c.py": "", "predecir_c.py": "predecir", "resumen_c.py": "resumen"}
 HOME_HEADERS = [
     "1. Qué es",
     "2. Manual de uso",
@@ -159,6 +161,13 @@ def test_la_app_abre_en_inicio_con_el_cupo_de_10() -> None:
     assert len(test.metric) == ERROR_BOX_METRICS
     assert not test.subheader  # sin el cuadro de la decisión del modelo
     assert not any(phrase in page_texts(test) for phrase in FORBIDDEN)
+
+
+def test_las_direcciones_de_las_paginas_no_llevan_el_sufijo_c() -> None:
+    # Los archivos llevan _c por mypy; las direcciones no. AppTest no tiene una forma pública de
+    # leer las páginas: ``_registered_pages`` es interna (Streamlit 1.67).
+    pages = open_app()._registered_pages.values()
+    assert {Path(page["script_path"]).name: page["url_pathname"] for page in pages} == PAGE_URLS
 
 
 @pytest.mark.parametrize("quota", [0.20, 0.30])

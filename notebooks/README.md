@@ -82,7 +82,7 @@ escriban en `data/`. nbstripout borra las salidas al hacer commit.
 Lee el modelo del 5.2 y los archivos guardados de la prueba; no escribe en `data/`. El comando está
 en la sección Ejecución de `README.md`.
 
-`7-deploy/experimento_c_uci/app.py` es la aplicación del Experimento C; ver
+`7-deploy/experimento_c_uci/app_c.py` es la aplicación del Experimento C; ver
 [`7-deploy/experimento_c_uci/README.md`](7-deploy/experimento_c_uci/README.md).
 
 ## Estructura
@@ -125,10 +125,10 @@ notebooks/
 │   └── paginas/                             # inicio.py, predecir.py y resumen.py
 ├── 7-deploy/experimento_c_uci/              # aplicación del C: ver su README.md
 │   ├── README.md
-│   ├── app.py
+│   ├── app_c.py
 │   ├── comun_c.py
 │   ├── c_2_despliegue.ipynb                 # despliegue con los 842 reservados
-│   └── paginas/                             # inicio.py, predecir.py y resumen.py
+│   └── paginas/                             # inicio_c.py, predecir_c.py y resumen_c.py
 ├── 8-reports/experimento_a_uci/
 │   └── 8_1_figuras_informe.ipynb
 └── notebook_template.ipynb                  # plantilla para notebooks nuevos

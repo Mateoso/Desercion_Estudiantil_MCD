@@ -2,7 +2,7 @@
 
 Imita a ``notebooks/7-deploy/experimento_a_uci/comun.py`` con código propio. Se llama
 ``comun_c`` y no ``comun`` para que Python no lo confunda con el del A cuando las pruebas de las
-dos aplicaciones corren juntas. Las páginas lo importan: Streamlit pone la carpeta de ``app.py``
+dos aplicaciones corren juntas. Las páginas lo importan: Streamlit pone la carpeta de ``app_c.py``
 en la ruta de búsqueda. Las cifras salen del modelo guardado y de los 842 del despliegue
 (``aplicacion``); solo las de validación cruzada del notebook c_1 están escritas a mano.
 
@@ -33,11 +33,13 @@ from desercion.experimento_c.aplicacion import (
 from desercion.experimento_c.despliegue import QUOTAS, high_risk, load_model
 from desercion.experimento_c.plantilla import DISPLACED_NOTE, read_template, write_template
 
-HOME_PAGE = "paginas/inicio.py"
-PREDICT_PAGE = "paginas/predecir.py"
+HOME_PAGE = "paginas/inicio_c.py"
+PREDICT_PAGE = "paginas/predecir_c.py"
 PREDICT_TITLE = "Predecir mis estudiantes"
-SUMMARY_PAGE = "paginas/resumen.py"
+PREDICT_URL = "predecir"  # dirección de la página, sin el sufijo _c del archivo
+SUMMARY_PAGE = "paginas/resumen_c.py"
 SUMMARY_TITLE = "Resumen del grupo"
+SUMMARY_URL = "resumen"
 HIGH_RISK = "Riesgo alto"
 TECHNICAL_DETAIL = "Detalle técnico (para el equipo de análisis)"
 QUOTA_LABEL = "Cupo de atención"

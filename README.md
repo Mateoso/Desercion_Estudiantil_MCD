@@ -69,7 +69,7 @@ Tres páginas: «Inicio» (qué es, manual de uso y posibilidad de error), «Pre
 grupo». Corre en el computador local, lee el modelo guardado y no escribe en `data/`.
 
 **Experimento C** (Issue 105): mismo comando con
-`notebooks/7-deploy/experimento_c_uci/app.py`. Qué hace cada página, de qué archivos sale y sus
+`notebooks/7-deploy/experimento_c_uci/app_c.py`. Qué hace cada página, de qué archivos sale y sus
 pruebas, en [`notebooks/7-deploy/experimento_c_uci/README.md`](notebooks/7-deploy/experimento_c_uci/README.md).
 
 ## Términos
