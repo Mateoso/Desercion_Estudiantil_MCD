@@ -27,6 +27,7 @@ en el computador del autor, con los resultados ya guardados en `data/`.
 | [3.4](3-analysis/experimento_a_uci/3_4_exploracion_objetivo_semestral.ipynb) | A (UCI) | ¿Qué cambia con la variable objetivo semestral? | 12,8 % de deserción en el periodo 1 y 5,3 % en el periodo 2; la tasa de aprobación es la variable más fuerte (0,379) | 4.2 | 6 s | No |
 | [3.1 B](3-analysis/experimento_b_pucp/3_1_notas_y_psicosociales.ipynb) | B (PUCP) | ¿A cuántos estudiantes con intención alta de desertar no los ven las notas? | 62 de 135 (45,9 %) tienen buen promedio; área ROC del promedio de 0,570; con buen promedio, 9 de 11 subescalas distinguen la intención alta | Archivo del PUCP en `01_raw/` | 69 s | No |
 | [3.2 B](3-analysis/experimento_b_pucp/3_2_validez_incremental.ipynb) | B (PUCP) | ¿Cuánta información agregan las variables psicosociales a las notas? | El área ROC sube de 0,551 a 0,670: +0,119 (de 0,057 a 0,182; valor p de 0,002) | Archivo del PUCP en `01_raw/` | 24 s | No |
+| [3.3 B](3-analysis/experimento_b_pucp/3_3_seleccion_factores.ipynb) | B (PUCP) | ¿Qué variables se asocian con la intención alta de desertar y aportan las psicosociales algo más allá de las notas? | El promedio queda en el puesto 11 de 16 y no aporta sobre las sociodemográficas (p = 0,105); las 11 subescalas sí (razón de verosimilitudes de 57,73; p < 0,001); con buen promedio, 6 de 11 subescalas distinguen la intención alta (Mann-Whitney con Bonferroni) | Archivo del PUCP en `01_raw/` | 4 s | No |
 | [4.1](4-feat_eng/experimento_a_uci/4_1_base_persona_periodo.ipynb) | A (UCI) | ¿Cómo se arma la base de un registro por estudiante y semestre? | 4.209 estudiantes, 7.880 registros y 732 casos; partición por estudiante: 3.367 de entrenamiento y 842 de prueba (39 casos del periodo 2) | 2 | 4 s | Sí: `03_primary/` (la partición) |
 | [4.2](4-feat_eng/experimento_a_uci/4_2_ingenieria_variables.ipynb) | A (UCI) | ¿Qué variables entran al modelo? | 25 predictoras y 3 financieras solo para sensibilidad; 67 columnas y 59 parámetros, dentro de la banda de Riley (33 a 68) | 4.1 | 4 s | Sí: `04_feature/` |
 | [5.1](5-models/experimento_a_uci/5_1_seleccion_modelos.ipynb) | A (UCI) | ¿Qué configuración gana en la validación cruzada? | Gradient Boosting con los dos semestres; Recall al 10 % de 67 % frente a 63,5 % de la regla de aprobación, sin diferencia clara; las variables financieras no aportan | 4.2 | 40 s | Sí: `07_model_output/` (la configuración ganadora siempre; las mediciones solo si faltan) |
@@ -47,8 +48,8 @@ en el computador del autor, con los resultados ya guardados en `data/`.
 
 **Orden.** Experimento A: 1, 2, 3.1 A a 3.3 A, 4.1, 4.2, 3.4, 5.1, 5.2, 5.3, 5.4, 5.5 a 5.8, 6.1 y
 8.1. El 3.4 va después del 4.2 porque lee sus variables. Con los resultados ya guardados, todo el
-Experimento A tarda unos 14 minutos. Experimento B: 3.1 B y 3.2 B, independientes del A (unos 1,5
-minutos).
+Experimento A tarda unos 14 minutos. Experimento B: 3.1 B, 3.2 B y 3.3 B, independientes del A (unos
+1,6 minutos).
 
 **El 4.1 se ejecuta una sola vez.** Hace la partición en entrenamiento y prueba, y todo el
 experimento depende de ella.
@@ -59,7 +60,7 @@ experimento depende de ella.
 - Reescriben resultados: 5.1, 5.2 (que reentrena el modelo guardado), 5.3, 5.4 y 6.1. Si ya
   existen, 5.1, 5.3 y 5.4 cargan sus mediciones más largas en lugar de volver a calcularlas.
 - Solo la primera vez: 5.7 y 5.8.
-- Solo leen: 3.1 A a 3.4, 3.1 B, 3.2 B, 5.5, 5.6 y 8.1.
+- Solo leen: 3.1 A a 3.4, 3.1 B a 3.3 B, 5.5, 5.6 y 8.1.
 
 **Reproducibilidad.** Volver a ejecutar en una copia del repositorio, con su `data/`, los notebooks
 1, 2, 4.1, 4.2, 5.1 a 5.4 y 6.1 reescribió 24 archivos idénticos byte a byte a los guardados,
@@ -103,7 +104,8 @@ notebooks/
 │   │   └── 3_4_exploracion_objetivo_semestral.ipynb
 │   └── experimento_b_pucp/
 │       ├── 3_1_notas_y_psicosociales.ipynb
-│       └── 3_2_validez_incremental.ipynb
+│       ├── 3_2_validez_incremental.ipynb
+│       └── 3_3_seleccion_factores.ipynb
 ├── 4-feat_eng/experimento_a_uci/
 │   ├── 4_1_base_persona_periodo.ipynb       # partición en entrenamiento y prueba
 │   └── 4_2_ingenieria_variables.ipynb
@@ -135,7 +137,7 @@ notebooks/
 └── notebook_template.ipynb                  # plantilla para notebooks nuevos
 ```
 
-Los notebooks 3.4, 4.2, 5.1 a 6.1 y 8.1 usan el paquete `desercion`, y 3.1 B y 3.2 B su estilo de
-figuras (ver `src/README.md`). Las
+Los notebooks 3.4, 4.2, 5.1 a 6.1 y 8.1 usan el paquete `desercion`, y 3.1 B a 3.3 B su estilo de
+figuras y funciones auxiliares como `PROJECT_DIR` y `format_p_value` (ver `src/README.md`). Las
 decisiones de diseño están en `docs/plan_accion_experimento_a.md`,
 `docs/decisiones_diseno_experimento_a.md` y `docs/decisiones_diseno_experimento_b.md`.
