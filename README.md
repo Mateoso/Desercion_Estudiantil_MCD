@@ -68,6 +68,10 @@ Tres páginas: «Inicio» (qué es, manual de uso y posibilidad de error), «Pre
 (plantilla de Excel, lista de riesgo, ficha de cada estudiante y Excel de resultados) y «Resumen del
 grupo». Corre en el computador local, lee el modelo guardado y no escribe en `data/`.
 
+**Experimento C** (Issue 105): mismo comando con
+`notebooks/7-deploy/experimento_c_uci/app_c.py`. Qué hace cada página, de qué archivos sale y sus
+pruebas, en [`notebooks/7-deploy/experimento_c_uci/README.md`](notebooks/7-deploy/experimento_c_uci/README.md).
+
 ## Términos
 
 - **"Deserción"** en el código y los notebooks es el **abandono académico temprano** del informe:

@@ -6,6 +6,7 @@ El código que comparten los notebooks está en el paquete `desercion`, que `uv 
 src/
 ├── desercion/
 │   ├── figuras.py            # estilo común de las figuras del informe (8.1, 3.1 B y 3.2 B)
+│   ├── experimento_c/        # Experimento C (UCI, Issue 105)
 │   └── experimento_a/        # Experimento A (datos de la UCI)
 │       ├── constantes.py     # semilla, momentos, fracciones de llamadas y candidatos
 │       ├── datos.py          # rutas, grupos de variables y carga de datos
@@ -42,3 +43,6 @@ src/
       flujo de estudiantes nuevos.
     - `test_app_demostracion.py` (data): prueba de humo de las tres páginas de la demostración.
     - `test_inicio_cifras.py` (data): las cifras de la página Inicio frente a los notebooks.
+    - `test_experimento_c.py` (en parte, data): los módulos del Experimento C.
+    - `test_app_experimento_c.py` (data): las tres páginas de la aplicación del C.
+      Detalle de ambas en `notebooks/7-deploy/experimento_c_uci/README.md`.

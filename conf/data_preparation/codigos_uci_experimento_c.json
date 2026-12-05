@@ -1,0 +1,156 @@
+{
+  "descripcion": "Códigos válidos de las 7 columnas codificadas del Experimento C que no están en codigos_uci.json, con su significado en español. La validación del C (src/desercion/experimento_c/plantilla.py) une este archivo con codigos_uci.json, que no cambia.",
+  "procedencia": {
+    "fuente": "docs/codebook_uci_dropout.md (líneas 17, 20, 30 y 41 a 44), que sigue los códigos oficiales de la UCI (conjunto 697)",
+    "traducciones": "Las del codebook del repositorio; no se descargó nada. Sin campo 'original': el texto oficial en inglés no está en el repositorio",
+    "verificacion": "Son exactamente los códigos del CSV original de la UCI sin el programa 171 (prueba test_los_4209_estudiantes_de_la_uci_pasan_la_validacion)"
+  },
+  "columnas": {
+    "Daytime/evening attendance": [
+      {
+        "codigo": "0",
+        "significado": "Nocturna"
+      },
+      {
+        "codigo": "1",
+        "significado": "Diurna"
+      }
+    ],
+    "Nacionality": [
+      {
+        "codigo": "1",
+        "significado": "Portuguesa"
+      },
+      {
+        "codigo": "2",
+        "significado": "Alemana"
+      },
+      {
+        "codigo": "6",
+        "significado": "Española"
+      },
+      {
+        "codigo": "11",
+        "significado": "Italiana"
+      },
+      {
+        "codigo": "13",
+        "significado": "Holandesa"
+      },
+      {
+        "codigo": "14",
+        "significado": "Inglesa"
+      },
+      {
+        "codigo": "17",
+        "significado": "Lituana"
+      },
+      {
+        "codigo": "21",
+        "significado": "Angoleña"
+      },
+      {
+        "codigo": "22",
+        "significado": "Caboverdiana"
+      },
+      {
+        "codigo": "24",
+        "significado": "Guineana"
+      },
+      {
+        "codigo": "25",
+        "significado": "Mozambiqueña"
+      },
+      {
+        "codigo": "26",
+        "significado": "Santotomense"
+      },
+      {
+        "codigo": "32",
+        "significado": "Turca"
+      },
+      {
+        "codigo": "41",
+        "significado": "Brasileña"
+      },
+      {
+        "codigo": "62",
+        "significado": "Rumana"
+      },
+      {
+        "codigo": "100",
+        "significado": "Moldava"
+      },
+      {
+        "codigo": "101",
+        "significado": "Mexicana"
+      },
+      {
+        "codigo": "103",
+        "significado": "Ucraniana"
+      },
+      {
+        "codigo": "105",
+        "significado": "Rusa"
+      },
+      {
+        "codigo": "108",
+        "significado": "Cubana"
+      },
+      {
+        "codigo": "109",
+        "significado": "Colombiana"
+      }
+    ],
+    "Educational special needs": [
+      {
+        "codigo": "0",
+        "significado": "No"
+      },
+      {
+        "codigo": "1",
+        "significado": "Sí"
+      }
+    ],
+    "Debtor": [
+      {
+        "codigo": "0",
+        "significado": "No"
+      },
+      {
+        "codigo": "1",
+        "significado": "Sí"
+      }
+    ],
+    "Tuition fees up to date": [
+      {
+        "codigo": "0",
+        "significado": "No"
+      },
+      {
+        "codigo": "1",
+        "significado": "Sí"
+      }
+    ],
+    "Scholarship holder": [
+      {
+        "codigo": "0",
+        "significado": "No"
+      },
+      {
+        "codigo": "1",
+        "significado": "Sí"
+      }
+    ],
+    "International": [
+      {
+        "codigo": "0",
+        "significado": "No"
+      },
+      {
+        "codigo": "1",
+        "significado": "Sí"
+      }
+    ]
+  }
+}
