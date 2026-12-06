@@ -19,8 +19,8 @@ en el computador del autor, con los resultados ya guardados en `data/`.
 
 | Notebook | Experimento | Pregunta | Resultado clave | Depende de | Tarda | ¿Escribe en `data/`? |
 | --- | --- | --- | --- | --- | --- | --- |
-| [1](1-data/experimento_a_uci/1_entendimiento_problema.ipynb) | A (UCI) | ¿Qué problema se resuelve, cómo se mide y con qué datos? | Fija el objetivo, la métrica de partida y las columnas de la UCI que se usan | Archivo de la UCI en `01_raw/` | 3 s | Sí: `01_raw/uci_dropout_selected.csv` |
-| [2](2-exploration/experimento_a_uci/2_exploracion_inicial.ipynb) | A (UCI) | ¿Qué problemas de calidad tienen los datos crudos? | Reglas de consistencia, registros del programa 171 por marcar, códigos "sin dato" y un posible valor de relleno (133,1) en la nota previa | 1 | 3 s | Sí: `02_intermediate/` (archivo tipado) |
+| [1](1-data/uci/1_entendimiento_problema.ipynb) | A (UCI) | ¿Qué problema se resuelve, cómo se mide y con qué datos? | Fija el objetivo, la métrica de partida y las columnas de la UCI que se usan | Archivo de la UCI en `01_raw/` | 3 s | Sí: `01_raw/uci_dropout_selected.csv` |
+| [2](2-exploration/uci/2_exploracion_inicial.ipynb) | A (UCI) | ¿Qué problemas de calidad tienen los datos crudos? | Reglas de consistencia, registros del programa 171 por marcar, códigos "sin dato" y un posible valor de relleno (133,1) en la nota previa | 1 | 3 s | Sí: `02_intermediate/` (archivo tipado) |
 | [3.1 A](3-analysis/experimento_a_uci/3_1_analisis_univariable.ipynb) | A (UCI) | ¿Cómo se distribuye cada variable? | 4.424 estudiantes; con la variable objetivo original desertó el 32,1 %; con la vigente, el 5,3 % en el segundo semestre | 2 | 14 s | No |
 | [3.2 A](3-analysis/experimento_a_uci/3_2_analisis_bivariable.ipynb) | A (UCI) | ¿Qué variables se relacionan con el resultado original? | El desempeño académico es el bloque más fuerte; las variables del segundo semestre tienen fuga de información y quedan fuera de la alerta temprana | 2 | 13 s | No |
 | [3.3 A](3-analysis/experimento_a_uci/3_3_analisis_multivariable.ipynb) | A (UCI) | ¿Hay confusión, redundancia o interacciones entre variables? | Decisiones D1 a D14 para el paso 4: la brecha de género se mantiene en los 10 programas elegibles (de 20,0 a 17,3 puntos al ajustar), la edad resume el perfil no tradicional y las variables financieras se suman sin interacción | 2 | 11 s | No |
@@ -91,10 +91,10 @@ en la sección Ejecución de `README.md`.
 
 ```text
 notebooks/
-├── 1-data/experimento_a_uci/
+├── 1-data/uci/
 │   └── 1_entendimiento_problema.ipynb
 ├── 2-exploration/
-│   ├── experimento_a_uci/2_exploracion_inicial.ipynb
+│   ├── uci/2_exploracion_inicial.ipynb
 │   └── experimento_b_pucp/                  # vacía
 ├── 3-analysis/
 │   ├── experimento_a_uci/
