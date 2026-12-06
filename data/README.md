@@ -6,8 +6,9 @@ nombre indicado.
 
 ## Conjuntos que se usan
 
-**UCI, Experimento A.** 4.424 estudiantes de 17 programas del Instituto Politécnico de Portalegre
-(Portugal). El modelo usa 16: el programa 171 se excluye por un error de registro (notebook 4.1).
+**UCI, Experimento C.** 4.424 estudiantes de 17 programas del Instituto Politécnico de Portalegre
+(Portugal). El modelo usa 16: el programa 171 se excluye por un error de registro (notebook c_1;
+ver `docs/decisiones_diseno_experimento_c.md`).
 
 - Artículo: Realinho, V., Machado, J., Baptista, L. y Martins, M. V. (2022). Predicting Student
   Dropout and Academic Success. *Data, 7*(11), 146. <https://doi.org/10.3390/data7110146>
@@ -35,18 +36,26 @@ Retention Survey (Universidad Nacional de Colombia, sede La Paz) y UPV Longitudi
 | --- | --- | --- |
 | `01_raw/` | Los dos archivos descargados y `uci_dropout_selected.csv` (columnas que se usan) | Descarga; notebook 1 |
 | `02_intermediate/` | `uci_dropout_typed.parquet`, con los tipos de datos corregidos | 2 |
+| `05_model_input/experimento_c/` | `test_entradas.csv` y `test_salidas.csv`: los 842 estudiantes reservados y su resultado real | c_1 |
+| `06_models/experimento_c/` | `modelo-cla.pkl`, el modelo elegido | c_1 |
+| `07_model_output/experimento_c/` | `resultados_despliegue.xlsx`, el orden de riesgo y los factores de los 842 | c_2 |
+| `08_reporting/` | Vacía: las figuras del informe se guardan fuera de `data/`, con `FIGURAS_INFORME` | — |
+
+**Archivadas, sin uso.** Del Experimento A, archivado en la etiqueta
+[`respaldo-antes-de-limpieza`](https://github.com/Mateoso/Desercion_Estudiantil_MCD/tree/respaldo-antes-de-limpieza):
+ningún notebook ni prueba de `main` las lee ni las escribe.
+
+| Carpeta | Contenido | La escribía |
+| --- | --- | --- |
 | `03_primary/` | Base de un registro por estudiante y semestre, ya separada en entrenamiento y prueba | 4.1 |
 | `04_feature/` | Variables de entrenamiento y prueba | 4.2 |
-| `05_model_input/` | Sin uso: cuatro archivos de una versión anterior que ningún notebook lee | — |
-| `06_models/` | Los dos modelos guardados (sin y con variables financieras) | 5.2 |
-| `07_model_output/` | Mediciones, predicciones, remuestreos, SHAP y configuraciones; las subcarpetas guardan las corridas por repetición | 5.1 a 5.4, 5.7 y 6.1 |
-| `08_reporting/` | Vacía: las figuras del informe se guardan fuera de `data/`, con `FIGURAS_INFORME` | — |
-| `referencia_revision/` | Copia de `06_models/` y `07_model_output/` con la que compara `tests/test_reproducibilidad.py` | Revisión del código |
-| `referencia_revision_antes_issue_f/` y `referencia_revision_antes_issue_62/` | Respaldos de esa copia antes de las Issues F y 62; ningún código los lee | Revisión del código |
+| `05_model_input/` (archivos sueltos) | Cuatro archivos de una versión anterior que ya no leía ningún notebook | — |
+| `06_models/` (archivos sueltos) | Los dos modelos del A (sin y con variables financieras) | 5.2 |
+| `07_model_output/` (archivos sueltos y las demás subcarpetas) | Mediciones, predicciones, remuestreos, SHAP y configuraciones del A; las subcarpetas guardan las corridas por repetición | 5.1 a 5.4, 5.7, 5.8 y 6.1 |
+| `referencia_revision/` | Copia de `06_models/` y `07_model_output/` con la que comparaba la prueba de reproducibilidad del A | Revisión del código |
+| `referencia_revision_antes_issue_f/` y `referencia_revision_antes_issue_62/` | Respaldos de esa copia antes de las Issues F y 62 | Revisión del código |
 
 ## Reproducibilidad
 
-Volver a ejecutar en una copia del repositorio, con su `data/`, los notebooks 1, 2, 4.1, 4.2, 5.1
-a 5.4 y 6.1 reescribió 24 archivos idénticos byte a byte a los guardados, incluidos la partición y
-los dos modelos. Las mediciones largas que esos notebooks cargan si ya existen (validación cruzada
-del 5.1 y del 5.3 por repetición y predicciones de la prueba del 5.4) no se recalcularon.
+La reproducibilidad del Experimento A (24 archivos idénticos byte a byte al volver a ejecutar sus
+notebooks; Issue 93) está descrita en la sección «Experimento A (archivado)» del `README.md`.
