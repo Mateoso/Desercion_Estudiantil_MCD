@@ -75,7 +75,7 @@ Las tres juntas forman solo **10 combinaciones**: se asignan por año, no por es
 | Variable | Valor | Significado | Tratamiento actual |
 | --- | --- | --- | --- |
 | Mother's/Father's qualification | 34 | Unknown | Paso 2: se crea la indicadora (`mothers_qualification_unknown`, `fathers_qualification_unknown`) y el 34 se convierte en vacío en la columna original |
-| Mother's/Father's occupation | 99 | (en blanco) | Sin transformar: en el Experimento C es una categoría más |
+| Mother's/Father's occupation | 99 | (en blanco) | Sin transformar: en el Experimento C entra como un código más, pero con 17 y 19 estudiantes el one-hot lo agrupa con las categorías poco frecuentes (`min_frequency=30`) |
 | Curricular units [1st/2nd] sem (grade) | 0 | Sin materias aprobadas | Sin transformar en el Experimento C (las del segundo semestre no se usan) |
 | Previous qualification (grade) | 133,1 | Probable relleno por mediana | Sin transformar en el Experimento C; pendiente de confirmar con los autores |
 
