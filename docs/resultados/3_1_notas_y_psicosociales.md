@@ -1,4 +1,4 @@
-> Exportación sin código del notebook [`notebooks/3-analysis/experimento_b_pucp/3_1_notas_y_psicosociales.ipynb`](../../notebooks/3-analysis/experimento_b_pucp/3_1_notas_y_psicosociales.ipynb). Ejecutado el 27 de noviembre de 2026 con el código publicado en este repositorio. El código y el detalle están en el notebook. Las salidas con datos de estudiantes individuales se omiten.
+> Exportación sin código del notebook [`notebooks/3-analysis/experimento_b_pucp/3_1_notas_y_psicosociales.ipynb`](../../notebooks/3-analysis/experimento_b_pucp/3_1_notas_y_psicosociales.ipynb). Ejecutado el 6 de diciembre de 2026 con el código publicado en este repositorio. El código y el detalle están en el notebook. Las salidas con datos de estudiantes individuales se omiten.
 
 # Experimento B (PUCP) — 3.1: Notas, variables psicosociales e intención de desertar
 
@@ -11,8 +11,9 @@
 ### Description
 
 **Pregunta.** Las notas son la señal que usan los sistemas de alerta y la que domina el modelo del
-Experimento A. ¿A cuántos estudiantes que declaran intención de desertar no los ven las notas, y
-cuánta información sobre esa intención aportan las variables psicosociales?
+Experimento A (archivado; etiqueta `respaldo-antes-de-limpieza`). ¿A cuántos estudiantes que
+declaran intención de desertar no los ven las notas, y cuánta información sobre esa intención
+aportan las variables psicosociales?
 
 **Qué no es.** No es un modelo predictivo y no pasa de la intención a la deserción real: todo se
 reporta como **intención** y como **asociación**. Herrera y colaboradores (2025) ya mostraron con
@@ -1012,7 +1013,7 @@ Cada figura se guarda solo si la variable de entorno `FIGURAS_INFORME` indica un
 
 ### F12. Captura de la alerta por notas
 
-Mismo formato de la F4 del Experimento A: se acompaña a los estudiantes de menor a mayor promedio y se cuenta qué porcentaje de los estudiantes con intención alta queda dentro (resultado 1), frente a lo esperado al azar. En los cortes del 10 %, 20 % y 30 %, el intervalo del 95 %: se recalcula con los mismos 2.000 remuestreos y la misma función `top_ranked`, porque la tabla lo guarda solo como texto.
+Mismo formato de la F4 del Experimento A (archivado; etiqueta `respaldo-antes-de-limpieza`): se acompaña a los estudiantes de menor a mayor promedio y se cuenta qué porcentaje de los estudiantes con intención alta queda dentro (resultado 1), frente a lo esperado al azar. En los cortes del 10 %, 20 % y 30 %, el intervalo del 95 %: se recalcula con los mismos 2.000 remuestreos y la misma función `top_ranked`, porque la tabla lo guarda solo como texto.
 
 **Comprobación:** acompañados, encontrados, porcentaje (15,6 %, 23,7 % y 34,8 %) e intervalo de cada corte coinciden con la tabla de captura del resultado 1.
 

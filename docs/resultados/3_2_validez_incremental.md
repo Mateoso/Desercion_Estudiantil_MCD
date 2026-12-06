@@ -1,4 +1,4 @@
-> Exportación sin código del notebook [`notebooks/3-analysis/experimento_b_pucp/3_2_validez_incremental.ipynb`](../../notebooks/3-analysis/experimento_b_pucp/3_2_validez_incremental.ipynb). Ejecutado el 27 de noviembre de 2026 con el código publicado en este repositorio. El código y el detalle están en el notebook. Las salidas con datos de estudiantes individuales se omiten.
+> Exportación sin código del notebook [`notebooks/3-analysis/experimento_b_pucp/3_2_validez_incremental.ipynb`](../../notebooks/3-analysis/experimento_b_pucp/3_2_validez_incremental.ipynb). Ejecutado el 6 de diciembre de 2026 con el código publicado en este repositorio. El código y el detalle están en el notebook. Las salidas con datos de estudiantes individuales se omiten.
 
 # Experimento B (PUCP) — 3.2: Validez incremental de las variables psicosociales sobre las notas
 
@@ -44,7 +44,8 @@ subescalas están correlacionadas entre sí.
 2. Resultado principal: validez incremental
 3. Estabilidad entre repeticiones
 4. Lectura secundaria: estudiantes con buen promedio
-5. Robustez con el esquema del Experimento A. Se agregó después de revisar los resultados.
+5. Robustez con el esquema del Experimento A (archivado; etiqueta `respaldo-antes-de-limpieza`).
+   Se agregó después de revisar los resultados.
 
 **Fuera de alcance:** coeficientes individuales, otros modelos, ajuste de parámetros, selección o
 ingeniería de variables y variables sociodemográficas. El notebook solo lee datos: no escribe en
@@ -460,7 +461,8 @@ intervalo del 95 % va del percentil 2,5 al 97,5.
 ### 5. Robustez con el esquema del Experimento A
 
 Esta sección se agregó después de revisar los resultados, para la trazabilidad con el Experimento
-A, cuya comparación ampliada (notebook 5.3) usa 10 grupos y 3 repeticiones. No reemplaza el
+A, cuya comparación ampliada (notebook 5.3, en la etiqueta `respaldo-antes-de-limpieza`) usa
+10 grupos y 3 repeticiones. No reemplaza el
 resultado principal, que se mantiene con el esquema fijado (5 grupos y 20 repeticiones); solo
 muestra si la conclusión cambia con el otro esquema.
 
@@ -528,7 +530,8 @@ promediada en las 3 repeticiones y los mismos 2.000 remuestreos pareados (semill
 
 **Lectura de la robustez.**
 
-- **La conclusión no cambia con el esquema del Experimento A.** Con 10 partes y 3 repeticiones, la
+- **La conclusión no cambia con el esquema del Experimento A** (archivado; etiqueta
+  `respaldo-antes-de-limpieza`). Con 10 partes y 3 repeticiones, la
   diferencia B − A es 0,115 (de 0,053 a 0,176), con valor p de 0,002: el intervalo sigue completo
   por encima de 0 y se cumple el criterio fijado.
 - Frente al esquema principal, el área ROC de A sube 0,010 (de 0,551 a 0,561), la de B sube 0,006
@@ -541,7 +544,7 @@ promediada en las 3 repeticiones y los mismos 2.000 remuestreos pareados (semill
 ### Resumen
 
 - **Validez incremental.** En estudiantes no usados para ajustar, sumar las 11 subescalas psicosociales al promedio lleva el área ROC de 0,551 a 0,670. La diferencia es 0,119 (intervalo del 95 %: 0,057 a 0,182; valor p de 0,002) y cumple el criterio fijado.
-- **La cifra es estable.** En las 20 repeticiones de la validación cruzada, la diferencia va de 0,090 a 0,120; con el esquema del Experimento A (10 partes y 3 repeticiones) es 0,115 (de 0,053 a 0,176), y la lectura conservadora, frente al área ROC del promedio en toda la muestra (0,570), da 0,100. Se calcule como se calcule, la validez incremental ronda 0,10.
+- **La cifra es estable.** En las 20 repeticiones de la validación cruzada, la diferencia va de 0,090 a 0,120; con el esquema del Experimento A (archivado; etiqueta `respaldo-antes-de-limpieza`; 10 partes y 3 repeticiones) es 0,115 (de 0,053 a 0,176), y la lectura conservadora, frente al área ROC del promedio en toda la muestra (0,570), da 0,100. Se calcule como se calcule, la validez incremental ronda 0,10.
 - **Donde las notas no distinguen.** Entre los 289 estudiantes con buen promedio, el promedio casi no distingue la intención alta (0,535; el intervalo incluye 0,5), mientras que el modelo con las subescalas llega a 0,656 (de 0,578 a 0,732).
 - **Junto con el notebook 3.1:** las notas distinguen poco la intención alta y no ven a casi la mitad de quienes la tienen. Las variables psicosociales agregan información sobre las notas, de magnitud modesta (área ROC de 0,670), y la aportan también donde las notas ya no distinguen. Todo se refiere a la intención declarada en un solo momento, no a la salida real de la universidad.
 

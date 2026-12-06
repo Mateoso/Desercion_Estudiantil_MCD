@@ -190,7 +190,8 @@ en el punto de corte, no en la capacidad de ordenar. El c_1 conserva los dos res
 **Modelo elegido:** XGBoost con SMOTENC, con 800 árboles (`n_estimators`), profundidad 2
 (`max_depth`), tasa de aprendizaje 0,05 (`learning_rate`) y peso mínimo por hoja de 1
 (`min_child_weight`); fijos, `subsample` = 0,8 y `colsample_bytree` = 0,8 (c_1, celda 32, en el
-código del notebook; en la exportación, dentro del diagrama del `Pipeline` de la celda 60).
+código del notebook; en la exportación, en la nota de la celda 60, tomada del diagrama del
+`Pipeline`).
 Pipeline: escalado → SMOTENC → one-hot → XGBoost. Se reentrena con los 3.367 estudiantes de
 entrenamiento y se guarda en `data/06_models/experimento_c/modelo-cla.pkl` (c_1, celda 61).
 
