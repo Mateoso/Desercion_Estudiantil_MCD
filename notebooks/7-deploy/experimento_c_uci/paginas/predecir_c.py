@@ -1,6 +1,6 @@
 """Página «Predecir mis estudiantes» de la aplicación del Experimento C (Issue 105).
 
-Como la del A: paso 1, descargar la plantilla; paso 2, subirla llena (aceptados y rechazados);
+Paso 1, descargar la plantilla; paso 2, subirla llena (aceptados y rechazados);
 paso 3, la lista de riesgo seleccionable, con el cupo de la barra lateral, y el Excel de
 resultados; debajo, la ficha del estudiante elegido. Los resultados y el estudiante elegido
 quedan en la sesión (``comun_c.LOADED`` y ``comun_c.SELECTED``). Nada se escribe en disco.

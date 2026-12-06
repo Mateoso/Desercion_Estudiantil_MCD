@@ -4,14 +4,15 @@ Se ejecuta con:
 
     uv run streamlit run notebooks/7-deploy/experimento_c_uci/app_c.py --browser.gatherUsageStats false
 
-Tres páginas, como la aplicación del A, cada una en su archivo de ``paginas/``: Inicio (la
-página por defecto), Predecir mis estudiantes y Resumen del grupo. En la barra lateral se elige
-el cupo de atención (10, 20 o 30 %), que vale para las tres. No entrena y no escribe nada en
-disco ni en ``data/``. Las piezas comunes están en ``comun_c.py``.
+Tres páginas, cada una en su archivo de ``paginas/``: Inicio (la página por defecto), Predecir
+mis estudiantes y Resumen del grupo. En la barra lateral se elige el cupo de atención (10, 20 o
+30 %), que vale para las tres. No entrena y no escribe nada en disco ni en ``data/``. Las piezas
+comunes están en ``comun_c.py``.
 
-Los archivos llevan el sufijo ``_c`` para que mypy no los confunda con los del A (en carpetas sin
-``__init__.py``, cada módulo se llama solo por el nombre de su archivo). ``url_path`` deja las
-direcciones sin el sufijo: ``/predecir`` y ``/resumen``; Inicio va en la raíz.
+Los archivos llevan el sufijo ``_c`` porque convivieron con los de la aplicación del A
+(respaldo-antes-de-limpieza): en carpetas sin ``__init__.py``, mypy llama a cada módulo solo por el
+nombre de su archivo. ``url_path`` deja las direcciones sin el sufijo: ``/predecir`` y
+``/resumen``; Inicio va en la raíz.
 """
 
 from pathlib import Path

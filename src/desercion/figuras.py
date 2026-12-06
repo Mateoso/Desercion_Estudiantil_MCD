@@ -1,4 +1,4 @@
-"""Estilo común de las figuras del informe final (Issue 74), para los Experimentos A y B.
+"""Estilo común de las figuras del informe final (Issue 74), para los Experimentos B y C.
 
 Paleta Okabe-Ito (Okabe e Ito, 2008) con un color fijo por concepto, una sola tipografía sin
 serifa (DejaVu Sans, que viene con matplotlib), coma decimal en las figuras y guardado opcional:

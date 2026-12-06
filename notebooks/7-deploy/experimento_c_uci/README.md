@@ -66,7 +66,7 @@ o cerrar la pestaña. No se guarda en el disco.
 
 `src/desercion/experimento_c/perfiles_ejemplo.py` generó una sola vez los 100 perfiles de
 `conf/`; la aplicación no lo usa. Los módulos del C están en `src/desercion/experimento_c/`, no en
-`src/pipelines/`, que es del Experimento A.
+`src/pipelines/`, que queda como esqueleto de la plantilla.
 
 ## Qué lee de `data/` (solo lectura)
 
@@ -104,7 +104,7 @@ tardan más, porque cargan el modelo y calculan las piezas SHAP.
     ejemplo den el resultado del c_2 de punta a punta (84, 168 y 253 de riesgo alto); que los
     perfiles se reproduzcan desde `data/`; la descripción del modelo; y que los 4.209 estudiantes
     de la UCI pasen la validación (esta necesita además el CSV original en `01_raw/`).
-- `tests/test_app_experimento_c.py` (15 pruebas, todas con `data/`): abre la aplicación con
+- `tests/test_app_experimento_c.py` (16 pruebas, todas con `data/`): abre la aplicación con
   `AppTest` de Streamlit, sin navegador. Revisa «Inicio», el recuadro de error de cada cupo, la
   página de predicción con la plantilla de ejemplo, que el cupo cambie los resaltados sin volver a
   calificar, los errores del archivo, que la carga se conserve al cambiar de página, la ficha, el

@@ -37,7 +37,7 @@ de Realinho et al. (2022) numera las mismas categorías de 1 a n, así que **no 
 | Variable | Tipo | Categorías / rango |
 | --- | --- | --- |
 | Mother's/Father's qualification | Categórica nominal | 29 / 34 categorías. NO ordenable linealmente (ver hallazgo de investigación). Incluye código **34 = "Unknown"** (2.9% madre / 2.5% padre) — ver sección "Valores que significan sin dato" |
-| Mother's/Father's occupation | Categórica nominal | 32 / 46 categorías, incluyendo: 0=Estudiante, 1=Directivos/legisladores, 2=Especialistas científicos/intelectuales, 3=Técnicos nivel intermedio, 4=Personal administrativo, 5=Servicios personales/seguridad/ventas, 6=Agricultores/trabajadores cualificados agrícolas, 7=Trabajadores cualificados industria/construcción, 8=Operadores de instalaciones/máquinas, 9=Trabajadores no cualificados, 10=Fuerzas Armadas, 90=Otra situación, 99=(en blanco), 122-194=subcategorías detalladas (salud, docencia, TIC, administrativo, etc.). **0, 90 y 99 son categorías de alto riesgo** (Paso 3 multivariable); el 99 significa "sin dato" |
+| Mother's/Father's occupation | Categórica nominal | 32 / 46 categorías, incluyendo: 0=Estudiante, 1=Directivos/legisladores, 2=Especialistas científicos/intelectuales, 3=Técnicos nivel intermedio, 4=Personal administrativo, 5=Servicios personales/seguridad/ventas, 6=Agricultores/trabajadores cualificados agrícolas, 7=Trabajadores cualificados industria/construcción, 8=Operadores de instalaciones/máquinas, 9=Trabajadores no cualificados, 10=Fuerzas Armadas, 90=Otra situación, 99=(en blanco), 122-194=subcategorías detalladas (salud, docencia, TIC, administrativo, etc.). **0, 90 y 99 son categorías de alto riesgo** (análisis multivariable 3.3 A, en la etiqueta [`respaldo-antes-de-limpieza`](https://github.com/Mateoso/Desercion_Estudiantil_MCD/blob/respaldo-antes-de-limpieza/notebooks/3-analysis/experimento_a_uci/3_3_analisis_multivariable.ipynb)); el 99 significa "sin dato" |
 | Debtor | Booleana | 1=Sí, 0=No. **Momento de registro sin confirmar** (la documentación lo ubica al ingreso; ver entendimiento del negocio) |
 | Tuition fees up to date | Booleana | 1=Sí, 0=No. **Momento de registro sin confirmar** (ídem) |
 | Scholarship holder | Booleana | 1=Sí, 0=No |
@@ -68,16 +68,26 @@ Las tres juntas forman solo **10 combinaciones**: se asignan por año, no por es
 
 | Variable | Tipo | Categorías |
 | --- | --- | --- |
-| Target | Categórica nominal (3 niveles) | Dropout, Enrolled, Graduate, según la situación al final de la duración normal de la carrera (3 años; Enfermería 4). Enrolled = matriculado sin graduarse a tiempo. La binarización (Dropout vs. resto) se realiza en el Paso 4, no aquí |
+| Target | Categórica nominal (3 niveles) | Dropout, Enrolled, Graduate, según la situación al final de la duración normal de la carrera (3 años; Enfermería 4). Enrolled = matriculado sin graduarse a tiempo. La binarización (Dropout = 1; Enrolled y Graduate = 0) se hace en el notebook c_1 del Experimento C, no aquí |
 
 ## Valores que significan "sin dato"
 
 | Variable | Valor | Significado | Tratamiento actual |
 | --- | --- | --- | --- |
 | Mother's/Father's qualification | 34 | Unknown | Paso 2: se crea la indicadora (`mothers_qualification_unknown`, `fathers_qualification_unknown`) y el 34 se convierte en vacío en la columna original |
-| Mother's/Father's occupation | 99 | (en blanco) | Sin transformar. Se decide en el Paso 4 |
-| Curricular units [1st/2nd] sem (grade) | 0 | Sin materias aprobadas | Sin transformar. Se decide en el Paso 4 |
-| Previous qualification (grade) | 133,1 | Probable relleno por mediana | Sin transformar. Se decide en el Paso 4; pendiente de confirmar con los autores |
+| Mother's/Father's occupation | 99 | (en blanco) | Sin transformar: en el Experimento C entra como un código más, pero con 17 y 19 estudiantes el one-hot lo agrupa con las categorías poco frecuentes (`min_frequency=30`) |
+| Curricular units [1st/2nd] sem (grade) | 0 | Sin materias aprobadas | Sin transformar en el Experimento C (las del segundo semestre no se usan) |
+| Previous qualification (grade) | 133,1 | Probable relleno por mediana | Sin transformar en el Experimento C; pendiente de confirmar con los autores |
+
+## Archivos de códigos válidos
+
+La plantilla del Experimento C (`src/desercion/experimento_c/plantilla.py`) valida los códigos de
+17 columnas con dos archivos de `conf/data_preparation/`, que une al leerlos:
+
+| Archivo | Columnas | Origen |
+| --- | --- | --- |
+| `codigos_uci.json` | 10: Marital status (6 códigos), Application mode (18), Course (16, sin el 171), Previous qualification (17), Mother's qualification (29), Father's qualification (34), Mother's occupation (32), Father's occupation (46), Displaced (2) y Gender (2) | Tabla oficial de variables de la UCI (conjunto 697), obtenida con `ucimlrepo.fetch_ucirepo(id=697).variables` y descargada el 16 de noviembre de 2026. El campo `original` es la descripción oficial sin cambios; el campo `significado`, incluidos los nombres de los programas, es una traducción hecha para esta tesis |
+| `codigos_uci_experimento_c.json` | 7: Daytime/evening attendance, Nacionality (21 códigos), Educational special needs, Debtor, Tuition fees up to date, Scholarship holder e International (2 códigos cada una) | Este codebook (líneas 17, 20, 30 y 41 a 44); no se descargó nada y no tiene campo `original`. Son exactamente los códigos del CSV original sin el programa 171 (prueba `test_los_4209_estudiantes_de_la_uci_pasan_la_validacion`) |
 
 ## Fuentes consultadas
 

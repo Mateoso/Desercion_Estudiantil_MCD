@@ -1,8 +1,8 @@
 """Página «Resumen del grupo» de la aplicación del Experimento C (Issue 105).
 
-Como la del A, sin el histograma del riesgo en porcentajes: los conteos, un gráfico de la variable
-que más pesó en los de riesgo alto y las medianas de riesgo alto frente al resto. Usa la carga guardada en la sesión (``comun_c.LOADED``) y el cupo de
-la barra lateral. Nunca usa el resultado real.
+Los conteos, un gráfico de la variable que más pesó en los de riesgo alto y las medianas de
+riesgo alto frente al resto. Usa la carga guardada en la sesión (``comun_c.LOADED``) y el cupo
+de la barra lateral. Nunca usa el resultado real.
 """
 
 import pandas as pd

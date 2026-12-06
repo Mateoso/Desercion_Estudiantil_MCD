@@ -1,9 +1,8 @@
 """Lógica de la aplicación del Experimento C, sin Streamlit (Issue 105).
 
 Las páginas de ``notebooks/7-deploy/experimento_c_uci/`` solo dibujan: las tablas y las cifras
-salen de aquí, como en el A salen de ``desercion/experimento_a/demostracion.py``. No escribe
-nada en disco. El puntaje del modelo no se muestra ni se exporta (con SMOTENC está inflado):
-solo ordena y se compara con el umbral del cupo elegido.
+salen de aquí. No escribe nada en disco. El puntaje del modelo no se muestra ni se exporta (con
+SMOTENC está inflado): solo ordena y se compara con el umbral del cupo elegido.
 """
 
 import io
@@ -45,7 +44,7 @@ TRAIN_STUDENTS: Final = 3367  # notebook c_1, celda 4
 CANDIDATES: Final = 12  # notebook c_1: 6 algoritmos, sin y con SMOTENC
 
 FACTOR_COLUMNS: Final = ("factor_1", "factor_2", "factor_3")
-TOP_PIECES: Final = 5  # piezas de la ficha, como en el A (demostracion.TOP_PIECES)
+TOP_PIECES: Final = 5  # piezas de la ficha, como TOP_PIECES del A (respaldo-antes-de-limpieza)
 REST_ROW: Final = "resto"  # identificador de la fila que suma las demás piezas
 NO_VALUE: Final = "—"
 WEIGHT_BAR_WIDTH: Final = 20  # bloques de la pieza más grande en la columna "Peso"
@@ -121,7 +120,8 @@ def model_description(model: Any) -> dict[str, Any]:
     }
 
 
-# Copiadas de desercion/experimento_a/demostracion.py (líneas 203 y 208).
+# Copiadas de desercion/experimento_a/demostracion.py en respaldo-antes-de-limpieza
+# (líneas 203 y 208).
 def format_percent(value: float, decimals: int = 1) -> str:
     """Proporción de 0 a 1 como porcentaje con coma decimal (0,31 da "31,0 %")."""
     return f"{format_number(value * 100, decimals)} %"
@@ -174,8 +174,9 @@ def unseen_line(unseen: Mapping[str, int]) -> str:
     )
 
 
-# Ficha del estudiante. direction, weight_bars y student_pieces siguen a las del A
-# (desercion/experimento_a/demostracion.py, líneas 631, 268 y 640), sin el valor en bruto.
+# Ficha del estudiante. direction, weight_bars y student_pieces siguen a las del A, sin el valor
+# en bruto: desercion/experimento_a/demostracion.py en respaldo-antes-de-limpieza
+# (líneas 631, 268 y 640).
 def direction(piece: float) -> str:
     """Si una pieza sube o baja el riesgo del estudiante frente al punto de partida del modelo."""
     if piece > 0:
@@ -280,7 +281,8 @@ def group_medians(
     """Medianas de algunas variables en los de riesgo alto y en el resto del grupo cargado.
 
     Una fila por variable, con su nombre en español. Si un grupo no tiene estudiantes, su
-    mediana queda vacía (``NaN``). Sigue a ``group_comparison`` del A.
+    mediana queda vacía (``NaN``). Sigue a ``group_comparison`` de demostracion.py del A, en
+    respaldo-antes-de-limpieza.
     """
     high = marked.to_numpy(dtype=bool)
     rows = []
@@ -299,7 +301,7 @@ def group_medians(
 
 def format_median(variable: str, value: float) -> str:
     """Texto de una mediana: la nota con 1 decimal; lo demás, entero o con 1 decimal; "—" si no
-    hay. Sigue a ``format_median`` del A."""
+    hay. Sigue a ``format_median`` de demostracion.py del A, en respaldo-antes-de-limpieza."""
     if pd.isna(value):
         return NO_VALUE
     number = float(value)

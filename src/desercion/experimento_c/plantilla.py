@@ -6,8 +6,8 @@ de las rechazadas, con un motivo por fila, y ``model_input`` deja las aceptadas 
 ``despliegue.restore_types``. ``write_template`` escribe la plantilla de Excel (instrucciones,
 estudiantes y códigos) y ``read_template`` la lee.
 
-Diferencia con el Experimento A: la nota 0 en el primer semestre se acepta, porque en el C esos
-estudiantes son parte de la población.
+La nota 0 en el primer semestre se acepta, porque en el C esos estudiantes son parte de la
+población.
 """
 
 import json
@@ -106,7 +106,8 @@ YES_NO_COLUMNS: Final = (  # booleanas que se muestran como "Sí" o "No"
     "International",
 )
 
-# Copiado de pipelines/feature_pipeline/preparacion.py (líneas 71 a 75): notebook 2, sección C5.
+# Copiado de pipelines/feature_pipeline/preparacion.py en respaldo-antes-de-limpieza
+# (líneas 71 a 75): notebook 2, sección C5.
 GRADE_RANGES: Final = {
     GRADE_1ST: (0, 20),
     "Admission grade": (0, 200),
@@ -116,7 +117,8 @@ GRADE_RANGES: Final = {
 EVENING_CODE: Final = "0"
 EVENING_COURSES: Final = ("8014", "9991")
 
-# Notebook 4.1, celda 8: sin el programa 171, todos los estudiantes inscribieron materias.
+# Notebook 4.1 del A (respaldo-antes-de-limpieza), celda 8: sin el programa 171, todos los
+# estudiantes inscribieron materias.
 NO_ENROLLMENT_REASON: Final = "0 materias inscritas en el primer semestre"
 # Codebook, línea 54: la nota es 0 si y solo si no aprobó ninguna materia (se cumple en los
 # 4.209 estudiantes de la UCI sin el programa 171).
@@ -126,7 +128,7 @@ EVENING_REASON: Final = (
     "jornada nocturna en un programa que no es nocturno (solo lo son el 8014 y el 9991)"
 )
 
-# Códigos: los 10 de codigos_uci.json (del A, sin cambios) y los 7 del archivo del C.
+# Códigos: los 10 de codigos_uci.json y los 7 de codigos_uci_experimento_c.json.
 A_CODES_FILE: Final = PROJECT_DIR / "conf/data_preparation/codigos_uci.json"
 C_CODES_FILE: Final = PROJECT_DIR / "conf/data_preparation/codigos_uci_experimento_c.json"
 
@@ -147,7 +149,7 @@ def read_codes() -> dict[str, dict[str, str]]:
 def as_code(values: pd.Series) -> pd.Series:
     """Código de texto de un número entero (1, 1.0 o "1" dan "1"); lo demás queda vacío.
 
-    Copiada de pipelines/feature_pipeline/preparacion.py (línea 125).
+    Copiada de pipelines/feature_pipeline/preparacion.py (línea 125) en respaldo-antes-de-limpieza.
     """
     numbers = pd.to_numeric(values, errors="coerce")
     whole = numbers.where(numbers == numbers.round())
@@ -239,7 +241,8 @@ def model_input(accepted: pd.DataFrame) -> pd.DataFrame:
 
 
 # Nombres en español de las 30 variables. Los marcados con [A] son los de VARIABLE_LABELS de
-# desercion/experimento_a/demostracion.py (línea 71); los demás, del codebook.
+# desercion/experimento_a/demostracion.py (línea 71) en respaldo-antes-de-limpieza; los demás, del
+# codebook.
 VARIABLE_LABELS: Final[dict[str, str]] = {
     "Marital status": "Estado civil",
     "Application mode": "Vía de ingreso",
@@ -277,7 +280,7 @@ VARIABLE_LABELS: Final[dict[str, str]] = {
     "GDP": "Variación del PIB del país en el año de su cohorte",  # [A]
 }
 
-# Copiada de desercion/experimento_a/demostracion.py (línea 104).
+# Copiada de desercion/experimento_a/demostracion.py (línea 104) en respaldo-antes-de-limpieza.
 DISPLACED_NOTE: Final = (
     "*Traducción de «displaced». El estudio original no lo define. En Portugal, «estudante "
     "deslocado» es el término habitual para quien vive fuera de su residencia familiar para "
@@ -288,7 +291,10 @@ NO_GRADE: Final = "sin nota (no aprobó ninguna materia)"
 
 
 def format_number(value: float, decimals: int) -> str:
-    """Número con coma decimal. Copiada de desercion/experimento_a/demostracion.py (línea 198)."""
+    """Número con coma decimal.
+
+    Copiada de desercion/experimento_a/demostracion.py (línea 198) en respaldo-antes-de-limpieza.
+    """
     return f"{value:.{decimals}f}".replace(".", ",")
 
 
@@ -316,7 +322,8 @@ def format_value(variable: str, value: Any) -> str:
 
 
 # Estudiante inventado de base; cada fila con errores cambia algunos valores. Mismos valores que
-# BASE_EXAMPLE de pipelines/feature_pipeline/plantilla.py, más las 7 columnas del C.
+# BASE_EXAMPLE de pipelines/feature_pipeline/plantilla.py (respaldo-antes-de-limpieza), más las 7
+# columnas del C.
 BASE_EXAMPLE: Final[dict[str, Any]] = {
     "Marital status": 1,
     "Application mode": 1,
@@ -367,9 +374,9 @@ ERROR_EXAMPLE_ROWS: Final = [
 
 
 # --- Plantilla de Excel (parada B3) -----------------------------------------------------------
-# Misma estructura que pipelines/feature_pipeline/plantilla.py: hoja de instrucciones, hoja
-# «estudiantes» y hoja «códigos». Los menús y las reglas de Excel solo ayudan a llenar la hoja
-# (se saltan pegando valores); el chequeo que cuenta es ``validate``.
+# Misma estructura que pipelines/feature_pipeline/plantilla.py (respaldo-antes-de-limpieza): hoja
+# de instrucciones, hoja «estudiantes» y hoja «códigos». Los menús y las reglas de Excel solo
+# ayudan a llenar la hoja (se saltan pegando valores); el chequeo que cuenta es ``validate``.
 
 # 100 perfiles de los 842 (parada B3, perfiles_ejemplo.py). La plantilla ya no los usa; se
 # conservan con sus pruebas.
@@ -527,7 +534,7 @@ def add_number_rules(sheet: Worksheet) -> None:
 def read_template(source: str | Path | BinaryIO) -> pd.DataFrame:
     """Lee la hoja de estudiantes, sin filas vacías, lista para ``validate``.
 
-    Copiada de pipelines/feature_pipeline/plantilla.py (línea 221).
+    Copiada de pipelines/feature_pipeline/plantilla.py (línea 221) en respaldo-antes-de-limpieza.
     """
     table = pd.read_excel(source, sheet_name=DATA_SHEET)
     return table.dropna(how="all").reset_index(drop=True)

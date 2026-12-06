@@ -19,25 +19,25 @@ no ven?
 
 | Experimento | Resultado principal | Detalle |
 | --- | --- | --- |
-| **A (UCI, Portugal):** abandono en el segundo semestre | Contactando al 10 % de mayor riesgo (73 de 734 estudiantes de prueba), el modelo encuentra 25 de los 39 casos: Recall al 10 % de 0,641, igual que la regla de aprobación. En la validación cruzada la supera en Average Precision (0,502 frente a 0,411; valor p de 0,004), y sus porcentajes de riesgo son calibrados (4,9 % predicho frente a 5,3 % real en la prueba) | [5.1](docs/resultados/5_1_seleccion_modelos.md), [5.2](docs/resultados/5_2_evaluacion_final.md) |
-| **B (PUCP, Perú):** intención de desertar | 62 de los 135 estudiantes con intención alta tienen buen promedio: una alerta basada en las notas no los vería. Sumar 11 subescalas psicosociales al promedio sube el área ROC de 0,551 a 0,670 (+0,119; de 0,057 a 0,182) | [3.1 B](docs/resultados/3_1_notas_y_psicosociales.md), [3.2 B](docs/resultados/3_2_validez_incremental.md) |
+| **B (PUCP, Perú):** intención de desertar | Análisis principal (3.3 B): 62 de los 135 estudiantes con intención alta tienen buen promedio, así que una alerta basada en las notas no los vería (celda 15). Las 11 subescalas psicosociales mejoran el modelo por encima de las variables sociodemográficas y del promedio (razón de verosimilitudes de 57,73; p < 0,001), y el promedio no aporta sobre las sociodemográficas (p = 0,105) (celdas 22 y 24). Robustez (3.1 B y 3.2 B): sumar las 11 subescalas al promedio sube el área ROC de 0,551 a 0,670 (+0,119; de 0,057 a 0,182) | [3.3 B](docs/resultados/3_3_seleccion_factores.md); robustez: [3.1 B](docs/resultados/3_1_notas_y_psicosociales.md) y [3.2 B](docs/resultados/3_2_validez_incremental.md) |
+| **C (UCI, Portugal):** deserción con la variable objetivo original, al cierre del primer semestre | XGBoost con SMOTENC. Con los 842 estudiantes reservados, que no participaron en la selección: F1 de 0,769, Recall de 0,746 y área ROC de 0,904 (c_2, celda 22). Contactando al 10 % de mayor riesgo, 83 de los 84 contactados desertaron (c_2, celda 23). Decisiones y limitaciones en el [documento de decisiones del C](docs/decisiones_diseno_experimento_c.md) | [c_1](docs/resultados/c_1_clasificacion_target_original.md), [c_2](docs/resultados/c_2_despliegue.md) |
 
 ## Dónde leer sin ejecutar
 
 - [`docs/resultados/`](docs/resultados/README.md): los notebooks de resultados con sus salidas, sin el código.
 - [`notebooks/README.md`](notebooks/README.md): una fila por notebook, con su pregunta, su resultado clave y cuánto tarda.
-- Decisiones: [Experimento A](docs/decisiones_diseno_experimento_a.md), con su
-  [plan de acción](docs/plan_accion_experimento_a.md), y [Experimento B](docs/decisiones_diseno_experimento_b.md).
+- Decisiones: [Experimento B](docs/decisiones_diseno_experimento_b.md) y
+  [Experimento C](docs/decisiones_diseno_experimento_c.md).
 
 ## Mapa del repositorio
 
 ```text
 ├── data/          # datos, no versionados: ver data/README.md
-├── docs/          # decisiones, plan de acción y resultados sin ejecutar (docs/resultados/)
+├── docs/          # decisiones de cada experimento y resultados sin ejecutar (docs/resultados/)
 ├── notebooks/     # por etapa y experimento: ver notebooks/README.md
-├── src/           # paquete desercion y flujo de estudiantes nuevos: ver src/README.md
-├── conf/          # variables de cada experimento y códigos de la UCI
-├── tests/         # pruebas con datos sintéticos y de reproducibilidad
+├── src/           # paquete desercion (módulos comunes y del Experimento C): ver src/README.md
+├── conf/          # variables del Experimento B, códigos de la UCI y perfiles de ejemplo del C
+├── tests/         # pruebas con datos sintéticos y con los archivos de data/
 └── pyproject.toml y uv.lock   # dependencias (Python 3.12 y uv)
 ```
 
@@ -48,36 +48,57 @@ no ven?
    `make install_env` (ejecuta `uv sync --all-groups` y `pre-commit install`).
 2. **Datos.** Descargar los dos conjuntos y guardarlos en `data/01_raw/` como indica
    [`data/README.md`](data/README.md).
-3. **Orden y tiempos.** En [`notebooks/README.md`](notebooks/README.md). Con los resultados ya
-   guardados, el Experimento A tarda unos 13 minutos y el B, 1,5; sin ellos, la comparación ampliada
-   (5.3) tarda horas. El 4.1 hace la partición y se ejecuta una sola vez.
-
-**Reproducibilidad.** Volver a ejecutar en una copia del repositorio, con su `data/`, los notebooks
-1, 2, 4.1, 4.2, 5.1 a 5.4 y 6.1 reescribió 24 archivos idénticos byte a byte a los guardados,
-incluidos la partición y los dos modelos. Las mediciones largas que esos notebooks cargan si ya
-existen (validación cruzada del 5.1 y del 5.3 por repetición y predicciones de la prueba del 5.4)
-no se recalcularon.
+3. **Orden y tiempos.** En [`notebooks/README.md`](notebooks/README.md). El Experimento B tarda
+   unos 1,6 minutos. El C tarda aproximadamente 1 hora, casi toda en la búsqueda de
+   hiperparámetros del c_1 (59,3 minutos; c_1, celda 37).
 
 ## Demostración
 
+Aplicación del Experimento C (Issue 105):
+
 ```bash
-uv run streamlit run notebooks/7-deploy/experimento_a_uci/app.py --browser.gatherUsageStats false
+uv run streamlit run notebooks/7-deploy/experimento_c_uci/app_c.py --browser.gatherUsageStats false
 ```
 
-Tres páginas: «Inicio» (qué es, manual de uso y posibilidad de error), «Predecir mis estudiantes»
-(plantilla de Excel, lista de riesgo, ficha de cada estudiante y Excel de resultados) y «Resumen del
-grupo». Corre en el computador local, lee el modelo guardado y no escribe en `data/`.
-
-**Experimento C** (Issue 105): mismo comando con
-`notebooks/7-deploy/experimento_c_uci/app_c.py`. Qué hace cada página, de qué archivos sale y sus
+Tres páginas: «Inicio» (qué es, cómo se usa, cómo se eligió el modelo y posibilidad de error),
+«Predecir mis estudiantes» (plantilla de Excel, lista de riesgo con el cupo de atención elegido,
+ficha de cada estudiante y Excel de resultados) y «Resumen del grupo». Corre en el computador local,
+lee el modelo guardado y no escribe en `data/`. Qué hace cada página, de qué archivos sale y sus
 pruebas, en [`notebooks/7-deploy/experimento_c_uci/README.md`](notebooks/7-deploy/experimento_c_uci/README.md).
 
 ## Términos
 
-- **"Deserción"** en el código y los notebooks es el **abandono académico temprano** del informe:
-  no aprobar ninguna materia en el semestre, lo que incluye abandono y reprobación total.
+- **"Deserción"** en el Experimento C es la categoría `Dropout` de la variable objetivo original de
+  la UCI: la situación del estudiante al terminar la duración normal del programa.
 - En el **Experimento B** todo se refiere a la **intención declarada** de desertar en una encuesta,
   no a la salida real de la universidad.
+- **Algoritmos**, con su nombre en inglés: Decision Tree, Random Forest, Neural Network, SVM,
+  Gradient Boosting, XGBoost y regresión logística.
+- **Recall:** de los estudiantes que desertan, qué proporción encuentra el modelo.
+- **Precision:** de los estudiantes que el modelo marca, qué proporción deserta.
+- **F1:** media armónica de Precision y Recall.
+- **Área ROC:** área bajo la curva ROC; qué tan bien ordena el modelo a quienes desertan por
+  encima de quienes no (0,5 es el azar y 1, un orden perfecto).
+
+## Experimento A (archivado)
+
+El Experimento A predecía el abandono académico temprano en el segundo semestre (no aprobar ninguna
+materia en el semestre) con los datos de la UCI. Salió de `main` en la Issue 111; su código,
+notebooks, documentos y resultados están en la etiqueta
+[`respaldo-antes-de-limpieza`](https://github.com/Mateoso/Desercion_Estudiantil_MCD/tree/respaldo-antes-de-limpieza),
+con sus decisiones en `docs/decisiones_diseno_experimento_a.md` y su plan en
+`docs/plan_accion_experimento_a.md`.
+
+- **Resultado principal:** contactando al 10 % de mayor riesgo (73 de 734 estudiantes de prueba),
+  el modelo encontraba 25 de los 39 casos: Recall al 10 % de 0,641, igual que la regla de
+  aprobación. En la validación cruzada la superaba en Average Precision (0,502 frente a 0,411; valor
+  p de 0,004), y sus porcentajes de riesgo eran calibrados (4,9 % predicho frente a 5,3 % real).
+- **Reproducibilidad (Issue 93):** volver a ejecutar en una copia del repositorio, con su `data/`,
+  los notebooks 1, 2, 4.1, 4.2, 5.1 a 5.4 y 6.1 reescribió 24 archivos idénticos byte a byte a los
+  guardados, incluidos la partición y los dos modelos. Las mediciones largas que esos notebooks
+  cargan si ya existen (validación cruzada del 5.1 y del 5.3 por repetición y predicciones de la
+  prueba del 5.4) no se recalcularon.
+- Los notebooks 1 y 2 (datos de la UCI) siguen en `main`, porque el C los usa.
 
 ## Pruebas y calidad del código
 

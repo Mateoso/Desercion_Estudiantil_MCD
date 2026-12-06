@@ -1,10 +1,10 @@
 {
-  "descripcion": "Códigos válidos de las columnas codificadas que recibe la preparación de estudiantes nuevos (src/pipelines/feature_pipeline/preparacion.py), con su significado en español y el texto original de la UCI. Programas: los 16 del experimento, sin el 171 (excluido en el notebook 4.1, decisión 3). Los nombres de los programas son los de COURSE_LABELS (demostracion.py).",
+  "descripcion": "Códigos válidos de 10 columnas codificadas de la UCI, con su significado en español y el texto original de la UCI. Los lee la plantilla del Experimento C (src/desercion/experimento_c/plantilla.py), junto con codigos_uci_experimento_c.json. Programas: los 16 del experimento, sin el 171 (el C lo excluye en el notebook c_1, celda 9).",
   "procedencia": {
     "fuente": "UCI Machine Learning Repository, conjunto 697 (Predict Students' Dropout and Academic Success); campo 'original': descripción oficial de cada código, sin cambios",
     "obtencion": "ucimlrepo.fetch_ucirepo(id=697).variables",
     "fecha_descarga": "2026-11-16",
-    "traducciones": "Las traducciones al español (campo 'significado') se hicieron para esta tesis; los nombres de los programas son los de COURSE_LABELS (demostracion.py)"
+    "traducciones": "Las traducciones al español (campo 'significado'), incluidos los nombres de los programas, se hicieron para esta tesis"
   },
   "columnas": {
     "Marital status": [

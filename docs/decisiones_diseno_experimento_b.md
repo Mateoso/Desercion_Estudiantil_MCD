@@ -26,10 +26,11 @@ del Experimento B queda como trabajo futuro. Configuración:
 
 ## Pregunta
 
-Las notas son la señal que usan los sistemas de alerta y la que domina el modelo del Experimento A.
-¿A cuántos estudiantes que declaran intención de desertar no los ven las notas, y cuánta
-información sobre esa intención agregan las variables psicosociales? Todo se reporta como
-**intención** y como **asociación**, no como deserción real.
+Las notas son la señal que usan los sistemas de alerta y la que domina el modelo del Experimento A
+(archivado; etiqueta [`respaldo-antes-de-limpieza`][respaldo]). ¿A cuántos estudiantes que
+declaran intención de desertar no los ven las notas, y cuánta información sobre esa intención
+agregan las variables psicosociales? Todo se reporta como **intención** y como **asociación**, no
+como deserción real.
 
 ## Decisiones fijadas antes de correr el notebook 3.1 B (Issue 70)
 
@@ -69,7 +70,8 @@ Los coeficientes de la regresión no se reportan ni se interpretan, porque las s
 correlacionadas entre sí.
 
 **Agregado después de ver resultados:** la sección 5 del notebook 3.2 B (robustez con el esquema
-del Experimento A: 10 partes y 3 repeticiones).
+del Experimento A, archivado en la etiqueta [`respaldo-antes-de-limpieza`][respaldo]: 10 partes y
+3 repeticiones).
 
 ## Resultados
 
@@ -105,7 +107,8 @@ promedio lleva el área ROC de 0,551 (de 0,496 a 0,607) a 0,670 (de 0,615 a 0,72
 es 0,119 (de 0,057 a 0,182; valor p de 0,002) y cumple el criterio fijado.
 
 - **Estabilidad:** en las 20 repeticiones, la diferencia va de 0,090 a 0,120.
-- **Robustez:** con el esquema del Experimento A (10 partes y 3 repeticiones), la diferencia es
+- **Robustez:** con el esquema del Experimento A (archivado; etiqueta
+  [`respaldo-antes-de-limpieza`][respaldo]; 10 partes y 3 repeticiones), la diferencia es
   0,115 (de 0,053 a 0,176; valor p de 0,002).
 - **Con buen promedio (lectura secundaria):** el promedio casi no distingue la intención alta
   (0,535, de 0,457 a 0,615; el intervalo incluye 0,5), mientras que el modelo con las subescalas
@@ -119,7 +122,8 @@ modesta (área ROC de 0,670), y la aportan también donde las notas ya no distin
 
 1. **Intención declarada, no salida real.** La variable de resultado es una respuesta a una
    pregunta sobre la intención de desertar; no se sabe quién dejó la universidad. Los resultados
-   no se trasladan a la deserción observada del Experimento A.
+   no se trasladan a la deserción observada del Experimento A (archivado; etiqueta
+   [`respaldo-antes-de-limpieza`][respaldo]).
 2. **Un solo momento.** Todas las variables se midieron en la misma encuesta: no hay orden temporal
    entre las subescalas, el promedio y la intención, y los resultados son asociaciones.
 3. **Promedio autorreportado.** El promedio lo declara el estudiante y no viene de los registros de
@@ -159,3 +163,5 @@ están en las celdas de constantes de cada notebook. Los campos `cortes`, `contr
   assessment: Conceptual, methodological, and statistical issues. *Psychological Assessment,
   15*(4), 446–455.
 - Issues 70 y 72 del repositorio: decisiones originales.
+
+[respaldo]: https://github.com/Mateoso/Desercion_Estudiantil_MCD/tree/respaldo-antes-de-limpieza
