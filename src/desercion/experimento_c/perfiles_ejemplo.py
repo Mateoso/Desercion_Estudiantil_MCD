@@ -15,12 +15,12 @@ from typing import Final
 import numpy as np
 import pandas as pd
 
-from desercion.experimento_c.despliegue import (
+from pipelines.feature_pipeline.plantilla import EXAMPLE_PROFILES_FILE, ID, REQUIRED_COLUMNS
+from pipelines.inference_pipeline.despliegue import (
     DATA_DIR,
     DEPLOYMENT_ID,
     load_deployment_students,
 )
-from desercion.experimento_c.plantilla import EXAMPLE_PROFILES_FILE, ID, REQUIRED_COLUMNS
 
 C2_RESULTS_FILE: Final = DATA_DIR / "07_model_output/experimento_c/resultados_despliegue.xlsx"
 N_HIGH_RISK: Final = 10  # de los 84 resaltados al 10 % en el notebook c_2

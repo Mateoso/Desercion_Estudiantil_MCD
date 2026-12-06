@@ -18,8 +18,8 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 from desercion.experimento_c.aplicacion import main_factor_counts
-from desercion.experimento_c.despliegue import INPUTS_FILE, LABELS_FILE, MODEL_FILE
-from desercion.experimento_c.plantilla import BASE_EXAMPLE, ID, write_template
+from pipelines.feature_pipeline.plantilla import BASE_EXAMPLE, ID, write_template
+from pipelines.inference_pipeline.despliegue import INPUTS_FILE, LABELS_FILE, MODEL_FILE
 
 APP_DIR = Path(__file__).parents[1] / "notebooks/7-deploy/experimento_c_uci"
 APP_FILE = APP_DIR / "app_c.py"

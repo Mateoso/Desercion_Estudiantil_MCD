@@ -33,30 +33,8 @@ from desercion.experimento_c.aplicacion import (
     student_pieces,
     unseen_line,
 )
-from desercion.experimento_c.despliegue import (
-    DATA_DIR,
-    INPUTS_FILE,
-    LABELS_FILE,
-    MODEL_FILE,
-    QUOTAS,
-    deployment_ranking,
-    high_risk,
-    load_deployment_labels,
-    load_deployment_students,
-    load_model,
-    model_categories,
-    model_decision_metrics,
-    quota_results,
-    quota_thresholds,
-    rank,
-    restore_types,
-    scores,
-    shap_pieces,
-    top_factors,
-    unseen_values,
-)
 from desercion.experimento_c.perfiles_ejemplo import build_example_profiles
-from desercion.experimento_c.plantilla import (
+from pipelines.feature_pipeline.plantilla import (
     APPLICATION_ORDER,
     APPROVED_1ST,
     BASE_EXAMPLE,
@@ -87,6 +65,28 @@ from desercion.experimento_c.plantilla import (
     read_template,
     validate,
     write_template,
+)
+from pipelines.inference_pipeline.despliegue import (
+    DATA_DIR,
+    INPUTS_FILE,
+    LABELS_FILE,
+    MODEL_FILE,
+    QUOTAS,
+    deployment_ranking,
+    high_risk,
+    load_deployment_labels,
+    load_deployment_students,
+    load_model,
+    model_categories,
+    model_decision_metrics,
+    quota_results,
+    quota_thresholds,
+    rank,
+    restore_types,
+    scores,
+    shap_pieces,
+    top_factors,
+    unseen_values,
 )
 
 C2_RESULTS_FILE = DATA_DIR / "07_model_output/experimento_c/resultados_despliegue.xlsx"

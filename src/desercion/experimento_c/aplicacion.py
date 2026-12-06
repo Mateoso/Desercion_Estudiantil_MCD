@@ -12,19 +12,7 @@ from typing import Any, Final
 import numpy as np
 import pandas as pd
 
-from desercion.experimento_c.despliegue import (
-    deployment_ranking,
-    load_deployment_labels,
-    quota_results,
-    quota_thresholds,
-    rank,
-    restore_types,
-    scores,
-    shap_pieces,
-    top_factors,
-    unseen_values,
-)
-from desercion.experimento_c.plantilla import (
+from pipelines.feature_pipeline.plantilla import (
     APPROVED_1ST,
     COLUMNS,
     ENROLLED_1ST,
@@ -35,6 +23,18 @@ from desercion.experimento_c.plantilla import (
     format_value,
     model_input,
     validate,
+)
+from pipelines.inference_pipeline.despliegue import (
+    deployment_ranking,
+    load_deployment_labels,
+    quota_results,
+    quota_thresholds,
+    rank,
+    restore_types,
+    scores,
+    shap_pieces,
+    top_factors,
+    unseen_values,
 )
 
 # Notebook c_1, secciones 5 y 7: validación cruzada estratificada de 10 pliegues con el 80 % de

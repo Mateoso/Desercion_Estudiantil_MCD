@@ -31,8 +31,8 @@ from desercion.experimento_c.aplicacion import (
     student_pieces,
     weight_bars,
 )
-from desercion.experimento_c.despliegue import QUOTAS, high_risk, load_model
-from desercion.experimento_c.plantilla import DISPLACED_NOTE, read_template, write_template
+from pipelines.feature_pipeline.plantilla import DISPLACED_NOTE, read_template, write_template
+from pipelines.inference_pipeline.despliegue import QUOTAS, high_risk, load_model
 
 HOME_PAGE = "paginas/inicio_c.py"
 PREDICT_PAGE = "paginas/predecir_c.py"

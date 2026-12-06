@@ -23,7 +23,7 @@ from openpyxl.utils import get_column_letter, quote_sheetname
 from openpyxl.worksheet.datavalidation import DataValidation
 from openpyxl.worksheet.worksheet import Worksheet
 
-from desercion.experimento_c.despliegue import DATA_DIR, PROJECT_DIR, load_deployment_students
+from pipelines.inference_pipeline.despliegue import DATA_DIR, PROJECT_DIR, load_deployment_students
 
 ID: Final = "student_id"
 
@@ -129,7 +129,7 @@ EVENING_REASON: Final = (
 )
 
 # Códigos: los 10 de codigos_uci.json y los 7 de codigos_uci_experimento_c.json.
-A_CODES_FILE: Final = PROJECT_DIR / "conf/data_preparation/codigos_uci.json"
+UCI_CODES_FILE: Final = PROJECT_DIR / "conf/data_preparation/codigos_uci.json"
 C_CODES_FILE: Final = PROJECT_DIR / "conf/data_preparation/codigos_uci_experimento_c.json"
 
 
@@ -137,7 +137,7 @@ C_CODES_FILE: Final = PROJECT_DIR / "conf/data_preparation/codigos_uci_experimen
 def read_codes() -> dict[str, dict[str, str]]:
     """Por columna codificada, sus códigos válidos con su significado en español."""
     codes: dict[str, dict[str, str]] = {}
-    for path in (A_CODES_FILE, C_CODES_FILE):
+    for path in (UCI_CODES_FILE, C_CODES_FILE):
         columns = json.loads(path.read_text(encoding="utf-8"))["columnas"]
         for column, entries in columns.items():
             assert column not in codes, f"{column} está en los dos archivos de códigos"
