@@ -31,8 +31,9 @@ RANDOM_STATE: Final = 42  # semilla del proyecto (notebook c_1)
 def build_example_profiles() -> pd.DataFrame:
     """Los 100 perfiles de ejemplo, ordenados por ``student_id`` (igual a ``fila_original``).
 
-    Criterio (como los perfiles del A, Issue 89): se estratifica por el resaltado del 10 % del
-    notebook c_2 (columna ``riesgo_alto`` de su Excel), no por el resultado real. Con un solo
+    Criterio (como los perfiles del A, Issue 89, en respaldo-antes-de-limpieza): se estratifica
+    por el resaltado del 10 % del notebook c_2 (columna ``riesgo_alto`` de su Excel), no por el
+    resultado real. Con un solo
     ``np.random.default_rng(42)`` se sortean, sin reemplazo, primero 10 de los 84 resaltados y
     luego 90 de los otros 758, cada grupo con sus identificadores ordenados. Los valores son los
     de ``test_entradas.csv``, con 0 y 1 en lugar de True y False, como en la plantilla. Lee

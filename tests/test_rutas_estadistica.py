@@ -1,6 +1,7 @@
 """Pruebas de los módulos compartidos ``rutas`` y ``estadistica`` (Issue 111).
 
 Valores esperados fijos: no dependen de ``data/`` (corren en la integración continua).
+Las secciones citadas son las de docs/plan_accion_experimento_a.md en respaldo-antes-de-limpieza.
 """
 
 import inspect

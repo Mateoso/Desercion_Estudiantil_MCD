@@ -259,7 +259,7 @@ def test_cada_fila_con_errores_se_rechaza_con_su_motivo() -> None:
 
 
 def test_la_nota_0_con_0_aprobadas_se_acepta() -> None:
-    """Diferencia con el A: en el C, la nota 0 es parte de la población."""
+    """En el C, la nota 0 en el primer semestre es parte de la población."""
     accepted, rejected = validate(one_student({APPROVED_1ST: 0, GRADE_1ST: 0.0}))
     assert len(accepted) == 1
     assert rejected.empty

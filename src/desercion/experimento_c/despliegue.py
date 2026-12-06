@@ -28,7 +28,7 @@ from sklearn.metrics import (
     roc_auc_score,
 )
 
-# Copiadas de desercion/experimento_a/datos.py (líneas 14 y 15).
+# Copiadas de desercion/experimento_a/datos.py (líneas 14 y 15) en respaldo-antes-de-limpieza.
 PROJECT_DIR: Final = Path(__file__).resolve().parents[3]
 DATA_DIR: Final = PROJECT_DIR / "data"
 

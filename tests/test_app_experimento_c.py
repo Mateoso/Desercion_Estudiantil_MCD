@@ -1,10 +1,10 @@
 """Prueba de humo de la aplicación del Experimento C con ``streamlit.testing`` (Issue 105).
 
-Como la del A (``test_app_demostracion.py``): la app abre en Inicio; en «Predecir mis
-estudiantes» se sube la plantilla de ejemplo y se ven aceptados, rechazados y la lista; la ficha
-se abre desde la clave de sesión (AppTest no puede simular la selección de la tabla); el cupo se
-cambia en la barra lateral. Todo pasa en memoria: no escribe en disco ni en ``data/``. Se salta
-si faltan los archivos de ``data/`` (la integración continua no los tiene).
+La app abre en Inicio; en «Predecir mis estudiantes» se sube la plantilla de ejemplo y se ven
+aceptados, rechazados y la lista; la ficha se abre desde la clave de sesión (AppTest no puede
+simular la selección de la tabla); el cupo se cambia en la barra lateral. Todo pasa en memoria:
+no escribe en disco ni en ``data/``. Se salta si faltan los archivos de ``data/`` (la integración
+continua no los tiene).
 """
 
 import importlib.util

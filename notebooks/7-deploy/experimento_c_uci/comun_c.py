@@ -1,8 +1,9 @@
 """Piezas comunes de las páginas de la aplicación del Experimento C (Issue 105).
 
-Imita a ``notebooks/7-deploy/experimento_a_uci/comun.py`` con código propio. Se llama
-``comun_c`` y no ``comun`` para que Python no lo confunda con el del A cuando las pruebas de las
-dos aplicaciones corren juntas. Las páginas lo importan: Streamlit pone la carpeta de ``app_c.py``
+Imita a ``notebooks/7-deploy/experimento_a_uci/comun.py`` (respaldo-antes-de-limpieza) con código
+propio. Se llamó ``comun_c`` y no ``comun`` para que Python no lo confundiera con el del A cuando
+las pruebas de las dos aplicaciones corrían juntas. Las páginas lo importan: Streamlit pone la
+carpeta de ``app_c.py``
 en la ruta de búsqueda. Las cifras salen del modelo guardado y de los 842 del despliegue
 (``aplicacion``); solo las de validación cruzada del notebook c_1 están escritas a mano.
 
@@ -47,7 +48,7 @@ TEMPLATE_NAME = "plantilla_estudiantes_nuevos_experimento_c.xlsx"
 RESULTS_NAME = "resultados_riesgo_experimento_c.xlsx"
 XLSX_MIME = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
 CALLED_STYLE = "background-color: rgba(230, 150, 30, 0.22)"  # se lee en tema claro y oscuro
-BAR_COLOR = "#4c78a8"  # azul por defecto de Vega-Lite, el del gráfico del A (una sola serie)
+BAR_COLOR = "#4c78a8"  # azul por defecto de Vega-Lite (una sola serie)
 MINUS = chr(0x2212)  # signo menos tipográfico
 
 # Claves de st.session_state
@@ -269,7 +270,7 @@ def risk_table(group: pd.DataFrame, marked: pd.Series) -> Any:
 
 
 def student_card(group: pd.DataFrame, pieces: pd.DataFrame, student_id: Any) -> None:
-    """Ficha de un estudiante: puesto, riesgo alto, sus 3 factores y la tabla SHAP del A."""
+    """Ficha de un estudiante: puesto, riesgo alto, sus 3 factores y la tabla de sus piezas SHAP."""
     row = group.loc[student_id]
     marked = marked_students(group)
     st.header(f"Ficha del estudiante {student_id}")
