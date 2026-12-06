@@ -58,7 +58,6 @@ from desercion.experimento_a.demostracion import (
 from desercion.experimento_a.metricas import (
     corrected_p_value,
     corrected_variance,
-    format_p_value,
     tied_hits_distribution,
     top_ranked,
 )
@@ -68,20 +67,8 @@ from desercion.experimento_a.modelos import (
     build_model,
     build_preprocessor,
 )
-from desercion.experimento_a.remuestreo import bootstrap_p_value
 
-
-def test_top_ranked_llama_al_10_por_ciento_con_desempate_fijo() -> None:
-    """Llama a round(n · 0,10) estudiantes, primero los de mayor puntaje, y desempata igual."""
-    high, tied_score, low = 0.9, 0.5, 0.1
-    score = np.array([high, *[tied_score] * 4, *[low] * 5] * 3)
-    called = top_ranked(score, 0.10)
-    assert len(called) == round(len(score) * 0.10)  # 3 de 30
-    assert set(called) == {0, 10, 20}  # los tres puntajes de 0,9
-    tied = top_ranked(score, 0.20)  # 6 llamados: los tres de 0,9 y tres de los doce de 0,5
-    assert set(tied[:3]) == {0, 10, 20}
-    assert all(score[position] == tied_score for position in tied[3:])
-    assert np.array_equal(tied, top_ranked(score, 0.20))  # misma semilla, misma lista
+# Issue 111: las pruebas de top_ranked y bootstrap_p_value pasaron a tests/test_rutas_estadistica.py
 
 
 def test_tied_hits_distribution_coincide_con_la_simulacion_de_top_ranked() -> None:
@@ -132,18 +119,6 @@ def test_corrected_p_value_coincide_con_el_intervalo_corregido() -> None:
         assert (corrected_p_value(differences, n_folds) < 1 - CONFIDENCE) == excludes_zero
     assert corrected_p_value(pd.Series(noise + margin), n_folds) == pytest.approx(on_the_limit)
     assert corrected_p_value(np.zeros(30), n_folds) == 1.0
-
-
-def test_bootstrap_p_value_cuenta_las_dos_colas_con_los_ceros() -> None:
-    """Fórmula de la sección 5.8 a mano; los empates en cero cuentan a los dos lados."""
-    differences = np.array([-1, 0, 0, 1, 2, 3, 4, 5, 6])  # ≤ 0: 3 + 1; ≥ 0: 8 + 1; B = 9
-    assert bootstrap_p_value(differences) == pytest.approx(2 * 4 / 10)
-    assert bootstrap_p_value(-differences) == bootstrap_p_value(differences)  # simétrica
-    assert bootstrap_p_value(np.zeros(9)) == 1.0  # todo empate: sin evidencia
-    assert bootstrap_p_value(np.arange(1, 2000)) == pytest.approx(2 * 1 / 2000)  # el mínimo
-    assert format_p_value(bootstrap_p_value(np.arange(1, 2001))) == "< 0.001"  # 2/2.001
-    assert format_p_value(0.001) == "0.001"
-    assert format_p_value(0.09504) == "0.095"
 
 
 def test_booleanas_del_primer_semestre_en_la_configuracion() -> None:
