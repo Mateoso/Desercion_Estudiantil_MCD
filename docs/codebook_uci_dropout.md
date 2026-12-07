@@ -81,8 +81,8 @@ Las tres juntas forman solo **10 combinaciones**: se asignan por año, no por es
 
 ## Archivos de códigos válidos
 
-La plantilla del Experimento C (`src/desercion/experimento_c/plantilla.py`) valida los códigos de
-17 columnas con dos archivos de `conf/data_preparation/`, que une al leerlos:
+La plantilla del Experimento C (`src/pipelines/feature_pipeline/plantilla.py`) valida los códigos
+de 17 columnas con dos archivos de `conf/data_preparation/`, que une al leerlos:
 
 | Archivo | Columnas | Origen |
 | --- | --- | --- |

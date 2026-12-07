@@ -1,8 +1,8 @@
 """Pruebas del Experimento C (Issue 105).
 
 Equivalencia con el notebook c_2 (secciones 2 a 5 y 7): con los 842 estudiantes del despliegue,
-``desercion.experimento_c.despliegue`` debe dar los mismos valores no vistos, el mismo orden, los
-mismos resaltados, los mismos factores, en el mismo orden, y las mismas cifras con el resultado
+``pipelines.inference_pipeline.despliegue`` debe dar los mismos valores no vistos, el mismo orden,
+los mismos resaltados, los mismos factores, en el mismo orden, y las mismas cifras con el resultado
 real. Esas pruebas solo leen archivos y se saltan si falta alguno (la integración continua no
 tiene ``data/``). Las de ``rank``, ``quota_thresholds`` y ``top_factors`` con tablas pequeñas
 corren siempre. Las de la validación y las etiquetas (parada B2) corren sin ``data/``, salvo las
@@ -33,30 +33,8 @@ from desercion.experimento_c.aplicacion import (
     student_pieces,
     unseen_line,
 )
-from desercion.experimento_c.despliegue import (
-    DATA_DIR,
-    INPUTS_FILE,
-    LABELS_FILE,
-    MODEL_FILE,
-    QUOTAS,
-    deployment_ranking,
-    high_risk,
-    load_deployment_labels,
-    load_deployment_students,
-    load_model,
-    model_categories,
-    model_decision_metrics,
-    quota_results,
-    quota_thresholds,
-    rank,
-    restore_types,
-    scores,
-    shap_pieces,
-    top_factors,
-    unseen_values,
-)
 from desercion.experimento_c.perfiles_ejemplo import build_example_profiles
-from desercion.experimento_c.plantilla import (
+from pipelines.feature_pipeline.plantilla import (
     APPLICATION_ORDER,
     APPROVED_1ST,
     BASE_EXAMPLE,
@@ -87,6 +65,28 @@ from desercion.experimento_c.plantilla import (
     read_template,
     validate,
     write_template,
+)
+from pipelines.inference_pipeline.despliegue import (
+    DATA_DIR,
+    INPUTS_FILE,
+    LABELS_FILE,
+    MODEL_FILE,
+    QUOTAS,
+    deployment_ranking,
+    high_risk,
+    load_deployment_labels,
+    load_deployment_students,
+    load_model,
+    model_categories,
+    model_decision_metrics,
+    quota_results,
+    quota_thresholds,
+    rank,
+    restore_types,
+    scores,
+    shap_pieces,
+    top_factors,
+    unseen_values,
 )
 
 C2_RESULTS_FILE = DATA_DIR / "07_model_output/experimento_c/resultados_despliegue.xlsx"

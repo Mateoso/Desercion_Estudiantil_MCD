@@ -1,4 +1,4 @@
-> Exportación sin código del notebook [`notebooks/8-reports/experimento_c_uci/c_3_figuras_informe.ipynb`](../../notebooks/8-reports/experimento_c_uci/c_3_figuras_informe.ipynb). Ejecutado el 4 de diciembre de 2026 con el código publicado en este repositorio. El código y el detalle están en el notebook. Las salidas con datos de estudiantes individuales se omiten.
+> Exportación sin código del notebook [`notebooks/8-reports/experimento_c_uci/c_3_figuras_informe.ipynb`](../../notebooks/8-reports/experimento_c_uci/c_3_figuras_informe.ipynb). Ejecutado el 6 de diciembre de 2026 con el código publicado en este repositorio. El código y el detalle están en el notebook. Las salidas con datos de estudiantes individuales se omiten.
 
 # Experimento C (UCI) — c_3: Figuras del informe final
 
@@ -11,8 +11,8 @@
 
 Este notebook dibuja las figuras del Experimento C para el informe final. **Solo lee**: el modelo
 guardado por el notebook c_1 y los 842 estudiantes reservados, con las funciones de
-`desercion.experimento_c.despliegue`, que tienen pruebas de equivalencia con el notebook c_2. No
-entrena, no modifica el modelo y no escribe en `data/`.
+`pipelines.inference_pipeline.despliegue`, que tienen pruebas de equivalencia con el notebook c_2.
+No entrena, no modifica el modelo y no escribe en `data/`.
 
 Cada figura se guarda solo si la variable de entorno `FIGURAS_INFORME` indica una carpeta fuera de
 `data/`: allí quedan un PNG a 300 dpi, un SVG y un CSV con los valores exactos que se grafican. Sin
@@ -34,7 +34,7 @@ las del notebook de origen. Si algo no coincide, la celda se detiene.
 
     Pandas version: 3.0.6
     matplotlib version: 3.11.2
-    FIGURAS_INFORME: /home/usuariomateosoto/herramientas_revision/issue_97/figuras
+    FIGURAS_INFORME: no definida (no se guarda nada)
 
 
 ## Datos comunes
@@ -123,7 +123,7 @@ tres cupos.
 
 
     N3_cupos_de_atencion: ancho real 16,0 cm
-    N3_cupos_de_atencion: PNG, SVG y CSV guardados en /home/usuariomateosoto/herramientas_revision/issue_97/figuras
+    FIGURAS_INFORME no está definida: N3_cupos_de_atencion se muestra, pero no se guarda
 
 
 
@@ -197,7 +197,7 @@ muestra: la celda siguiente lo comprueba.
 
 
     N4_factor_mayor_peso_riesgo_alto: ancho real 16,1 cm
-    N4_factor_mayor_peso_riesgo_alto: PNG, SVG y CSV guardados en /home/usuariomateosoto/herramientas_revision/issue_97/figuras
+    FIGURAS_INFORME no está definida: N4_factor_mayor_peso_riesgo_alto se muestra, pero no se guarda
 
 
 
@@ -317,7 +317,7 @@ c_2 y `despliegue.py`, que solo predicen.
 
 
     N1_procedimiento_experimento_c: ancho real 16,2 cm
-    N1_procedimiento_experimento_c: PNG, SVG y CSV guardados en /home/usuariomateosoto/herramientas_revision/issue_97/figuras
+    FIGURAS_INFORME no está definida: N1_procedimiento_experimento_c se muestra, pero no se guarda
 
 
 
@@ -448,7 +448,7 @@ estudiantes, 30 variables, valores no negativos, orden descendente y sin empate 
 
 
     N6_importancia_shap_842: ancho real 16,0 cm
-    N6_importancia_shap_842: PNG, SVG y CSV guardados en /home/usuariomateosoto/herramientas_revision/issue_97/figuras
+    FIGURAS_INFORME no está definida: N6_importancia_shap_842 se muestra, pero no se guarda
 
 
 

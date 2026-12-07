@@ -35,7 +35,7 @@ no ven?
 ├── data/          # datos, no versionados: ver data/README.md
 ├── docs/          # decisiones de cada experimento y resultados sin ejecutar (docs/resultados/)
 ├── notebooks/     # por etapa y experimento: ver notebooks/README.md
-├── src/           # paquete desercion (módulos comunes y del Experimento C): ver src/README.md
+├── src/           # paquetes desercion y pipelines (Experimento C por etapas): ver src/README.md
 ├── conf/          # variables del Experimento B, códigos de la UCI y perfiles de ejemplo del C
 ├── tests/         # pruebas con datos sintéticos y con los archivos de data/
 └── pyproject.toml y uv.lock   # dependencias (Python 3.12 y uv)
