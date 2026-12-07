@@ -296,6 +296,10 @@ con `conf/data_preparation/codigos_uci.json` (10 columnas) y
 guarda los 100 perfiles de ejemplo que generó una sola vez
 `src/desercion/experimento_c/perfiles_ejemplo.py`.
 
+La preparación de los datos nuevos está en `src/pipelines/feature_pipeline/plantilla.py` y la
+inferencia, en `src/pipelines/inference_pipeline/despliegue.py`; el entrenamiento sigue en el c_1 y
+`src/pipelines/training_pipeline/` queda como esqueleto (Issue 113).
+
 ## Referencias
 
 - Realinho, V., Machado, J., Baptista, L. y Martins, M. V. (2022). Predicting Student Dropout and

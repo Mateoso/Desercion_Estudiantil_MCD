@@ -1,5 +1,5 @@
 {
-  "descripcion": "Códigos válidos de las 7 columnas codificadas del Experimento C que no están en codigos_uci.json, con su significado en español. La validación del C (src/desercion/experimento_c/plantilla.py) une este archivo con codigos_uci.json, que no cambia.",
+  "descripcion": "Códigos válidos de las 7 columnas codificadas del Experimento C que no están en codigos_uci.json, con su significado en español. La validación del C (src/pipelines/feature_pipeline/plantilla.py) une este archivo con codigos_uci.json, que no cambia.",
   "procedencia": {
     "fuente": "docs/codebook_uci_dropout.md (líneas 17, 20, 30 y 41 a 44), que sigue los códigos oficiales de la UCI (conjunto 697)",
     "traducciones": "Las del codebook del repositorio; no se descargó nada. Sin campo 'original': el texto oficial en inglés no está en el repositorio",

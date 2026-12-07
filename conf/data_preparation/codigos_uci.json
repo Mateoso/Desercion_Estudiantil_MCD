@@ -1,5 +1,5 @@
 {
-  "descripcion": "Códigos válidos de 10 columnas codificadas de la UCI, con su significado en español y el texto original de la UCI. Los lee la plantilla del Experimento C (src/desercion/experimento_c/plantilla.py), junto con codigos_uci_experimento_c.json. Programas: los 16 del experimento, sin el 171 (el C lo excluye en el notebook c_1, celda 9).",
+  "descripcion": "Códigos válidos de 10 columnas codificadas de la UCI, con su significado en español y el texto original de la UCI. Los lee la plantilla del Experimento C (src/pipelines/feature_pipeline/plantilla.py), junto con codigos_uci_experimento_c.json. Programas: los 16 del experimento, sin el 171 (el C lo excluye en el notebook c_1, celda 9).",
   "procedencia": {
     "fuente": "UCI Machine Learning Repository, conjunto 697 (Predict Students' Dropout and Academic Success); campo 'original': descripción oficial de cada código, sin cambios",
     "obtencion": "ucimlrepo.fetch_ucirepo(id=697).variables",

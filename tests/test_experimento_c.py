@@ -1,8 +1,8 @@
 """Pruebas del Experimento C (Issue 105).
 
 Equivalencia con el notebook c_2 (secciones 2 a 5 y 7): con los 842 estudiantes del despliegue,
-``desercion.experimento_c.despliegue`` debe dar los mismos valores no vistos, el mismo orden, los
-mismos resaltados, los mismos factores, en el mismo orden, y las mismas cifras con el resultado
+``pipelines.inference_pipeline.despliegue`` debe dar los mismos valores no vistos, el mismo orden,
+los mismos resaltados, los mismos factores, en el mismo orden, y las mismas cifras con el resultado
 real. Esas pruebas solo leen archivos y se saltan si falta alguno (la integración continua no
 tiene ``data/``). Las de ``rank``, ``quota_thresholds`` y ``top_factors`` con tablas pequeñas
 corren siempre. Las de la validación y las etiquetas (parada B2) corren sin ``data/``, salvo las

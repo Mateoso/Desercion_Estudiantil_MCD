@@ -87,6 +87,6 @@ notebooks/
 ```
 
 Los notebooks 3.1 B a 3.3 B usan el estilo de figuras y funciones auxiliares del paquete
-`desercion`, como `PROJECT_DIR` y `format_p_value`, y los del C, `desercion.experimento_c` (ver
-`src/README.md`). Las decisiones de diseño están en `docs/decisiones_diseno_experimento_b.md` y
+`desercion`, como `PROJECT_DIR` y `format_p_value`, y el c_3, `desercion.experimento_c` y las
+etapas del C en `pipelines` (ver `src/README.md`). Las decisiones de diseño están en `docs/decisiones_diseno_experimento_b.md` y
 `docs/decisiones_diseno_experimento_c.md`.
