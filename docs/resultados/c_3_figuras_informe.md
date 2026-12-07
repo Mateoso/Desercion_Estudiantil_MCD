@@ -1,4 +1,4 @@
-> Exportación sin código del notebook [`notebooks/8-reports/experimento_c_uci/c_3_figuras_informe.ipynb`](../../notebooks/8-reports/experimento_c_uci/c_3_figuras_informe.ipynb). Ejecutado el 6 de diciembre de 2026 con el código publicado en este repositorio. El código y el detalle están en el notebook. Las salidas con datos de estudiantes individuales se omiten.
+> Exportación sin código del notebook [`notebooks/8-reports/experimento_c_uci/c_3_figuras_informe.ipynb`](../../notebooks/8-reports/experimento_c_uci/c_3_figuras_informe.ipynb). Ejecutado el 7 de diciembre de 2026 con el código publicado en este repositorio. El código y el detalle están en el notebook. Las salidas con datos de estudiantes individuales se omiten.
 
 # Experimento C (UCI) — c_3: Figuras del informe final
 
@@ -29,6 +29,7 @@ las del notebook de origen. Si algo no coincide, la celda se detiene.
 | N3 | Desertores alcanzados según el porcentaje contactado, con los cupos del 10, 20 y 30 % | Notebook c_2, sección 7 |
 | N4 | Variable que más elevó el riesgo de cada estudiante de riesgo alto (cupo del 10 %), según SHAP | Notebook c_2, sección 4 |
 | N6 | Las 10 variables con mayor importancia SHAP en los 842 reservados (promedio del tamaño de las piezas) | Notebook c_2, sección 4 |
+| F13 | Arquitectura implementada: flujo de datos entre los notebooks y `data/`, código por etapas en `src/pipelines/` y soporte | Repositorio (`src/`, `conf/` y `data/`) y notebook c_1 |
 
 ## 📚 Librerías
 
@@ -232,7 +233,7 @@ c_2 y `despliegue.py`, que solo predicen.
     Funciones de los diagramas listas
 
 
-    Coinciden con los notebooks c_1 y c_2: {'programa_excluido': '171', 'estudiantes': 4209, 'desertores': 1339, 'entrenamiento': 3367, 'desertores_entrenamiento': 1071, 'reservados': 842, 'desertores_reservados': 268, 'porcentaje_reservado': 20, 'semilla': 42, 'pliegues': 10, 'algoritmos': 6, 'preprocesamientos': 2, 'candidatos': 12, 'combinaciones': 353, 'configuraciones': 706, 'modelo': {'algoritmo': 'XGBClassifier', 'balanceo': 'SMOTENC', 'arboles': 800, 'profundidad': 2, 'velocidad': 0.05, 'peso_minimo': 1}, 'umbral': 0.5, 'cupos': (0.1, 0.2, 0.3)}
+    Coinciden con los notebooks c_1 y c_2: {'programa_excluido': '171', 'estudiantes': 4209, 'desertores': 1339, 'entrenamiento': 3367, 'desertores_entrenamiento': 1071, 'reservados': 842, 'desertores_reservados': 268, 'porcentaje_reservado': 20, 'semilla': 42, 'pliegues': 10, 'algoritmos': 6, 'preprocesamientos': 2, 'candidatos': 12, 'combinaciones': 353, 'configuraciones': 706, 'frecuencia_minima': 30, 'modelo': {'algoritmo': 'XGBClassifier', 'balanceo': 'SMOTENC', 'arboles': 800, 'profundidad': 2, 'velocidad': 0.05, 'peso_minimo': 1}, 'umbral': 0.5, 'cupos': (0.1, 0.2, 0.3)}
 
 
 
@@ -305,7 +306,7 @@ c_2 y `despliegue.py`, que solo predicen.
       <td>7. Aplicación</td>
       <td>Lista ordenada por riesgo, sin porcentajes; cu...</td>
       <td>reutiliza_prueba</td>
-      <td>Reutiliza los resultados de los 842; no cambia...</td>
+      <td>Usa los umbrales fijados con los 842; no cambi...</td>
     </tr>
   </tbody>
 </table>
@@ -454,5 +455,43 @@ estudiantes, 30 variables, valores no negativos, orden descendente y sin empate 
 
     
 ![png](c_3_figuras_informe_files/c_3_figuras_informe_19_1.png)
+    
+
+
+## F13. Arquitectura implementada del Experimento C
+
+¿Dónde vive cada parte en el repositorio? La N1 responde cómo se construyó y evaluó el modelo; la
+F13, dónde está cada parte. Tiene tres franjas: el flujo de datos (qué escribe cada notebook en
+`data/`), el código por etapas de `src/pipelines/` y el soporte (`src/desercion/`, `conf/` y las
+herramientas de calidad).
+
+Ninguna ruta se escribe sin comprobarla:
+
+- las carpetas de `data/`, `src/` y `conf/` que aparecen en la figura deben existir, y
+  `training_pipeline/` debe seguir siendo un esqueleto (solo `__init__.py`);
+- las lecturas del modelo y de los 842 reservados salen de las rutas de `despliegue.py`
+  (`MODEL_FILE`, `INPUTS_FILE` y `LABELS_FILE`); las entradas y las etiquetas están en la misma
+  carpeta;
+- la dependencia de preparación hacia inferencia sale de las importaciones de `plantilla.py`,
+  leídas con `ast`: importa las rutas (`DATA_DIR` y `PROJECT_DIR`) y los datos de ejemplo
+  (`load_deployment_students`).
+
+Las cifras son las de la N1. El conjunto 697 de la UCI viene de
+`docs/decisiones_diseno_experimento_c.md` y el número de pruebas, de `uv run pytest` en la
+Issue 115; ninguno de los dos se puede leer desde el notebook.
+
+La aplicación no usa lo que escribe el c_2, así que no hay flecha entre ellos. La figura no
+muestra los nombres de archivo de la aplicación, el Experimento B ni las figuras de este notebook.
+
+    Ningún texto se sale de su caja
+
+
+    F13_arquitectura_implementada: ancho real 16,2 cm
+    FIGURAS_INFORME no está definida: F13_arquitectura_implementada se muestra, pero no se guarda
+
+
+
+    
+![png](c_3_figuras_informe_files/c_3_figuras_informe_21_2.png)
     
 
