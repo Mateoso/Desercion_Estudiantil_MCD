@@ -1,4 +1,4 @@
-> Exportación sin código del notebook [`notebooks/3-analysis/experimento_b_pucp/3_3_seleccion_factores.ipynb`](../../notebooks/3-analysis/experimento_b_pucp/3_3_seleccion_factores.ipynb). Ejecutado el 5 de diciembre de 2026 con el código publicado en este repositorio (las importaciones de la celda 3 se cambiaron después, en la Issue 111, a módulos con las mismas funciones). El código y el detalle están en el notebook. Las salidas con datos de estudiantes individuales se omiten.
+> Exportación sin código del notebook [`notebooks/3-analysis/experimento_b_pucp/3_3_seleccion_factores.ipynb`](../../notebooks/3-analysis/experimento_b_pucp/3_3_seleccion_factores.ipynb). Ejecutado el 6 de diciembre de 2026 con el código publicado en este repositorio. El código y el detalle están en el notebook. Las salidas con datos de estudiantes individuales se omiten.
 
 # Experimento B (PUCP) — 3.3: Selección de factores con métodos tradicionales
 
@@ -417,7 +417,7 @@ sección 2. Se guarda solo si `FIGURAS_INFORME` indica una carpeta (PNG, SVG y C
 de la tabla).
 
     F14_asociacion_con_intencion_alta: ancho real 16,0 cm
-    F14_asociacion_con_intencion_alta: PNG, SVG y CSV guardados en /home/usuariomateosoto/herramientas_revision/issue_97/figuras
+    FIGURAS_INFORME no está definida: F14_asociacion_con_intencion_alta se muestra, pero no se guarda
 
 
 
@@ -706,7 +706,7 @@ profundidad máxima 3, al menos 20 por hoja, semilla 42). Es una ayuda visual, n
 predictivo. La tabla de abajo resume cada nodo y es la que se guarda en el CSV de la F15.
 
     F15_arbol_intencion_alta: ancho real 16,0 cm
-    F15_arbol_intencion_alta: PNG, SVG y CSV guardados en /home/usuariomateosoto/herramientas_revision/issue_97/figuras
+    FIGURAS_INFORME no está definida: F15_arbol_intencion_alta se muestra, pero no se guarda
 
 
 
