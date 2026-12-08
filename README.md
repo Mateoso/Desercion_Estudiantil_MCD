@@ -127,7 +127,7 @@ Los notebooks buscan los dos archivos en `data/01_raw/`, con estos nombres exact
 
 | Conjunto | Qué se descarga | Qué hay que hacer | Ruta final |
 | --- | --- | --- | --- |
-| UCI (C) | En la [página del conjunto 697](https://archive.ics.uci.edu/dataset/697/predict+students+dropout+and+academic+success), botón «Download»: `predict+students+dropout+and+academic+success.zip` | Descomprimir y renombrar `data.csv` | `data/01_raw/uci_dropout_academic_success.csv` |
+| UCI (C) | En la [página del conjunto 697](https://archive.ics.uci.edu/dataset/697/predict+students+dropout+and+academic+success), botón «Download»: `predict+students+dropout+and+academic+success.zip` | Descomprimir (sin `unzip`: `python3 -m zipfile -e predict+students+dropout+and+academic+success.zip uci`) y renombrar `data.csv` | `data/01_raw/uci_dropout_academic_success.csv` |
 | PUCP (B) | En la [página del conjunto](https://hdl.handle.net/20.500.12534/WOYYED), descargar el archivo que aparece como `Dropout intentions data.tab`: se descarga el Excel original, sin formulario | Renombrar el Excel (debe tener la hoja `clean_data`) | `data/01_raw/pucp_dropout_intentions.xlsx` |
 
 Para comprobar que son los mismos archivos que se usaron en la tesis (descargados de nuevo y
@@ -138,6 +138,9 @@ sha256sum data/01_raw/uci_dropout_academic_success.csv data/01_raw/pucp_dropout_
 # 3ef126de5cefff26eb11fbb4237f1a1401cb64b488e2f1d598c23cedeb4c45ae  data/01_raw/uci_dropout_academic_success.csv
 # 343097d41d4ce7f360fe8be35ecbcf8e6ad3c2a173961a38dceac96425ca56ac  data/01_raw/pucp_dropout_intentions.xlsx
 ```
+
+En macOS, `shasum -a 256` con los mismos dos archivos; en Windows, `certutil -hashfile <archivo> SHA256`
+con cada archivo (por ejemplo, `certutil -hashfile data\01_raw\pucp_dropout_intentions.xlsx SHA256`).
 
 Las rutas vienen del notebook 1 (UCI) y de `conf/data_preparation/experimento_b_variables.json`
 (B). Qué escribe cada notebook en `data/`: [`data/README.md`](data/README.md).
@@ -156,8 +159,10 @@ en el contenedor de desarrollo de VS Code (`.devcontainer/`).
 **2. Sin los datos funciona:**
 
 - toda la lectura (sección «Leer sin ejecutar»);
-- las pruebas: `uv run pytest -rs` da **47 pasadas y 30 saltadas**, cada una con su motivo
-  («No están los archivos del despliegue…» o «No está el CSV original de la UCI»). Ninguna falla.
+- las pruebas: `uv run pytest -rs` da **47 passed, 15 skipped**: 14 pruebas sueltas y el archivo
+  de las 16 pruebas de la aplicación, que se salta entero (30 pruebas sin correr), cada uno con su
+  motivo («No están los archivos del despliegue…» o «No está el CSV original de la UCI»). Ninguna
+  falla. Con los datos descargados en `data/01_raw/`, pasan 48.
 
 **Sin los datos no funcionan** los notebooks ni la aplicación. La aplicación necesita el modelo y
 los 842 estudiantes reservados que genera el notebook c_1.
@@ -166,15 +171,16 @@ los 842 estudiantes reservados que genera el notebook c_1.
 
 | Experimento | Orden | Tiempo aproximado |
 | --- | --- | --- |
-| C (UCI) | notebook 1 → notebook 2 → c_1 → aplicación | 1 hora, casi toda en la búsqueda de hiperparámetros del c_1 (59,3 minutos) |
-| C, opcional | c_2 (evaluación con los 842 y cupos) → c_3 (figuras del informe) | Menos de 5 minutos cada uno |
-| B (PUCP) | 3.1 B, 3.2 B y 3.3 B, independientes entre sí | 1,6 minutos en total |
+| C (UCI) | [notebook 1](notebooks/1-data/uci/1_entendimiento_problema.ipynb) → [notebook 2](notebooks/2-exploration/uci/2_exploracion_inicial.ipynb) → [c_1](notebooks/5-models/experimento_c_uci/c_1_clasificacion_target_original.ipynb) → aplicación | 1 hora, casi toda en la búsqueda de hiperparámetros del c_1 (59,3 minutos) |
+| C, opcional | [c_2](notebooks/7-deploy/experimento_c_uci/c_2_despliegue.ipynb) (evaluación con los 842 y cupos) → [c_3](notebooks/8-reports/experimento_c_uci/c_3_figuras_informe.ipynb) (figuras del informe) | Menos de 5 minutos cada uno |
+| B (PUCP) | [3.1 B](notebooks/3-analysis/experimento_b_pucp/3_1_notas_y_psicosociales.ipynb), [3.2 B](notebooks/3-analysis/experimento_b_pucp/3_2_validez_incremental.ipynb) y [3.3 B](notebooks/3-analysis/experimento_b_pucp/3_3_seleccion_factores.ipynb), independientes entre sí | 1,6 minutos en total |
 
 Los tiempos se midieron en el computador del autor. Cada notebook se puede abrir en Jupyter
-(`uv run jupyter lab`) o ejecutar sin modificar su archivo:
+(`uv run jupyter lab`) o ejecutar sin modificar su archivo. Por ejemplo, el notebook 1, con la
+copia ejecutada en `../ejecutados`, fuera del repositorio (nbconvert crea la carpeta):
 
 ```bash
-uv run jupyter nbconvert --to notebook --execute --output-dir <carpeta fuera del repositorio> <notebook>
+uv run jupyter nbconvert --to notebook --execute --output-dir ../ejecutados notebooks/1-data/uci/1_entendimiento_problema.ipynb
 ```
 
 Los notebooks 1, 2, c_1 y c_2 escriben en `data/`. Los del B y el c_3 solo leen. Las figuras del
@@ -221,8 +227,10 @@ El Experimento A predecía el abandono académico temprano en el segundo semestr
 materia en el semestre) con los datos de la UCI. Salió de `main` en la Issue 111; su código,
 notebooks, documentos y resultados están en la etiqueta
 [`respaldo-antes-de-limpieza`](https://github.com/Mateoso/Desercion_Estudiantil_MCD/tree/respaldo-antes-de-limpieza),
-con sus decisiones en `docs/decisiones_diseno_experimento_a.md` y su plan en
-`docs/plan_accion_experimento_a.md`.
+con sus decisiones en
+[`docs/decisiones_diseno_experimento_a.md`](https://github.com/Mateoso/Desercion_Estudiantil_MCD/blob/respaldo-antes-de-limpieza/docs/decisiones_diseno_experimento_a.md)
+y su plan en
+[`docs/plan_accion_experimento_a.md`](https://github.com/Mateoso/Desercion_Estudiantil_MCD/blob/respaldo-antes-de-limpieza/docs/plan_accion_experimento_a.md).
 
 - **Resultado principal:** contactando al 10 % de mayor riesgo (73 de 734 estudiantes de prueba),
   el modelo encontraba 25 de los 39 casos: Recall al 10 % de 0,641, igual que la regla de
