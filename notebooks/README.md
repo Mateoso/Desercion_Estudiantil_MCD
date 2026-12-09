@@ -58,7 +58,7 @@ escriban en `data/`. nbstripout borra las salidas al hacer commit.
 `7-deploy/experimento_c_uci/app_c.py` es la aplicación en Streamlit del Experimento C: tres páginas
 en `paginas/` («Inicio», «Predecir mis estudiantes» y «Resumen del grupo»), con las piezas comunes
 en `comun_c.py`. Lee el modelo del c_1 y los 842 reservados; no escribe en `data/`. El comando está
-en la sección «Demostración» de `README.md`, y el detalle, en
+en el paso 4 de «Cómo reproducirlo» de [`README.md`](../README.md), y el detalle, en
 [`7-deploy/experimento_c_uci/README.md`](7-deploy/experimento_c_uci/README.md).
 
 ## Estructura

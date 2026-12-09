@@ -5,7 +5,7 @@
 **Tesis:** Predicción del abandono académico con inteligencia artificial explicable
 **Dataset:** Predict Students' Dropout and Academic Success — UCI ML Repository
 **Autor:** Mateo Soto
-**Issue:** #101 · **Plan:** `claude/plan_despliegue_experimento_c.md` (proyecto de la tesis)
+**Issue:** #101 · **Decisiones:** `docs/decisiones_diseno_experimento_c.md`
 
 ### Qué hace
 
@@ -23,7 +23,8 @@ Simula cómo un equipo de bienestar universitario usaría el modelo del Experime
   32 % real), así que sus probabilidades están infladas. El orden no se ve afectado.
 - **Las etiquetas** (`test_salidas.csv`) **solo se leen en la sección 7**, después de fijar las predicciones,
   el orden y el umbral de riesgo alto, para medir el desempeño con estudiantes que el modelo nunca vio.
-  La directora reservó este 20 % para la interfaz gráfica; lo que salga no cambia el modelo.
+  Este 20 % se reservó para el despliegue (decisión del 3 de diciembre de 2026, Issue 99; ver
+  `docs/decisiones_diseno_experimento_c.md`); lo que salga no cambia el modelo.
 - **No reentrena ni balancea:** al predecir, el pipeline no aplica SMOTENC.
 
     pandas: 3.0.6

@@ -10,7 +10,7 @@
 ### Description
 
 **Pregunta.** Las mismas del Experimento B, respondidas con métodos estándar de selección de
-factores, siguiendo la estructura del notebook guía. Los notebooks 3.1 (área ROC con remuestreo) y
+factores, con la estructura habitual de un notebook de selección de factores. Los notebooks 3.1 (área ROC con remuestreo) y
 3.2 (validez incremental con validación cruzada) se conservan como análisis de robustez.
 
 1. ¿A cuántos estudiantes con intención alta no los ven las notas?
