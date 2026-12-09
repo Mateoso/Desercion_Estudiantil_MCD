@@ -17,8 +17,8 @@ Cada notebook se nombra con su etapa, su orden dentro de ella y una descripción
 
 ## Mapa
 
-Cifras tomadas de las conclusiones de cada notebook. Tiempos medidos el 28 y 29 de noviembre de 2026
-en el computador del autor, con los resultados ya guardados en `data/`; el del c_1, de su celda 37
+Cifras tomadas de las conclusiones de cada notebook. Tiempos medidos en el computador del autor, del
+28 de noviembre al 8 de diciembre de 2026, con los resultados ya guardados en `data/`; el del c_1, de su celda 37
 (la búsqueda de hiperparámetros, 59,3 minutos, en la copia ejecutada el 3 de diciembre de 2026).
 
 | Notebook | Experimento | Pregunta | Resultado clave | Depende de | Tarda | ¿Escribe en `data/`? |
@@ -31,17 +31,18 @@ en el computador del autor, con los resultados ya guardados en `data/`; el del c
 | [c_1](5-models/experimento_c_uci/c_1_clasificacion_target_original.ipynb) | C (UCI) | ¿Qué modelo clasifica mejor con la variable objetivo original? | XGBoost con SMOTENC; en la validación cruzada estratificada de 10 pliegues, F1 de 0,792, Recall de 0,763, Precision de 0,823 y área ROC de 0,910; elegido entre 12 candidatos por F1, luego Recall y luego el menor tiempo de entrenamiento (Friedman y Nemenyi) | 2 | Aproximadamente 1 h | Sí: `05_model_input/experimento_c/` (los 842 reservados) y `06_models/experimento_c/` (el modelo) |
 | [c_2](7-deploy/experimento_c_uci/c_2_despliegue.ipynb) | C (UCI) | ¿Cómo rinde el modelo con los 842 reservados y cupos de atención del 10, 20 y 30 %? | Precision de 0,794, Recall de 0,746, F1 de 0,769 y área ROC de 0,904; con el cupo del 10 %, 83 de los 84 contactados desertaron | c_1 | Menos de 5 min | Sí: `07_model_output/experimento_c/resultados_despliegue.xlsx` |
 | [c_3](8-reports/experimento_c_uci/c_3_figuras_informe.ipynb) | C (UCI) | ¿Cómo se ven los resultados del Experimento C en las figuras del informe? | Figuras N1 (procedimiento), N3 (cupos de atención), N4 (factor de mayor peso en los 84 de riesgo alto), N6 (importancia SHAP: las 10 primeras variables suman el 74,1 %) y F13 (arquitectura implementada), comprobadas con las cifras del c_1 y el c_2 (la F13, también con las carpetas y el código del repositorio); se guardan solo si se define `FIGURAS_INFORME` | 2, c_1 | Menos de 5 min | No |
+| [c_4](5-models/experimento_c_uci/c_4_regla_referencia.ipynb) | C (UCI) | ¿Cuánto mejor que una regla simple, sin entrenamiento, es el modelo elegido? | Con los 842 reservados, Recall de 0,746 frente a 0,366 y F1 de 0,769 frente a 0,523 (regla de 0 materias aprobadas), y área ROC de 0,904 frente a 0,856 (orden por tasa de aprobación); con los cupos del 10, 20 y 30 %, 6, 7 y 15 desertores más | 2, c_1 | 4 s | No |
 
 ## Cómo se ejecutan
 
 **Orden.** Experimento B: 3.1 B, 3.2 B y 3.3 B, independientes entre sí (unos 1,6 minutos).
-Experimento C: 1, 2, c_1, c_2 y c_3 (aproximadamente 1 hora, casi toda en la búsqueda del c_1).
+Experimento C: 1, 2, c_1, c_2, c_3 y c_4 (aproximadamente 1 hora, casi toda en la búsqueda del c_1).
 
 **Qué escribe en `data/`.**
 
 - Rehacen la cadena de datos: 1 y 2.
 - Reescriben resultados: c_1 (los 842 reservados y el modelo) y c_2 (el Excel del despliegue).
-- Solo leen: 3.1 B a 3.3 B y c_3.
+- Solo leen: 3.1 B a 3.3 B, c_3 y c_4.
 
 **Comando.** Para ejecutar un notebook sin modificar su archivo en el repositorio:
 
@@ -74,7 +75,8 @@ notebooks/
 │   ├── 3_2_validez_incremental.ipynb
 │   └── 3_3_seleccion_factores.ipynb
 ├── 5-models/experimento_c_uci/
-│   └── c_1_clasificacion_target_original.ipynb  # entrenamiento del modelo del C
+│   ├── c_1_clasificacion_target_original.ipynb  # entrenamiento del modelo del C
+│   └── c_4_regla_referencia.ipynb               # comparación con una regla simple
 ├── 7-deploy/experimento_c_uci/              # aplicación del C: ver su README.md
 │   ├── README.md
 │   ├── app_c.py

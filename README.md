@@ -35,7 +35,7 @@ no ven? La tesis lo responde con dos experimentos, cada uno con un conjunto de d
 | Experimento | Resultado principal | Detalle |
 | --- | --- | --- |
 | **B (PUCP, Perú):** intención de desertar | Análisis principal (3.3 B): 62 de los 135 estudiantes con intención alta tienen buen promedio, así que una alerta basada en las notas no los vería (celda 15). Las 11 subescalas psicosociales mejoran el modelo por encima de las variables sociodemográficas y del promedio (razón de verosimilitudes de 57,73; p < 0,001), y el promedio no aporta sobre las sociodemográficas (p = 0,105) (celdas 22 y 24). Robustez (3.1 B y 3.2 B): sumar las 11 subescalas al promedio sube el área ROC de 0,551 a 0,670 (+0,119; intervalo del 95 %: 0,057 a 0,182) | [3.3 B](docs/resultados/3_3_seleccion_factores.md); robustez: [3.1 B](docs/resultados/3_1_notas_y_psicosociales.md) y [3.2 B](docs/resultados/3_2_validez_incremental.md) |
-| **C (UCI, Portugal):** deserción con la variable objetivo original, al cierre del primer semestre | XGBoost con SMOTENC. Con los 842 estudiantes reservados, que no participaron en la selección: F1 de 0,769, Recall de 0,746 y área ROC de 0,904 (c_2, celda 22). Contactando al 10 % de mayor riesgo, 83 de los 84 contactados desertaron (c_2, celda 23) | [c_1](docs/resultados/c_1_clasificacion_target_original.md), [c_2](docs/resultados/c_2_despliegue.md) |
+| **C (UCI, Portugal):** deserción con la variable objetivo original, al cierre del primer semestre | XGBoost con SMOTENC. Con los 842 estudiantes reservados, que no participaron en la selección: F1 de 0,769, Recall de 0,746 y área ROC de 0,904 (c_2, celda 22). Contactando al 10 % de mayor riesgo, 83 de los 84 contactados desertaron (c_2, celda 23). Frente a una regla simple sin entrenamiento (0 materias aprobadas en el primer semestre), el modelo tiene Recall de 0,746 frente a 0,366 y F1 de 0,769 frente a 0,523 (c_4, celda 12) | [c_1](docs/resultados/c_1_clasificacion_target_original.md), [c_2](docs/resultados/c_2_despliegue.md), [c_4](docs/resultados/c_4_regla_referencia.md) |
 
 ## Leer sin ejecutar
 
@@ -173,6 +173,7 @@ los 842 estudiantes reservados que genera el notebook c_1.
 | --- | --- | --- |
 | C (UCI) | [notebook 1](notebooks/1-data/uci/1_entendimiento_problema.ipynb) → [notebook 2](notebooks/2-exploration/uci/2_exploracion_inicial.ipynb) → [c_1](notebooks/5-models/experimento_c_uci/c_1_clasificacion_target_original.ipynb) → aplicación | 1 hora, casi toda en la búsqueda de hiperparámetros del c_1 (59,3 minutos) |
 | C, opcional | [c_2](notebooks/7-deploy/experimento_c_uci/c_2_despliegue.ipynb) (evaluación con los 842 y cupos) → [c_3](notebooks/8-reports/experimento_c_uci/c_3_figuras_informe.ipynb) (figuras del informe) | Menos de 5 minutos cada uno |
+| C, opcional | [c_4](notebooks/5-models/experimento_c_uci/c_4_regla_referencia.ipynb) (comparación con una regla simple), después del c_1 | 4 segundos |
 | B (PUCP) | [3.1 B](notebooks/3-analysis/experimento_b_pucp/3_1_notas_y_psicosociales.ipynb), [3.2 B](notebooks/3-analysis/experimento_b_pucp/3_2_validez_incremental.ipynb) y [3.3 B](notebooks/3-analysis/experimento_b_pucp/3_3_seleccion_factores.ipynb), independientes entre sí | 1,6 minutos en total |
 
 Los tiempos se midieron en el computador del autor. Cada notebook se puede abrir en Jupyter
@@ -183,7 +184,7 @@ copia ejecutada en `../ejecutados`, fuera del repositorio (nbconvert crea la car
 uv run jupyter nbconvert --to notebook --execute --output-dir ../ejecutados notebooks/1-data/uci/1_entendimiento_problema.ipynb
 ```
 
-Los notebooks 1, 2, c_1 y c_2 escriben en `data/`. Los del B y el c_3 solo leen. Las figuras del
+Los notebooks 1, 2, c_1 y c_2 escriben en `data/`. Los del B, el c_3 y el c_4 solo leen. Las figuras del
 informe se guardan solo si la variable de entorno `FIGURAS_INFORME` indica una carpeta; sin ella,
 solo se muestran.
 

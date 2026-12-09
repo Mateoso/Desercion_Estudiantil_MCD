@@ -21,6 +21,7 @@ Las decisiones del Experimento B están en [`docs/decisiones_diseno_experimento_
 | [c_1](../../notebooks/5-models/experimento_c_uci/c_1_clasificacion_target_original.ipynb) | ¿Qué modelo clasifica mejor con la variable objetivo original? | [c_1](c_1_clasificacion_target_original.md) |
 | [c_2](../../notebooks/7-deploy/experimento_c_uci/c_2_despliegue.ipynb) | ¿Cómo rinde el modelo con los 842 reservados y cupos de atención del 10, 20 y 30 %? | [c_2](c_2_despliegue.md) |
 | [c_3](../../notebooks/8-reports/experimento_c_uci/c_3_figuras_informe.ipynb) | ¿Cómo se ven los resultados del Experimento C en las figuras del informe? | [c_3](c_3_figuras_informe.md) |
+| [c_4](../../notebooks/5-models/experimento_c_uci/c_4_regla_referencia.ipynb) | ¿Cuánto mejor que una regla simple, sin entrenamiento, es el modelo elegido? | [c_4](c_4_regla_referencia.md) |
 
 Las decisiones del Experimento C están en [`docs/decisiones_diseno_experimento_c.md`](../decisiones_diseno_experimento_c.md).
 
