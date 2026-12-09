@@ -1,11 +1,12 @@
 # Decisiones de diseño del Experimento C (UCI)
 
-**Estado:** completo (Issues 99, 101, 105 y 107). Notebooks:
+**Estado:** completo (Issues 99, 101, 105, 107 y 119). Notebooks:
 `notebooks/5-models/experimento_c_uci/c_1_clasificacion_target_original.ipynb` (c_1, entrenamiento
 y selección del modelo), `notebooks/7-deploy/experimento_c_uci/c_2_despliegue.ipynb` (c_2,
 despliegue con el 20 % reservado) y
 `notebooks/8-reports/experimento_c_uci/c_3_figuras_informe.ipynb` (c_3, figuras del informe;
-Issue 107, PR 108). Aplicación: `notebooks/7-deploy/experimento_c_uci/` (ver su `README.md`).
+Issue 107, PR 108) y `notebooks/5-models/experimento_c_uci/c_4_regla_referencia.ipynb` (c_4,
+comparación con una regla simple; Issue 119). Aplicación: `notebooks/7-deploy/experimento_c_uci/` (ver su `README.md`).
 
 Algunas decisiones y cifras vienen del Experimento A, que salió de `main` en la Issue 111. Se citan
 con un enlace a la etiqueta
@@ -48,6 +49,7 @@ cuántos encuentra un equipo de bienestar que solo puede atender a una parte de 
 | Validación | Validación cruzada estratificada de 10 pliegues, con barajado y semilla 42, sobre el 80 % de entrenamiento; búsqueda en rejilla elegida por el F1 de deserción | 3 de diciembre de 2026 (Issue 99; c_1, celdas 25 y 37) |
 | Regla de selección | Tres etapas, α = 0,05: Friedman y Nemenyi con el F1, luego con el Recall, y luego el menor tiempo medio de ajuste. La regla original tenía dos (F1 y complejidad); la etapa del Recall se agregó después de ver el resultado de la primera etapa | 3 de diciembre de 2026 (Issue 99; c_1, celdas 49 y 57) |
 | Despliegue | Orden de riesgo de los 842 reservados; cupos del 10 % (principal), 20 % y 30 %, con umbrales fijos calculados sin las etiquetas; sin porcentajes de riesgo | 3 de diciembre de 2026 para el cupo del 10 % (Issue 101); 4 de diciembre de 2026 para los cupos del 20 y el 30 % y la evaluación (Issue 101, PR 104) y para la aplicación (Issue 105) |
+| Regla de referencia | Dos reglas sin entrenamiento (0 materias aprobadas; orden por tasa de aprobación del primer semestre), comparadas con el modelo elegido; no participan en la selección | 8 de diciembre de 2026, después de elegir y evaluar el modelo (Issue 119; c_4, celda 3) |
 
 ### Población: exclusión del programa 171
 
@@ -248,6 +250,61 @@ De los 268 desertores, el modelo detecta 200 y no ve a 68; de sus 252 alertas, 5
 Con el 10 %, lo que limita es el tamaño del cupo, no el orden del modelo. El umbral del 30 % (0,498)
 coincide en la práctica con la decisión del modelo (0,5).
 
+## Comparación con una regla simple
+
+¿Cuánto mejor que una regla sin entrenamiento es el modelo elegido? El notebook c_4 (Issue 119) lo
+compara con dos reglas que usan solo el desempeño del primer semestre y **no se entrenan**:
+
+1. **Regla de decisión:** marca como desertor a quien tiene 0 materias aprobadas en el primer
+   semestre.
+2. **Regla de orden:** ordena de menor a mayor tasa de aprobación del primer semestre (aprobadas /
+   inscritas), con desempate por la nota promedio del primer semestre (de menor a mayor) y luego
+   por `fila_original`. Se usa para los cupos y el área ROC.
+
+Las reglas se definieron el 8 de diciembre de 2026, **después de elegir el modelo y de evaluarlo
+con los 842 reservados** (c_4, celda 3). Por eso son una referencia para leer el resultado, no
+parte de la selección: no cambian el modelo ni la regla de selección. El c_4 comprueba que la
+partición reconstruida coincide con la del c_1 (celda 8) y que el modelo cargado, sin reentrenar,
+reproduce las cifras del c_2 (celda 10). Ninguno de los 4.209 estudiantes tiene 0 materias
+inscritas, así que la tasa siempre está definida.
+
+**Con los 842 reservados (c_4, celda 12).** La regla 1 y el modelo, con su decisión (umbral de
+0,5); la regla 2 y el modelo, con su orden:
+
+| Métrica | Regla 1 (0 aprobadas) | Regla 2 (orden por tasa) | Modelo |
+| --- | --- | --- | --- |
+| Precision | 0,916 | — | 0,794 |
+| Recall | 0,366 | — | 0,746 |
+| F1 | 0,523 | — | 0,769 |
+| Área ROC | — | 0,856 | 0,904 |
+| Marcados | 107 | — | 252 |
+
+**Cupos de atención (c_4, celda 14).** Desertores entre los contactados y, entre paréntesis, qué
+parte de los 268 desertores se alcanza:
+
+| Cupo | Contactados | Regla 2 | Modelo | Diferencia |
+| --- | --- | --- | --- | --- |
+| 10 % | 84 | 77 (28,7 %) | 83 (31,0 %) | 6 |
+| 20 % | 168 | 141 (52,6 %) | 148 (55,2 %) | 7 |
+| 30 % | 253 | 185 (69,0 %) | 200 (74,6 %) | 15 |
+
+**Los 10 pliegues del c_1 (c_4, celdas 16 y 17; 3.367 estudiantes).** Las reglas se aplican a la
+parte de validación de cada pliegue; las cifras del modelo son las de la validación cruzada del
+c_1 (media ± desviación):
+
+| Métrica | Regla 1 (0 aprobadas) | Regla 2 (orden por tasa) | Modelo (c_1) |
+| --- | --- | --- | --- |
+| Precision | 0,916 ± 0,047 | — | 0,823 ± 0,042 |
+| Recall | 0,369 ± 0,054 | — | 0,763 ± 0,026 |
+| F1 | 0,524 ± 0,059 | — | 0,792 ± 0,029 |
+| Área ROC | — | 0,861 ± 0,021 | 0,910 ± 0,015 |
+
+**Lectura.** El modelo duplica el Recall de la regla 1 (0,746 frente a 0,366 con los 842; 0,763
+frente a 0,369 en los pliegues) y supera a las reglas en F1 y área ROC. La regla 1 tiene más
+Precision (0,916 frente a 0,794) porque solo marca al grupo de 0 materias aprobadas: 107
+estudiantes, frente a 252 del modelo. Con los cupos, la ventaja del modelo crece con el tamaño del
+cupo: 6, 7 y 15 desertores más con el 10, el 20 y el 30 %.
+
 ## Limitaciones
 
 1. **Sin validación cruzada anidada.** Los mismos 10 pliegues eligen los hiperparámetros de cada
@@ -304,7 +361,7 @@ inferencia, en `src/pipelines/inference_pipeline/despliegue.py`; el entrenamient
 
 - Realinho, V., Machado, J., Baptista, L. y Martins, M. V. (2022). Predicting Student Dropout and
   Academic Success. *Data, 7*(11), 146. <https://doi.org/10.3390/data7110146>
-- Issues 99, 101, 105 y 107 del repositorio, y PR 100, 102, 104, 106 y 108: decisiones originales.
+- Issues 99, 101, 105, 107 y 119 del repositorio, y PR 100, 102, 104, 106 y 108: decisiones originales.
 - Etiqueta
   [`respaldo-antes-de-limpieza`][etiqueta]:
   documentos y notebooks del Experimento A citados arriba.

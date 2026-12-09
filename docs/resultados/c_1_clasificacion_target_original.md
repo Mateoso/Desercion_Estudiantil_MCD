@@ -5,12 +5,12 @@
 **Tesis:** Predicción del abandono académico con inteligencia artificial explicable
 **Dataset:** Predict Students' Dropout and Academic Success — UCI ML Repository
 **Autor:** Mateo Soto
-**Issue:** #99 · **Plan:** `claude/plan_experimento_c.md` (proyecto de la tesis)
+**Issue:** #99 · **Decisiones:** `docs/decisiones_diseno_experimento_c.md`
 
 ### Origen
 
-Este notebook sigue el **notebook guía de la directora** (2 de diciembre de 2026): mismos pasos,
-misma lógica y mismo orden. El cambio pedido es la entrada: los **datos limpios** del repositorio
+Este notebook sigue un **notebook base de clasificación** (2 de diciembre de 2026): mismos pasos,
+misma lógica y mismo orden. El cambio principal es la entrada: los **datos limpios** del repositorio
 en lugar de los crudos.
 
 ### Decisiones de diseño
@@ -18,33 +18,34 @@ en lugar de los crudos.
 | Cambio | Por qué |
 |---|---|
 | Entrada: `02_intermediate/uci_dropout_typed.parquet`, sin el programa 171 | Datos limpios (error de registro; evidencia en `docs/decisiones_diseno_experimento_c.md`) |
-| Se restituye el código 34 («Unknown») en el nivel educativo de los padres y se quitan las 2 banderas | La limpieza lo había convertido en vacío; así la entrada equivale a la de la guía |
+| Se restituye el código 34 («Unknown») en el nivel educativo de los padres y se quitan las 2 banderas | La limpieza lo había convertido en vacío; así la entrada equivale a la del notebook base |
 | `Daytime/evening attendance` sin tabulador final | El archivo limpio ya corrigió el nombre |
 | `import pickle` y todos los imports en la primera celda | Sin `pickle` la última celda falla; reglas del repositorio |
 | Red neuronal sin `momentum` y con más iteraciones | `momentum` no tiene efecto con el optimizador `adam`; con 500 iteraciones no convergía |
 | SVM sin `class_weight="balanced"` | Para que «sin SMOTENC» signifique lo mismo en los 6 algoritmos |
-| Rejillas de hiperparámetros ampliadas | Las de la guía son valores típicos; se busca un mejor desempeño |
-| Categorías con menos de 30 estudiantes agrupadas en una sola columna (`min_frequency=30` en el one-hot) | Con los códigos originales llegaban 237 columnas al modelo; quedan 108 (sin balanceo) y 111 (con balanceo). Aprobado por la directora. El origen del mínimo de 30 está en `docs/decisiones_diseno_experimento_c.md` |
-| Prueba de significancia implementada (Friedman y Nemenyi) | En la guía solo estaba descrita |
+| Rejillas de hiperparámetros ampliadas | Las del notebook base son valores típicos; se busca un mejor desempeño |
+| Categorías con menos de 30 estudiantes agrupadas en una sola columna (`min_frequency=30` en el one-hot) | Con los códigos originales llegaban 237 columnas al modelo; quedan 108 (sin balanceo) y 111 (con balanceo). Decisión del 3 de diciembre de 2026 (Issue 99). El origen del mínimo de 30 está en `docs/decisiones_diseno_experimento_c.md` |
+| Prueba de significancia implementada (Friedman y Nemenyi) | En el notebook base solo estaba descrita |
 | Aserciones de conteos en cada paso | Trazabilidad |
-| Regla de selección de tres etapas: F1 → Recall → complejidad computacional | Definida con la directora el 3 de diciembre de 2026, para priorizar la detección de desertores. La guía decía F1 → complejidad; ese resultado se conserva en la sección 5 |
+| Regla de selección de tres etapas: F1 → Recall → complejidad computacional | Definida el 3 de diciembre de 2026 (Issue 99), después de ver la primera etapa, para priorizar la detección de desertores. El notebook base decía F1 → complejidad; ese resultado se conserva en la sección 5 |
 
-**Variable objetivo:** binaria, como en la guía: Dropout = 1; Enrolled y Graduate = 0. Describe la
+**Variable objetivo:** binaria, como en el notebook base: Dropout = 1; Enrolled y Graduate = 0. Describe la
 situación del estudiante **al terminar la duración normal del programa** (Realinho et al., 2022).
 
 **Momento de predicción:** cierre del primer semestre (se usan las variables del primer semestre).
 
 **Conjunto de prueba (20 %):** no se usa para elegir el modelo ni para evaluarlo en este notebook; se
-guarda para la predicción en el despliegue (decisión de la directora, 3 de diciembre de 2026). Las
+guarda para la predicción en el despliegue (decisión del 3 de diciembre de 2026, Issue 99). Las
 métricas reportadas son de validación cruzada con el 80 % de entrenamiento.
 
 **Variables financieras:** se mantienen (`Debtor`, `Tuition fees up to date` y `Scholarship holder`)
-por decisión de la directora (3 de diciembre de 2026): no hay confirmación de los autores ni
-argumentos suficientes para excluirlas. Por la misma decisión, no se hace la sensibilidad sin ellas.
+por decisión del 3 de diciembre de 2026 (Issue 99): no hay confirmación de los autores ni
+argumentos suficientes para excluirlas. No se hace el análisis sin ellas; queda como limitación y
+trabajo futuro en `docs/decisiones_diseno_experimento_c.md`.
 **Limitación:** el conjunto de datos no documenta en qué momento se registraron estas variables; si
 fue al cierre del historial del estudiante, el desempeño en la práctica podría ser menor.
 
-### Validación cruzada para clasificación (texto de la guía)
+### Validación cruzada para clasificación (texto del notebook base)
 
 **Validación cruzada en clasificación:** muestreo estratificado.
 
@@ -62,7 +63,7 @@ fue al cierre del historial del estudiante, el desempeño en la práctica podrí
 
 Las cifras se fijan **antes** de cargar los datos (4.209 estudiantes después de excluir el
 programa 171; su origen está en `docs/decisiones_diseno_experimento_c.md`) y se
-comprueban con aserciones en cada paso. Los valores de la guía (semilla 42, 20 % de prueba, 10 pliegues) se dejan escritos
+comprueban con aserciones en cada paso. Los valores del notebook base (semilla 42, 20 % de prueba, 10 pliegues) se dejan escritos
 en sus propias celdas, como en el original.
 
     Archivo de entrada: data/02_intermediate/uci_dropout_typed.parquet
@@ -85,7 +86,7 @@ Se conserva el índice original del archivo: cada estudiante se puede rastrear h
 ### Datos limpios: código «Unknown» del nivel educativo de los padres
 
 La limpieza del repositorio (notebook 2) convirtió el código 34 («Unknown») en vacío y guardó esa
-señal en dos banderas. Aquí se restituye el código, para que la entrada sea igual a la de la guía
+señal en dos banderas. Aquí se restituye el código, para que la entrada sea igual a la del notebook base
 (donde el 34 es una categoría más), y luego se quitan las banderas.
 
     Mother's qualification: 129 códigos 34 restituidos
@@ -539,19 +540,19 @@ mayoritaria.
 
 ### Rejillas de hiperparámetros
 
-Las rejillas de la guía usan valores típicos. Se amplían para buscar un mejor desempeño, con reglas
+Las rejillas del notebook base usan valores típicos. Se amplían para buscar un mejor desempeño, con reglas
 fijadas **antes** de correr:
 
 - Si el mejor valor de un hiperparámetro queda en el borde de su rejilla, se amplía una sola vez en
   esa dirección y se deja escrito.
 - El conjunto de prueba (20 %) nunca se usa para elegir.
 
-| Algoritmo | Qué se agrega frente a la guía | Por qué |
+| Algoritmo | Qué se agrega frente al notebook base | Por qué |
 |---|---|---|
 | Árbol | Profundidades bajas (3, 5, 8) y hojas grandes (20, 40) | Con 3.367 estudiantes, los árboles poco profundos con hojas grandes suelen generalizar mejor |
 | Random Forest | 300 árboles fijos; variables probadas en cada división | Más árboles no sobreajusta; el número de variables por división es lo que más mueve el desempeño |
 | Red neuronal | Capa de 100 y dos capas (50, 25); regularización (`alpha`) | La regularización controla el sobreajuste y no estaba en la rejilla |
-| SVM | C hasta 50 y gamma 0,001 | En la corrida de la guía el mejor fue C = 10, el borde de su rejilla |
+| SVM | C hasta 50 y gamma 0,001 | En la corrida del notebook base el mejor fue C = 10, el borde de su rejilla |
 | Gradient Boosting | 400 árboles, aprendizaje 0,02, profundidad 4; se quita la profundidad 10 | En boosting se usan árboles poco profundos con aprendizaje lento |
 | XGBoost | Lo mismo que Gradient Boosting, más el peso mínimo por hoja | Regulariza; XGBoost es rápido y aguanta una rejilla más grande |
 
@@ -1184,7 +1185,7 @@ candidato (elegida por F1 de deserción). Se agregan:
 - la desviación del F1 entre pliegues;
 - la brecha entre el F1 de entrenamiento y el de validación (indicio de sobreajuste);
 - el tiempo medio de ajuste del pipeline completo, que usará la regla de complejidad computacional
-  de la guía.
+  del notebook base.
 
 Los tiempos se midieron con los 12 núcleos ocupados en paralelo: sirven para comparar candidatos
 entre sí, no como tiempo absoluto.

@@ -1,9 +1,10 @@
 # Decisiones de diseño del Experimento B (PUCP)
 
-**Estado:** completo en su versión mínima (Issues 70 y 72). Notebooks:
+**Estado:** completo (Issues 70, 72 y 109). Notebooks:
+`notebooks/3-analysis/experimento_b_pucp/3_3_seleccion_factores.ipynb` (3.3 B, análisis principal),
 `notebooks/3-analysis/experimento_b_pucp/3_1_notas_y_psicosociales.ipynb` (3.1 B) y
-`notebooks/3-analysis/experimento_b_pucp/3_2_validez_incremental.ipynb` (3.2 B). El plan completo
-del Experimento B queda como trabajo futuro. Configuración:
+`notebooks/3-analysis/experimento_b_pucp/3_2_validez_incremental.ipynb` (3.2 B), estos dos como
+análisis de robustez. El plan completo del Experimento B queda como trabajo futuro. Configuración:
 `conf/data_preparation/experimento_b_variables.json`.
 
 ## Datos
@@ -73,9 +74,60 @@ correlacionadas entre sí.
 del Experimento A, archivado en la etiqueta [`respaldo-antes-de-limpieza`][respaldo]: 10 partes y
 3 repeticiones).
 
+## Decisiones fijadas antes de correr el notebook 3.3 B (Issue 109)
+
+El 3.3 B es el análisis principal del B: responde las mismas preguntas con métodos estándar de
+selección de factores. Los notebooks 3.1 B y 3.2 B se conservan como análisis de robustez. Las
+decisiones están en la celda 2 del notebook.
+
+| Decisión | Valor |
+| --- | --- |
+| Datos y población | Misma configuración y archivo que el 3.1 B y el 3.2 B (solo lectura): 564 casos completos (promedio, intención y las 11 subescalas) |
+| Intención alta | 4 o más en la escala de 1 a 7 (135 estudiantes); variable objetivo binaria en todo el notebook |
+| Buen promedio | 15,0 o más (la mediana de los casos completos) |
+| Sociodemográficas | Un conjunto mínimo, con pocas categorías y relevancia en el artículo: sexo (hombre frente a mujer), tipo de universidad (pública frente a privada), nivel socioeconómico (bajo frente a medio o alto) y edad (numérica). Universidad y carrera quedan fuera por su número de categorías frente a 135 casos de intención alta. `roles` (estudia y trabaja) queda fuera porque no cumple el criterio fijado (relevancia en el artículo) |
+| «Prefiero no decir» en sexo | 4 de los 564 (2 con intención alta). Se excluyen solo en las secciones que usan el sexo (2, 3 y 5): quedan 560 estudiantes, 133 con intención alta |
+| Nivel socioeconómico binario | «Alto» tiene 9 estudiantes y ninguno con intención alta, lo que impide estimarlo en la Logistic Regression: se agrupa con «Medio» (celda 12) |
+| Variables | Tal como vienen; el signo de Pearson y el odds ratio se leen en la dirección de cada variable (en temores, más puntaje = más temor) |
+| Métodos | 1: tabla cruzada y chi-cuadrado (corrección de Yates). 2: Pearson con Bonferroni (16 variables) e información mutua. 3: Logistic Regression en tres bloques, sin penalización, con prueba de razón de verosimilitudes; numéricas estandarizadas (odds ratio por desviación estándar). 4: Mann-Whitney con Bonferroni (11 subescalas). 5: Decision Tree (entropía, profundidad máxima 3, mínimo 20 estudiantes por hoja) |
+| Azar | Semilla 42 en la información mutua y en el Decision Tree |
+| Sin partición | Es selección de factores, no predicción: no hay entrenamiento ni prueba |
+
+La Issue 109 planeaba además Spearman y una revisión de colinealidad (VIF); el notebook no los
+incluye, para mantener métodos simples. Por la colinealidad, los odds ratios de la Logistic
+Regression no se interpretan uno por uno.
+
 ## Resultados
 
 Las cifras salen de los notebooks, con intervalos del 95 % de 2.000 remuestreos de estudiantes.
+
+**Análisis principal: selección de factores (3.3 B).** Con los 564 casos completos (secciones 1 y
+4) o con los 560 que no prefirieron no decir su sexo (secciones 2, 3 y 5):
+
+1. **Notas (celdas 14 y 15).** 62 de los 135 estudiantes con intención alta (45,9 %) tienen buen
+   promedio, frente al 52,9 % de quienes no tienen intención alta. La prueba chi-cuadrado no
+   encuentra diferencia (1,74; gl = 1; p = 0,188).
+2. **Asociación (celdas 17 y 18).** Las ocho variables más relacionadas con la intención alta son
+   psicosociales, encabezadas por expectativa (r = −0,25), valor (−0,22) y compromiso (−0,21). El
+   promedio queda en el puesto 11 de 16 (r = −0,11; valor p corregido de 0,136); entre las
+   sociodemográficas, solo ser hombre es significativo (r = 0,13; valor p corregido de 0,023). La
+   información mutua es pequeña en todas (de 0 a 0,06).
+3. **Más allá de las notas (celdas 22 a 24).** Las sociodemográficas se asocian con la intención
+   alta (razón de verosimilitudes de 14,98 con 4 grados de libertad; p = 0,005). El promedio no
+   aporta sobre ellas (2,63; p = 0,105), y las 11 subescalas sí aportan sobre las sociodemográficas
+   y el promedio (57,73 con 11 grados de libertad; p < 0,001). Los odds ratios no se interpretan uno
+   por uno: las subescalas están correlacionadas entre sí y hay unos 8 casos con intención alta por
+   variable (133 / 16 = 8,3).
+4. **Con buen promedio (celdas 26 y 27).** Entre los 289 estudiantes con buen promedio (62 con
+   intención alta), 6 de las 11 subescalas separan a quienes tienen intención alta (Mann-Whitney con
+   Bonferroni): soporte social, control interno, expectativa, planear, esperanzas y compromiso.
+   Las 6 están entre las 9 que cumplen el criterio del resultado 3 del 3.1 B.
+5. **Decision Tree (celdas 29 y 30).** La primera división es por valor (≤ 3,9). La hoja con más
+   intención alta reúne a quienes tienen valor ≤ 3,9, expectativa ≤ 3,94 y exploración mayor que
+   3,07: 109 estudiantes, el 52,3 % con intención alta, frente al 23,8 % del total. El promedio no
+   aparece en el árbol.
+
+Los resultados del 3.1 B y del 3.2 B que siguen son análisis de robustez.
 
 **Control de datos (3.1 B).** 768 estudiantes y 730 con promedio, como en el artículo. Las
 correlaciones de Pearson con la intención quedan a 0,005 o menos de las de su Tabla 1 (por ejemplo,
@@ -114,8 +166,8 @@ es 0,119 (de 0,057 a 0,182; valor p de 0,002) y cumple el criterio fijado.
   (0,535, de 0,457 a 0,615; el intervalo incluye 0,5), mientras que el modelo con las subescalas
   llega a 0,656 (de 0,578 a 0,732).
 
-**Lectura conjunta.** Las notas distinguen poco la intención alta y no ven a casi la mitad de
-quienes la declaran. Las variables psicosociales agregan información sobre las notas, de magnitud
+**Lectura conjunta.** El 3.3 B y los análisis de robustez llegan a lo mismo. Las notas distinguen
+poco la intención alta y no ven a casi la mitad de quienes la declaran. Las variables psicosociales agregan información sobre las notas, de magnitud
 modesta (área ROC de 0,670), y la aportan también donde las notas ya no distinguen.
 
 ## Limitaciones
@@ -134,23 +186,27 @@ modesta (área ROC de 0,670), y la aportan también donde las notas ya no distin
    que el grupo con buen promedio no es igual de exigente en todas. Se declara como limitación y
    como trabajo futuro (ver abajo).
 5. **Casos completos.** Se analizan 564 de los 768 estudiantes; no se imputan datos faltantes.
+   En las secciones 2, 3 y 5 del 3.3 B se analizan 560, sin los 4 que prefirieron no decir su sexo.
+6. **Pocos casos por variable en la Logistic Regression del 3.3 B.** Hay unos 8 casos con intención
+   alta por variable (133 / 16), menos de los 10 recomendados; por eso los odds ratios no se
+   interpretan uno por uno (3.3 B, celda 24).
 
 ## Trabajo futuro
 
 - Repetir los resultados 1 y 3 con el corte de buen promedio en la mediana de cada universidad, como
   análisis de sensibilidad a la limitación 4.
-- El plan completo del Experimento B (perfil de quienes se escapan a las notas, controles
-  sociodemográficos y por universidad) y el paso de la intención a la salida real con datos
-  longitudinales.
+- El plan completo del Experimento B (perfil de quienes se escapan a las notas y controles por
+  universidad y por carrera, que el 3.3 B deja fuera por su número de categorías) y el paso de la
+  intención a la salida real con datos longitudinales.
 
 ## Configuración
 
 `conf/data_preparation/experimento_b_variables.json` guarda el archivo, la hoja, las columnas de la
-intención y del promedio, y las columnas de las 11 subescalas, que leen los dos notebooks. Las
+intención y del promedio, y las columnas de las 11 subescalas, que leen los tres notebooks. Las
 constantes de las tablas de arriba (corte de intención, mediana, remuestreos, semillas y validación)
 están en las celdas de constantes de cada notebook. Los campos `cortes`, `controles` y
-`comparacion_perfil` del archivo no los lee ningún notebook; el corte alternativo de buen promedio
-(16) no se usó.
+`comparacion_perfil` del archivo no los lee ningún notebook (el 3.3 B define sus cuatro
+sociodemográficas en su celda 12); el corte alternativo de buen promedio (16) no se usó.
 
 ## Referencias
 
@@ -162,6 +218,6 @@ están en las celdas de constantes de cada notebook. Los campos `cortes`, `contr
 - Hunsley, J. y Meyer, G. J. (2003). The incremental validity of psychological testing and
   assessment: Conceptual, methodological, and statistical issues. *Psychological Assessment,
   15*(4), 446–455.
-- Issues 70 y 72 del repositorio: decisiones originales.
+- Issues 70, 72 y 109 del repositorio: decisiones originales.
 
 [respaldo]: https://github.com/Mateoso/Desercion_Estudiantil_MCD/tree/respaldo-antes-de-limpieza
