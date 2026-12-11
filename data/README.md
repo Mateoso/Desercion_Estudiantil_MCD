@@ -58,4 +58,5 @@ ningún notebook ni prueba de `main` las lee ni las escribe.
 ## Reproducibilidad
 
 La reproducibilidad del Experimento A (24 archivos idénticos byte a byte al volver a ejecutar sus
-notebooks; Issue 93) está descrita en la sección «Experimento A (archivado)» del `README.md`.
+notebooks; Issue 93) está descrita en la sección «Cómo reproducirlo» del `README.md` de la etiqueta
+[`respaldo-antes-de-limpieza`](https://github.com/Mateoso/Desercion_Estudiantil_MCD/blob/respaldo-antes-de-limpieza/README.md).

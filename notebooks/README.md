@@ -8,9 +8,6 @@ etapa, por conjunto de datos o experimento:
 - `experimento_c_uci/`: Experimento C, con el conjunto de datos de la UCI; su aplicación se
   describe en [`7-deploy/experimento_c_uci/README.md`](7-deploy/experimento_c_uci/README.md).
 
-Los notebooks del Experimento A, archivado, están en la etiqueta
-[`respaldo-antes-de-limpieza`](https://github.com/Mateoso/Desercion_Estudiantil_MCD/tree/respaldo-antes-de-limpieza).
-
 Cada notebook se nombra con su etapa, su orden dentro de ella y una descripción corta:
 `<etapa>_<orden>_<descripcion>.ipynb`. Para leer los resultados sin ejecutar nada, ver
 [`docs/resultados/`](../docs/resultados/README.md).
