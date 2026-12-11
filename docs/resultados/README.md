@@ -14,6 +14,14 @@ individuales se omiten.
 
 Las decisiones del Experimento B están en [`docs/decisiones_diseno_experimento_b.md`](../decisiones_diseno_experimento_b.md).
 
+## Datos UCI: análisis univariable, bivariable y multivariable con la variable objetivo original
+
+| Notebook | Pregunta | Resultados |
+| --- | --- | --- |
+| [3.1](../../notebooks/3-analysis/uci/3_1_analisis_univariable.ipynb) | ¿Cómo se distribuye cada variable? | [3.1](3_1_analisis_univariable.md) |
+| [3.2](../../notebooks/3-analysis/uci/3_2_analisis_bivariable.ipynb) | ¿Qué variables se relacionan con la variable objetivo original? | [3.2](3_2_analisis_bivariable.md) |
+| [3.3](../../notebooks/3-analysis/uci/3_3_analisis_multivariable.ipynb) | ¿Qué relaciones se mantienen al combinar variables? | [3.3](3_3_analisis_multivariable.md) |
+
 ## Experimento C (UCI): deserción con la variable objetivo original
 
 | Notebook | Pregunta | Resultados |
