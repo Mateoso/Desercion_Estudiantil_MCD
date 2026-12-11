@@ -174,6 +174,7 @@ los 842 estudiantes reservados que genera el notebook c_1.
 | C (UCI) | [notebook 1](notebooks/1-data/uci/1_entendimiento_problema.ipynb) → [notebook 2](notebooks/2-exploration/uci/2_exploracion_inicial.ipynb) → [c_1](notebooks/5-models/experimento_c_uci/c_1_clasificacion_target_original.ipynb) → aplicación | 1 hora, casi toda en la búsqueda de hiperparámetros del c_1 (59,3 minutos) |
 | C, opcional | [c_2](notebooks/7-deploy/experimento_c_uci/c_2_despliegue.ipynb) (evaluación con los 842 y cupos) → [c_3](notebooks/8-reports/experimento_c_uci/c_3_figuras_informe.ipynb) (figuras del informe) | Menos de 5 minutos cada uno |
 | C, opcional | [c_4](notebooks/5-models/experimento_c_uci/c_4_regla_referencia.ipynb) (comparación con una regla simple), después del c_1 | 4 segundos |
+| Datos UCI, opcional | [3.1](notebooks/3-analysis/uci/3_1_analisis_univariable.ipynb), [3.2](notebooks/3-analysis/uci/3_2_analisis_bivariable.ipynb) y [3.3](notebooks/3-analysis/uci/3_3_analisis_multivariable.ipynb) (análisis univariable, bivariable y multivariable), después del notebook 2, independientes entre sí | 36 segundos en total |
 | B (PUCP) | [3.1 B](notebooks/3-analysis/experimento_b_pucp/3_1_notas_y_psicosociales.ipynb), [3.2 B](notebooks/3-analysis/experimento_b_pucp/3_2_validez_incremental.ipynb) y [3.3 B](notebooks/3-analysis/experimento_b_pucp/3_3_seleccion_factores.ipynb), independientes entre sí | 1,6 minutos en total |
 
 Los tiempos se midieron en el computador del autor. Cada notebook se puede abrir en Jupyter
@@ -184,7 +185,7 @@ copia ejecutada en `../ejecutados`, fuera del repositorio (nbconvert crea la car
 uv run jupyter nbconvert --to notebook --execute --output-dir ../ejecutados notebooks/1-data/uci/1_entendimiento_problema.ipynb
 ```
 
-Los notebooks 1, 2, c_1 y c_2 escriben en `data/`. Los del B, el c_3 y el c_4 solo leen. Las figuras del
+Los notebooks 1, 2, c_1 y c_2 escriben en `data/`. Los del B, los 3.1 a 3.3 de la UCI, el c_3 y el c_4 solo leen. Las figuras del
 informe se guardan solo si la variable de entorno `FIGURAS_INFORME` indica una carpeta; sin ella,
 solo se muestran.
 
@@ -242,7 +243,9 @@ y su plan en
   guardados, incluidos la partición y los dos modelos. Las mediciones largas que esos notebooks
   cargan si ya existen (validación cruzada del 5.1 y del 5.3 por repetición y predicciones de la
   prueba del 5.4) no se recalcularon.
-- Los notebooks 1 y 2 (datos de la UCI) siguen en `main`, porque el C los usa.
+- Los notebooks 1 y 2 (datos de la UCI) siguen en `main`, porque el C los usa. Los 3.1, 3.2 y 3.3
+  de la UCI, que usan la variable objetivo original, volvieron a `main` en la Issue 121, en
+  `notebooks/3-analysis/uci/`.
 
 ## Créditos y licencia
 
