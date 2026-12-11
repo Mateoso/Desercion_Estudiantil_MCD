@@ -32,8 +32,3 @@ Las decisiones del Experimento B están en [`docs/decisiones_diseno_experimento_
 | [c_4](../../notebooks/5-models/experimento_c_uci/c_4_regla_referencia.ipynb) | ¿Cuánto mejor que una regla simple, sin entrenamiento, es el modelo elegido? | [c_4](c_4_regla_referencia.md) |
 
 Las decisiones del Experimento C están en [`docs/decisiones_diseno_experimento_c.md`](../decisiones_diseno_experimento_c.md).
-
-## Experimento A (archivado)
-
-Las exportaciones del Experimento A (5.1 a 5.8, 6.1 y 8.1) están en la etiqueta
-[`respaldo-antes-de-limpieza`](https://github.com/Mateoso/Desercion_Estudiantil_MCD/tree/respaldo-antes-de-limpieza/docs/resultados).

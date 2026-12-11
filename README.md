@@ -223,30 +223,6 @@ en [`src/README.md`](src/README.md).
 - **Área ROC:** área bajo la curva ROC; qué tan bien ordena el modelo a quienes desertan por
   encima de quienes no (0,5 es el azar y 1, un orden perfecto).
 
-## Experimento A (archivado)
-
-El Experimento A predecía el abandono académico temprano en el segundo semestre (no aprobar ninguna
-materia en el semestre) con los datos de la UCI. Salió de `main` en la Issue 111; su código,
-notebooks, documentos y resultados están en la etiqueta
-[`respaldo-antes-de-limpieza`](https://github.com/Mateoso/Desercion_Estudiantil_MCD/tree/respaldo-antes-de-limpieza),
-con sus decisiones en
-[`docs/decisiones_diseno_experimento_a.md`](https://github.com/Mateoso/Desercion_Estudiantil_MCD/blob/respaldo-antes-de-limpieza/docs/decisiones_diseno_experimento_a.md)
-y su plan en
-[`docs/plan_accion_experimento_a.md`](https://github.com/Mateoso/Desercion_Estudiantil_MCD/blob/respaldo-antes-de-limpieza/docs/plan_accion_experimento_a.md).
-
-- **Resultado principal:** contactando al 10 % de mayor riesgo (73 de 734 estudiantes de prueba),
-  el modelo encontraba 25 de los 39 casos: Recall al 10 % de 0,641, igual que la regla de
-  aprobación. En la validación cruzada la superaba en Average Precision (0,502 frente a 0,411; valor
-  p de 0,004), y sus porcentajes de riesgo eran calibrados (4,9 % predicho frente a 5,3 % real).
-- **Reproducibilidad (Issue 93):** volver a ejecutar en una copia del repositorio, con su `data/`,
-  los notebooks 1, 2, 4.1, 4.2, 5.1 a 5.4 y 6.1 reescribió 24 archivos idénticos byte a byte a los
-  guardados, incluidos la partición y los dos modelos. Las mediciones largas que esos notebooks
-  cargan si ya existen (validación cruzada del 5.1 y del 5.3 por repetición y predicciones de la
-  prueba del 5.4) no se recalcularon.
-- Los notebooks 1 y 2 (datos de la UCI) siguen en `main`, porque el C los usa. Los 3.1, 3.2 y 3.3
-  de la UCI, que usan la variable objetivo original, volvieron a `main` en la Issue 121, en
-  `notebooks/3-analysis/uci/`.
-
 ## Créditos y licencia
 
 La estructura parte de la plantilla
